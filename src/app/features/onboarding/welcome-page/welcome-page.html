@@ -1,0 +1,36 @@
+<div class="welcome">
+  <div class="welcome__top">
+    <span class="welcome__mark" aria-hidden="true">FO</span>
+    <app-language-switch />
+  </div>
+
+  <section class="welcome__slide" aria-live="polite">
+    <span class="welcome__icon"><app-icon [name]="slide().icon" [size]="40" /></span>
+    <h1>{{ slide().titleKey | translate }}</h1>
+    <p class="welcome__body">{{ slide().bodyKey | translate }}</p>
+  </section>
+
+  <div class="welcome__dots" role="tablist" [attr.aria-label]="'onboarding.progress' | translate">
+    @for (item of slides; track item.titleKey; let i = $index) {
+      <button
+        type="button"
+        role="tab"
+        class="welcome__dot"
+        [class.welcome__dot--active]="i === index()"
+        [attr.aria-selected]="i === index()"
+        [attr.aria-label]="'onboarding.step' | translate: { current: i + 1, total: slides.length }"
+        (click)="index.set(i)"
+      ></button>
+    }
+  </div>
+
+  <div class="welcome__actions">
+    <button type="button" class="btn btn--success btn--lg btn--block" (click)="next()">
+      {{ (isLast() ? 'onboarding.start' : 'common.actions.next') | translate }}
+      <app-icon name="arrowRight" [size]="20" />
+    </button>
+    @if (!isLast()) {
+      <button type="button" class="btn btn--ghost btn--block welcome__skip" (click)="finish()">{{ 'onboarding.skip' | translate }}</button>
+    }
+  </div>
+</div>

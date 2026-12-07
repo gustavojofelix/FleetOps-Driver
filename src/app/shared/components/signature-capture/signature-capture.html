@@ -1,0 +1,31 @@
+<div class="signature" [class.signature--invalid]="invalid()" [class.signature--locked]="signature() !== null">
+  <canvas
+    #canvas
+    class="signature__pad"
+    role="img"
+    [attr.aria-label]="(signature() ? 'signature.captured' : 'signature.padLabel') | translate"
+    [attr.aria-describedby]="describedBy()"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerUp($event)"
+  ></canvas>
+  @if (!signature() && inkLength() === 0) {
+    <span class="signature__placeholder" aria-hidden="true">{{ 'signature.placeholder' | translate }}</span>
+  }
+  <div class="signature__line" aria-hidden="true"></div>
+</div>
+
+<div class="row signature__actions">
+  <button type="button" class="btn btn--secondary btn--sm" (click)="clear()" [disabled]="inkLength() === 0 && !signature()">
+    <app-icon name="eraser" [size]="16" /> {{ 'signature.clear' | translate }}
+  </button>
+  @if (signature()) {
+    <span class="badge badge--success" role="status"><app-icon name="check" [size]="14" /> {{ 'signature.saved' | translate }}</span>
+  } @else {
+    <button type="button" class="btn btn--primary btn--sm" (click)="accept()" [disabled]="!hasInk() || saving()">
+      <app-icon name="pen" [size]="16" /> {{ 'signature.accept' | translate }}
+    </button>
+  }
+</div>
+<p class="field__hint">{{ (signature() ? 'signature.redrawHint' : 'signature.hint') | translate }}</p>

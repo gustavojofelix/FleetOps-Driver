@@ -1,0 +1,84 @@
+<div class="page stack stack--lg">
+  @if (context.driver(); as driver) {
+    <section class="card identity">
+      <span class="identity__avatar" aria-hidden="true">{{ initials() }}</span>
+      <div class="grow">
+        <h2>{{ driver.fullName }}</h2>
+        <p class="text-sm text-muted">{{ 'profile.employeeNumber' | translate: { number: driver.employeeNumber } }}</p>
+        @if (context.organization(); as org) {
+          <p class="text-sm row"><app-icon name="building" [size]="14" /> {{ org.name }}</p>
+        }
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 class="card__title">{{ 'profile.details' | translate }}</h3>
+      <dl class="kv">
+        <dt>{{ 'profile.depot' | translate }}</dt>
+        <dd>{{ driver.homeDepot }}</dd>
+        <dt>{{ 'profile.email' | translate }}</dt>
+        <dd>{{ driver.email }}</dd>
+        <dt>{{ 'profile.phone' | translate }}</dt>
+        <dd>{{ driver.phone }}</dd>
+      </dl>
+    </section>
+
+    @if (licence(); as lic) {
+      <section class="card">
+        <div class="row row--between row--wrap">
+          <h3 class="card__title row"><app-icon name="idCard" [size]="18" /> {{ 'profile.licence.title' | translate }}</h3>
+          <span class="badge" [class.badge--success]="lic.status === 'valid'" [class.badge--warning]="lic.status === 'expiringSoon'" [class.badge--danger]="lic.status === 'expired'">{{ lic.statusKey | translate }}</span>
+        </div>
+        <dl class="kv">
+          <dt>{{ 'profile.licence.number' | translate }}</dt>
+          <dd class="text-mono">{{ lic.number }}</dd>
+          <dt>{{ 'profile.licence.categories' | translate }}</dt>
+          <dd>{{ lic.categories.join(', ') }}</dd>
+          <dt>{{ 'profile.licence.expires' | translate }}</dt>
+          <dd>{{ lic.expiresOn | appDate }}</dd>
+        </dl>
+        @if (lic.status === 'expiringSoon') {
+          <p class="text-sm text-warning">{{ 'documents.warnings.expiringSoon' | translate: { days: lic.days } }}</p>
+        } @else if (lic.status === 'expired') {
+          <p class="text-sm text-danger">{{ 'documents.warnings.expired' | translate: { days: -lic.days } }}</p>
+        }
+      </section>
+    }
+
+    <section class="card">
+      <h3 class="card__title row"><app-icon name="truck" [size]="18" /> {{ 'profile.assignedEquipment' | translate }}</h3>
+      <dl class="kv">
+        <dt>{{ 'trips.details.vehicle' | translate }}</dt>
+        <dd>
+          @if (context.vehicle(); as v) {
+            {{ v.registration }} · {{ v.make }} {{ v.model }} ({{ v.year }})
+          } @else {
+            {{ 'profile.noVehicle' | translate }}
+          }
+        </dd>
+        @if (context.vehicle()?.lastKnownOdometerKm; as km) {
+          <dt>{{ 'profile.lastOdometer' | translate }}</dt>
+          <dd>{{ km | appNumber }} km</dd>
+        }
+        <dt>{{ 'trips.details.trailer' | translate }}</dt>
+        <dd>{{ context.trailer()?.registration ?? ('trips.details.noTrailer' | translate) }}</dd>
+      </dl>
+    </section>
+
+    <nav class="card card--flush" [attr.aria-label]="'profile.links.label' | translate">
+      <ul class="list">
+        @for (link of links; track link.path) {
+          <li>
+            <a class="list-item" [routerLink]="link.path">
+              <app-icon [name]="link.icon" [size]="20" />
+              <span class="grow">{{ link.labelKey | translate }}</span>
+              <app-icon name="chevronRight" [size]="18" />
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <button type="button" class="btn btn--danger-outline btn--lg" (click)="signOut()"><app-icon name="logOut" [size]="20" /> {{ 'profile.signOut.button' | translate }}</button>
+  }
+</div>

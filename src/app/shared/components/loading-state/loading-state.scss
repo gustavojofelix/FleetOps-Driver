@@ -1,0 +1,36 @@
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.skeleton__line {
+  height: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton__line--short {
+  width: 35%;
+}
+
+.skeleton__line--mid {
+  width: 65%;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

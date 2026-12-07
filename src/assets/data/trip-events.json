@@ -1,0 +1,921 @@
+[
+  {
+    "id": "evt-001",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-001",
+    "driverId": "drv-001",
+    "type": "assigned",
+    "occurredAt": "2026-10-23T14:10:00+02:00",
+    "recordedAt": "2026-10-23T14:10:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-002",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-001",
+    "driverId": "drv-001",
+    "type": "accepted",
+    "occurredAt": "2026-10-23T15:02:00+02:00",
+    "recordedAt": "2026-10-23T15:02:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-003",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-001",
+    "driverId": "drv-001",
+    "type": "inspectionSubmitted",
+    "occurredAt": "2026-10-25T05:18:00+02:00",
+    "recordedAt": "2026-10-25T05:18:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": "insp-001"
+  },
+  {
+    "id": "evt-004",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-001",
+    "driverId": "drv-001",
+    "type": "readyToDepart",
+    "occurredAt": "2026-10-25T05:20:00+02:00",
+    "recordedAt": "2026-10-25T05:20:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-005",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-001",
+    "driverId": "drv-001",
+    "type": "departed",
+    "occurredAt": "2026-10-25T05:42:00+02:00",
+    "recordedAt": "2026-10-25T05:42:00+02:00",
+    "stopId": "stp-001-1",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "manual",
+      "description": "Portão 4 do terminal de contentores"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-006",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-001",
+    "driverId": "drv-001",
+    "type": "stopArrived",
+    "occurredAt": "2026-10-25T08:31:00+02:00",
+    "recordedAt": "2026-10-25T08:31:00+02:00",
+    "stopId": "stp-001-2",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-007",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-001",
+    "driverId": "drv-001",
+    "type": "stopDeparted",
+    "occurredAt": "2026-10-25T09:02:00+02:00",
+    "recordedAt": "2026-10-25T09:02:00+02:00",
+    "stopId": "stp-001-2",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-008",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-002",
+    "driverId": "drv-001",
+    "type": "assigned",
+    "occurredAt": "2026-10-24T16:45:00+02:00",
+    "recordedAt": "2026-10-24T16:45:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-009",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-003",
+    "driverId": "drv-001",
+    "type": "assigned",
+    "occurredAt": "2026-10-19T10:00:00+02:00",
+    "recordedAt": "2026-10-19T10:00:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-010",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-003",
+    "driverId": "drv-001",
+    "type": "accepted",
+    "occurredAt": "2026-10-19T10:40:00+02:00",
+    "recordedAt": "2026-10-19T10:40:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-011",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-003",
+    "driverId": "drv-001",
+    "type": "departed",
+    "occurredAt": "2026-10-21T07:20:00+02:00",
+    "recordedAt": "2026-10-21T07:20:00+02:00",
+    "stopId": "stp-003-1",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-012",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-003",
+    "driverId": "drv-001",
+    "type": "arrived",
+    "occurredAt": "2026-10-21T11:48:00+02:00",
+    "recordedAt": "2026-10-21T11:48:00+02:00",
+    "stopId": "stp-003-2",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-013",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-003",
+    "driverId": "drv-001",
+    "type": "delivered",
+    "occurredAt": "2026-10-21T13:35:00+02:00",
+    "recordedAt": "2026-10-21T13:35:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": "dlv-001"
+  },
+  {
+    "id": "evt-014",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-003",
+    "driverId": "drv-001",
+    "type": "completed",
+    "occurredAt": "2026-10-21T13:55:00+02:00",
+    "recordedAt": "2026-10-21T13:55:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-015",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-004",
+    "driverId": "drv-001",
+    "type": "assigned",
+    "occurredAt": "2026-10-14T09:30:00+02:00",
+    "recordedAt": "2026-10-14T09:30:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-016",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-004",
+    "driverId": "drv-001",
+    "type": "accepted",
+    "occurredAt": "2026-10-14T10:05:00+02:00",
+    "recordedAt": "2026-10-14T10:05:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-017",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-004",
+    "driverId": "drv-001",
+    "type": "departed",
+    "occurredAt": "2026-10-16T06:30:00+02:00",
+    "recordedAt": "2026-10-16T06:30:00+02:00",
+    "stopId": "stp-004-1",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-018",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-004",
+    "driverId": "drv-001",
+    "type": "delayReported",
+    "occurredAt": "2026-10-16T09:40:00+02:00",
+    "recordedAt": "2026-10-16T09:40:00+02:00",
+    "stopId": null,
+    "reasonCode": "roadCondition",
+    "note": "Obras na EN1 perto de Muxúnguè, trânsito alternado.",
+    "expectedDelayMinutes": 45,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-019",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-004",
+    "driverId": "drv-001",
+    "type": "resumed",
+    "occurredAt": "2026-10-16T10:30:00+02:00",
+    "recordedAt": "2026-10-16T10:30:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-020",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-004",
+    "driverId": "drv-001",
+    "type": "arrived",
+    "occurredAt": "2026-10-16T17:40:00+02:00",
+    "recordedAt": "2026-10-16T17:40:00+02:00",
+    "stopId": "stp-004-3",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-021",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-004",
+    "driverId": "drv-001",
+    "type": "delivered",
+    "occurredAt": "2026-10-16T19:00:00+02:00",
+    "recordedAt": "2026-10-16T19:00:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": "dlv-002"
+  },
+  {
+    "id": "evt-022",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-004",
+    "driverId": "drv-001",
+    "type": "completed",
+    "occurredAt": "2026-10-16T19:20:00+02:00",
+    "recordedAt": "2026-10-16T19:20:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-023",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-005",
+    "driverId": "drv-001",
+    "type": "assigned",
+    "occurredAt": "2026-10-10T11:00:00+02:00",
+    "recordedAt": "2026-10-10T11:00:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-024",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-005",
+    "driverId": "drv-001",
+    "type": "accepted",
+    "occurredAt": "2026-10-10T12:15:00+02:00",
+    "recordedAt": "2026-10-10T12:15:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-025",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-005",
+    "driverId": "drv-001",
+    "type": "cancelled",
+    "occurredAt": "2026-10-12T15:30:00+02:00",
+    "recordedAt": "2026-10-12T15:30:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": "Cancelada pelo despacho.",
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-026",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-006",
+    "driverId": "drv-001",
+    "type": "assigned",
+    "occurredAt": "2026-10-22T08:20:00+02:00",
+    "recordedAt": "2026-10-22T08:20:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-027",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-006",
+    "driverId": "drv-001",
+    "type": "accepted",
+    "occurredAt": "2026-10-22T09:00:00+02:00",
+    "recordedAt": "2026-10-22T09:00:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-028",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-007",
+    "driverId": "drv-001",
+    "type": "assigned",
+    "occurredAt": "2026-10-05T13:00:00+02:00",
+    "recordedAt": "2026-10-05T13:00:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-029",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-007",
+    "driverId": "drv-001",
+    "type": "accepted",
+    "occurredAt": "2026-10-05T13:30:00+02:00",
+    "recordedAt": "2026-10-05T13:30:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-030",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-007",
+    "driverId": "drv-001",
+    "type": "departed",
+    "occurredAt": "2026-10-07T06:45:00+02:00",
+    "recordedAt": "2026-10-07T06:45:00+02:00",
+    "stopId": "stp-007-1",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-031",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-007",
+    "driverId": "drv-001",
+    "type": "incidentReported",
+    "occurredAt": "2026-10-07T10:10:00+02:00",
+    "recordedAt": "2026-10-07T10:10:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": "Furo no pneu do reboque.",
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": "inc-002"
+  },
+  {
+    "id": "evt-032",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-007",
+    "driverId": "drv-001",
+    "type": "arrived",
+    "occurredAt": "2026-10-07T16:55:00+02:00",
+    "recordedAt": "2026-10-07T16:55:00+02:00",
+    "stopId": "stp-007-3",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-033",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-007",
+    "driverId": "drv-001",
+    "type": "delivered",
+    "occurredAt": "2026-10-07T18:05:00+02:00",
+    "recordedAt": "2026-10-07T18:05:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": "dlv-003"
+  },
+  {
+    "id": "evt-034",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-007",
+    "driverId": "drv-001",
+    "type": "completed",
+    "occurredAt": "2026-10-07T18:20:00+02:00",
+    "recordedAt": "2026-10-07T18:20:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-035",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-008",
+    "driverId": "drv-002",
+    "type": "assigned",
+    "occurredAt": "2026-10-23T17:00:00+02:00",
+    "recordedAt": "2026-10-23T17:00:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-036",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-008",
+    "driverId": "drv-002",
+    "type": "accepted",
+    "occurredAt": "2026-10-23T18:10:00+02:00",
+    "recordedAt": "2026-10-23T18:10:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-037",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-008",
+    "driverId": "drv-002",
+    "type": "inspectionFailed",
+    "occurredAt": "2026-10-25T06:40:00+02:00",
+    "recordedAt": "2026-10-25T06:40:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": "Falha crítica: travões.",
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": "insp-005"
+  },
+  {
+    "id": "evt-038",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-009",
+    "driverId": "drv-002",
+    "type": "assigned",
+    "occurredAt": "2026-10-18T15:00:00+02:00",
+    "recordedAt": "2026-10-18T15:00:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-039",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-009",
+    "driverId": "drv-002",
+    "type": "departed",
+    "occurredAt": "2026-10-20T07:05:00+02:00",
+    "recordedAt": "2026-10-20T07:05:00+02:00",
+    "stopId": "stp-009-1",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-040",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-009",
+    "driverId": "drv-002",
+    "type": "arrived",
+    "occurredAt": "2026-10-20T12:10:00+02:00",
+    "recordedAt": "2026-10-20T12:10:00+02:00",
+    "stopId": "stp-009-2",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-041",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-009",
+    "driverId": "drv-002",
+    "type": "delivered",
+    "occurredAt": "2026-10-20T13:25:00+02:00",
+    "recordedAt": "2026-10-20T13:25:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": "dlv-004"
+  },
+  {
+    "id": "evt-042",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-009",
+    "driverId": "drv-002",
+    "type": "completed",
+    "occurredAt": "2026-10-20T13:40:00+02:00",
+    "recordedAt": "2026-10-20T13:40:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-043",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-010",
+    "driverId": "drv-002",
+    "type": "departed",
+    "occurredAt": "2026-10-17T06:40:00+02:00",
+    "recordedAt": "2026-10-17T06:40:00+02:00",
+    "stopId": "stp-010-1",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-044",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-010",
+    "driverId": "drv-002",
+    "type": "arrived",
+    "occurredAt": "2026-10-17T11:20:00+02:00",
+    "recordedAt": "2026-10-17T11:20:00+02:00",
+    "stopId": "stp-010-2",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-045",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-010",
+    "driverId": "drv-002",
+    "type": "deliveryFailed",
+    "occurredAt": "2026-10-17T12:05:00+02:00",
+    "recordedAt": "2026-10-17T12:05:00+02:00",
+    "stopId": null,
+    "reasonCode": "siteClosed",
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": "dlv-005"
+  },
+  {
+    "id": "evt-046",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-010",
+    "driverId": "drv-002",
+    "type": "cancelled",
+    "occurredAt": "2026-10-17T16:00:00+02:00",
+    "recordedAt": "2026-10-17T16:00:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": "Cancelada pelo despacho após entrega falhada.",
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-047",
+    "organizationId": "org-lumbo",
+    "tripId": "trp-011",
+    "driverId": "drv-003",
+    "type": "departed",
+    "occurredAt": "2026-10-22T07:30:00+02:00",
+    "recordedAt": "2026-10-22T07:30:00+02:00",
+    "stopId": "stp-011-1",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-048",
+    "organizationId": "org-lumbo",
+    "tripId": "trp-011",
+    "driverId": "drv-003",
+    "type": "arrived",
+    "occurredAt": "2026-10-22T10:55:00+02:00",
+    "recordedAt": "2026-10-22T10:55:00+02:00",
+    "stopId": "stp-011-2",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-049",
+    "organizationId": "org-lumbo",
+    "tripId": "trp-011",
+    "driverId": "drv-003",
+    "type": "delivered",
+    "occurredAt": "2026-10-22T12:50:00+02:00",
+    "recordedAt": "2026-10-22T12:50:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": "dlv-006"
+  },
+  {
+    "id": "evt-050",
+    "organizationId": "org-lumbo",
+    "tripId": "trp-011",
+    "driverId": "drv-003",
+    "type": "completed",
+    "occurredAt": "2026-10-22T13:10:00+02:00",
+    "recordedAt": "2026-10-22T13:10:00+02:00",
+    "stopId": null,
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-051",
+    "organizationId": "org-lumbo",
+    "tripId": "trp-012",
+    "driverId": "drv-003",
+    "type": "departed",
+    "occurredAt": "2026-10-25T05:35:00+02:00",
+    "recordedAt": "2026-10-25T05:35:00+02:00",
+    "stopId": "stp-012-1",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-052",
+    "organizationId": "org-lumbo",
+    "tripId": "trp-012",
+    "driverId": "drv-003",
+    "type": "stopArrived",
+    "occurredAt": "2026-10-25T08:40:00+02:00",
+    "recordedAt": "2026-10-25T08:40:00+02:00",
+    "stopId": "stp-012-2",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-053",
+    "organizationId": "org-lumbo",
+    "tripId": "trp-012",
+    "driverId": "drv-003",
+    "type": "stopDeparted",
+    "occurredAt": "2026-10-25T09:05:00+02:00",
+    "recordedAt": "2026-10-25T09:05:00+02:00",
+    "stopId": "stp-012-2",
+    "reasonCode": null,
+    "note": null,
+    "expectedDelayMinutes": null,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": null
+  },
+  {
+    "id": "evt-054",
+    "organizationId": "org-lumbo",
+    "tripId": "trp-012",
+    "driverId": "drv-003",
+    "type": "delayReported",
+    "occurredAt": "2026-10-25T10:15:00+02:00",
+    "recordedAt": "2026-10-25T10:15:00+02:00",
+    "stopId": null,
+    "reasonCode": "roadCondition",
+    "note": "Camião avariado bloqueia a ponte perto de Ribáuè. Polícia no local.",
+    "expectedDelayMinutes": 120,
+    "location": {
+      "source": "none"
+    },
+    "relatedEntityId": "inc-005"
+  }
+]

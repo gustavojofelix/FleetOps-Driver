@@ -1,0 +1,25 @@
+<article class="card doc" [class.doc--compact]="compact()">
+  <span [class]="'doc__icon doc__icon--' + presentation().tone"><app-icon [name]="presentation().icon" [size]="20" /></span>
+  <div class="doc__body">
+    <div class="row row--between row--wrap">
+      <h3 class="doc__title">{{ typeKey() | translate }}</h3>
+      <span [class]="'badge badge--' + presentation().tone">{{ statusKey() | translate }}</span>
+    </div>
+    <p class="text-sm text-muted">{{ ownerKey() | translate }}: {{ ownerLabel() }} · <span class="text-mono">{{ view().record.reference }}</span></p>
+    @if (!compact()) {
+      <dl class="kv doc__dates">
+        <dt>{{ 'documents.expiresOn' | translate }}</dt>
+        <dd>{{ view().record.expiresOn ? (view().record.expiresOn | appDate) : ('documents.noExpiry' | translate) }}</dd>
+        <dt>{{ 'documents.updatedAt' | translate }}</dt>
+        <dd>{{ view().record.updatedAt | appDate }}</dd>
+      </dl>
+    }
+    @if (view().status === 'expired') {
+      <p class="doc__warning text-sm">{{ 'documents.warnings.expired' | translate: { days: -(view().daysToExpiry ?? 0) } }}</p>
+    } @else if (view().status === 'expiringSoon') {
+      <p class="doc__warning text-sm">{{ 'documents.warnings.expiringSoon' | translate: { days: view().daysToExpiry } }}</p>
+    } @else if (view().status === 'unknown') {
+      <p class="text-sm text-muted">{{ 'documents.warnings.unknown' | translate }}</p>
+    }
+  </div>
+</article>

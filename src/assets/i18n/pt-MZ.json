@@ -1,0 +1,1161 @@
+{
+  "app": {
+    "name": "FleetOps Driver"
+  },
+  "common": {
+    "loading": "A carregar…",
+    "optional": "opcional",
+    "choose": "Escolher…",
+    "notPlanned": "Sem hora prevista",
+    "skipToContent": "Saltar para o conteúdo",
+    "actions": {
+      "back": "Voltar",
+      "cancel": "Cancelar",
+      "confirm": "Confirmar",
+      "delete": "Eliminar",
+      "dismiss": "Fechar",
+      "edit": "Editar",
+      "next": "Seguinte",
+      "retry": "Tentar novamente",
+      "viewAll": "Ver tudo"
+    },
+    "fields": {
+      "note": "Nota"
+    },
+    "state": {
+      "done": "concluído",
+      "pending": "pendente"
+    },
+    "errors": {
+      "title": "Ocorreu um problema",
+      "loadFailed": "Não foi possível carregar esta informação do telemóvel. Tente novamente.",
+      "actionFailed": "Não foi possível concluir a acção. Nada se perdeu — tente novamente.",
+      "storageUnavailable": "A aplicação não conseguiu abrir o armazenamento deste telemóvel. Feche outros separadores FleetOps ou liberte espaço e recarregue."
+    },
+    "unsaved": {
+      "title": "Sair sem guardar?",
+      "message": "Tem alterações que ainda não foram guardadas. Se sair agora, serão perdidas.",
+      "discard": "Descartar alterações",
+      "keepEditing": "Continuar a editar"
+    }
+  },
+  "demo": {
+    "banner": "Modo demonstração · dados locais · sem ligação a servidor"
+  },
+  "nav": {
+    "label": "Navegação principal",
+    "home": "Início",
+    "trips": "Viagens",
+    "expenses": "Despesas",
+    "notifications": "Alertas",
+    "profile": "Perfil",
+    "unread": "{{count}} por ler"
+  },
+  "offline": {
+    "title": "Está sem ligação",
+    "forcedTitle": "Modo sem ligação (definição de demonstração)",
+    "body": "O seu trabalho fica guardado neste telemóvel. {{count}} alteração(ões) serão enviadas quando a ligação voltar."
+  },
+  "onboarding": {
+    "progress": "Progresso da introdução",
+    "step": "Passo {{current}} de {{total}}",
+    "skip": "Saltar introdução",
+    "start": "Começar",
+    "slides": {
+      "work": {
+        "title": "O seu dia de trabalho num só lugar",
+        "body": "Veja a viagem actual, faça inspecções, registe despesas e confirme entregas — com botões grandes, pensados para a estrada."
+      },
+      "offline": {
+        "title": "Funciona sem rede",
+        "body": "Tudo o que regista fica primeiro guardado no telemóvel e é enviado automaticamente quando houver rede. A aplicação mostra sempre o que ainda está pendente."
+      },
+      "location": {
+        "title": "Localização só quando decidir",
+        "body": "O GPS é usado para registar eventos da viagem e, se activar, para partilhar a posição durante uma viagem. Nunca é usado em segundo plano nem fora do trabalho."
+      }
+    }
+  },
+  "login": {
+    "title": "Entrar",
+    "subtitle": "Use a conta fornecida pela sua empresa de transportes.",
+    "email": "Email",
+    "password": "Palavra-passe",
+    "showPassword": "Mostrar palavra-passe",
+    "hidePassword": "Ocultar palavra-passe",
+    "submit": "Entrar",
+    "errors": {
+      "email": "Introduza um email válido.",
+      "password": "Introduza a palavra-passe.",
+      "invalidCredentials": "Email ou palavra-passe incorrectos.",
+      "unavailable": "Não é possível entrar neste momento. Tente novamente."
+    },
+    "demo": {
+      "title": "Contas de demonstração",
+      "explain": "Toque numa conta para preencher o formulário. Todas as contas de demonstração usam a palavra-passe {{password}}.",
+      "security": "O acesso de demonstração é verificado apenas neste telemóvel. Não é autenticação de produção."
+    }
+  },
+  "home": {
+    "title": "O meu dia de trabalho",
+    "greeting": {
+      "morning": "Bom dia, {{name}}",
+      "afternoon": "Boa tarde, {{name}}",
+      "evening": "Boa noite, {{name}}"
+    },
+    "connection": {
+      "online": "Com ligação",
+      "offline": "Sem ligação — a trabalhar no telemóvel"
+    },
+    "currentTrip": "Viagem actual",
+    "nextTrip": "Próxima viagem",
+    "progress": "{{done}} de {{total}} paragens concluídas",
+    "progressLabel": "Progresso da viagem",
+    "nextStop": "Próxima paragem",
+    "plannedArrival": "Chegada prevista",
+    "departsAt": "Partida prevista: {{time}}",
+    "openActiveTrip": "Abrir viagem actual",
+    "openNextTrip": "Abrir próxima viagem",
+    "noTrips": {
+      "title": "Sem viagens atribuídas",
+      "message": "Quando o despacho lhe atribuir uma viagem, ela aparecerá aqui.",
+      "action": "Ver histórico de viagens"
+    },
+    "alerts": {
+      "title": "Precisa da sua atenção",
+      "none": "Nada precisa da sua atenção neste momento.",
+      "safetyTitle": "Partida bloqueada",
+      "safetyBody": "A última inspecção detectou uma falha crítica de segurança. Não parta até a viatura ser reparada ou o despacho dar instruções.",
+      "inspectionTitle": "Inspecção pré-viagem obrigatória",
+      "inspectionBody": "Faça a inspecção da viagem {{reference}} antes da partida.",
+      "openIncident": "Tem um incidente de segurança em aberto. Siga as instruções do despacho.",
+      "pendingExpenses": "{{count}} despesa(s) por submeter",
+      "pendingSync": "{{count}} alteração(ões) à espera de envio",
+      "syncAttention": "{{count}} alteração(ões) não foram enviadas — reveja",
+      "moreDocuments": "+{{count}} alertas de documentos"
+    },
+    "quick": {
+      "title": "Acções rápidas",
+      "addExpense": "Nova despesa",
+      "addFuel": "Registar combustível",
+      "reportDelay": "Comunicar atraso",
+      "reportIncident": "Comunicar incidente",
+      "documents": "Documentos"
+    }
+  },
+  "trips": {
+    "title": "As minhas viagens",
+    "status": {
+      "assigned": "Atribuída",
+      "accepted": "Aceite",
+      "inspectionRequired": "Inspecção necessária",
+      "readyToDepart": "Pronta para partir",
+      "inTransit": "Em trânsito",
+      "arrived": "No destino",
+      "delivered": "Entregue",
+      "completed": "Concluída",
+      "delayed": "Atrasada",
+      "cancelled": "Cancelada",
+      "incidentReported": "Incidente comunicado"
+    },
+    "filters": {
+      "label": "Filtrar viagens",
+      "active": "Activas",
+      "upcoming": "Próximas",
+      "completed": "Concluídas"
+    },
+    "search": {
+      "label": "Pesquisar viagens",
+      "placeholder": "Referência, destino ou cliente"
+    },
+    "empty": {
+      "active": "Sem viagem activa neste momento.",
+      "upcoming": "Sem próximas viagens atribuídas.",
+      "completed": "Ainda sem viagens concluídas.",
+      "search": "Nenhuma viagem corresponde à pesquisa."
+    },
+    "card": {
+      "routeLabel": "De {{origin}} para {{destination}}, {{stops}} paragem(ns) intermédia(s)",
+      "crossBorder": "Transfronteiriça",
+      "declinePending": "Impossibilidade comunicada — a aguardar o despacho",
+      "inspectionAttention": "Problema na inspecção bloqueia a partida",
+      "incidentAttention": "Incidente comunicado nesta viagem"
+    },
+    "details": {
+      "title": "Detalhes da viagem",
+      "notFound": "Viagem não encontrada",
+      "notFoundHint": "Pode não estar atribuída a si ou ter sido removida.",
+      "hazardous": "Carga perigosa",
+      "pendingSync": "{{count}} alteração(ões) desta viagem à espera de envio",
+      "schedule": "Horário",
+      "plannedDeparture": "Partida prevista",
+      "actualDeparture": "Partida real",
+      "plannedArrival": "Chegada prevista",
+      "actualArrival": "Chegada real",
+      "plannedDistance": "Distância prevista",
+      "route": "Percurso e paragens",
+      "routeNote": "Paragens planeadas pelo despacho. A aplicação não calcula rotas nem horas de chegada em tempo real.",
+      "cargo": "Carga",
+      "weight": "Peso",
+      "containers": "Contentores",
+      "seals": "Selos",
+      "equipment": "Viatura e reboque",
+      "vehicle": "Viatura",
+      "trailer": "Reboque",
+      "noTrailer": "Sem reboque",
+      "instructions": "Instruções",
+      "noInstructions": "Sem instruções especiais.",
+      "requiredDocuments": "Documentos necessários",
+      "inspection": "Inspecção pré-viagem",
+      "delivery": "Entrega",
+      "expenses": "Despesas da viagem",
+      "expenseCount": "{{count}} despesa(s) registada(s)",
+      "noExpenses": "Sem despesas registadas nesta viagem.",
+      "events": "Registo da viagem",
+      "noEvents": "Ainda sem eventos registados."
+    },
+    "trailerTypes": {
+      "flatbed": "Plataforma",
+      "container": "Porta-contentores",
+      "tanker": "Cisterna",
+      "curtainside": "Cortinas laterais",
+      "refrigerated": "Frigorífico"
+    },
+    "stopTypes": {
+      "pickup": "Carregamento",
+      "delivery": "Entrega",
+      "border": "Fronteira",
+      "fuel": "Abastecimento",
+      "rest": "Descanso",
+      "waypoint": "Ponto de passagem"
+    },
+    "stopStatus": {
+      "pending": "por alcançar",
+      "arrived": "chegou",
+      "departed": "concluída",
+      "skipped": "saltada"
+    },
+    "stops": {
+      "next": "Próxima paragem",
+      "planned": "Prevista {{time}}",
+      "actual": "real {{time}}",
+      "arrive": "Cheguei aqui",
+      "depart": "Estou a sair",
+      "skip": "Saltar paragem",
+      "skipTitle": "Saltar esta paragem?",
+      "skipMessage": "Explique porque não vai parar em {{name}}. O despacho verá esta nota.",
+      "skipReason": "Motivo"
+    },
+    "actions": {
+      "title": "Próximo passo",
+      "none": "Não há acções disponíveis para esta viagem.",
+      "accept": "Aceitar viagem",
+      "decline": "Não posso aceitar esta viagem",
+      "startInspection": "Iniciar inspecção pré-viagem",
+      "repeatInspection": "Repetir inspecção após reparação",
+      "markReady": "Marcar viatura pronta",
+      "depart": "Iniciar viagem",
+      "arrive": "Cheguei ao destino",
+      "reportDelay": "Comunicar atraso",
+      "reportIncident": "Comunicar incidente ou avaria",
+      "resume": "Retomar viagem",
+      "resumeAfterIncident": "Retomar viagem",
+      "confirmDelivery": "Confirmar entrega",
+      "complete": "Concluir viagem"
+    },
+    "blocked": {
+      "invalidStatus": "Esta acção não é possível no estado actual da viagem.",
+      "inspectionRequired": "Faça primeiro a inspecção pré-viagem.",
+      "safetyFailure": "Uma falha crítica de segurança bloqueia a partida até ser resolvida.",
+      "otherTripActive": "Termine a viagem actual antes de iniciar outra.",
+      "stopsPending": "Registe a chegada ou salte primeiro as paragens restantes.",
+      "deliveryRequired": "Confirme primeiro a entrega.",
+      "deliveryNotFailed": "Não foi registada nenhuma entrega falhada.",
+      "signatureRequired": "É necessária a assinatura do recebedor.",
+      "endOdometerRequired": "Introduza a leitura final do conta-quilómetros.",
+      "endOdometerInvalid": "A leitura final não pode ser inferior à da partida.",
+      "awaitingDispatchAfterFailedDelivery": "A entrega falhou e foi registada. Aguarde instruções do despacho antes de continuar.",
+      "tripNotFound": "Viagem não encontrada neste telemóvel.",
+      "overrideNotAllowed": "Esta versão não permite autorizações excepcionais.",
+      "overrideDetailsRequired": "São necessários o nome do supervisor e um motivo com pelo menos 10 caracteres."
+    },
+    "decline": {
+      "title": "Comunicar que não pode aceitar",
+      "message": "Escolha o motivo. A viagem continua atribuída até o despacho responder.",
+      "note": "Detalhes para o despacho",
+      "confirm": "Enviar ao despacho",
+      "pending": "Comunicou que não pode aceitar esta viagem. A aguardar o despacho.",
+      "reasons": {
+        "vehicleUnavailable": "Viatura indisponível",
+        "driverUnwell": "Estou doente",
+        "hoursLimit": "Limite de horas de condução",
+        "documentsMissing": "Faltam documentos",
+        "other": "Outro motivo"
+      }
+    },
+    "departConfirm": {
+      "title": "Iniciar viagem?",
+      "message": "A partida da viagem {{reference}} será registada agora."
+    },
+    "arriveConfirm": {
+      "title": "Chegou ao destino?",
+      "message": "A chegada a {{name}} será registada agora."
+    },
+    "resumeConfirm": {
+      "title": "Retomar viagem?",
+      "message": "Continue apenas se for seguro e o despacho tiver concordado. Descreva brevemente a situação.",
+      "note": "O que mudou"
+    },
+    "completeConfirm": {
+      "title": "Concluir viagem?",
+      "message": "A viagem {{reference}} será fechada. Depois não poderá juntar provas de entrega."
+    },
+    "complete": {
+      "endOdometer": "Conta-quilómetros final (km)",
+      "endOdometerHint": "Leia o conta-quilómetros na cabine.",
+      "startWas": "Na partida: {{km}} km"
+    },
+    "delay": {
+      "title": "Comunicar atraso",
+      "intro": "Diga ao despacho porque está atrasado. A viagem aparecerá como atrasada até a retomar.",
+      "notAllowed": "Só é possível comunicar um atraso com a viagem em trânsito.",
+      "reason": "Motivo",
+      "reasonRequired": "Escolha um motivo.",
+      "expectedMinutes": "Atraso previsto (minutos)",
+      "expectedMinutesHint": "A sua estimativa. A aplicação não calcula atrasos.",
+      "submit": "Comunicar atraso"
+    },
+    "delayReasons": {
+      "borderQueue": "Fila na fronteira",
+      "traffic": "Trânsito",
+      "roadCondition": "Estado da estrada ou obras",
+      "loadingWait": "Espera para carregar ou descarregar",
+      "vehicleIssue": "Problema na viatura",
+      "weather": "Condições meteorológicas",
+      "restBreak": "Descanso obrigatório",
+      "other": "Outro"
+    },
+    "events": {
+      "locationGps": "GPS ± {{accuracy}} m",
+      "locationManual": "Local: {{description}}",
+      "types": {
+        "assigned": "Viagem atribuída",
+        "accepted": "Viagem aceite",
+        "declineRequested": "Comunicou que não pode aceitar",
+        "inspectionSubmitted": "Inspecção submetida",
+        "inspectionFailed": "Inspecção falhada (segurança crítica)",
+        "inspectionOverride": "Autorização de demonstração registada",
+        "readyToDepart": "Viatura pronta",
+        "departed": "Partida",
+        "stopArrived": "Chegada à paragem",
+        "stopDeparted": "Saída da paragem",
+        "delayReported": "Atraso comunicado",
+        "resumed": "Viagem retomada",
+        "incidentReported": "Incidente comunicado",
+        "arrived": "Chegada ao destino",
+        "delivered": "Entrega confirmada",
+        "deliveryFailed": "Entrega falhada",
+        "completed": "Viagem concluída",
+        "cancelled": "Viagem cancelada",
+        "note": "Nota"
+      }
+    },
+    "toasts": {
+      "accepted": "Viagem aceite.",
+      "declineSent": "A sua mensagem para o despacho foi guardada.",
+      "ready": "Viatura marcada como pronta.",
+      "departed": "Partida registada. Boa viagem e conduza com cuidado.",
+      "arrived": "Chegada registada.",
+      "resumed": "Viagem retomada.",
+      "completed": "Viagem concluída.",
+      "delayReported": "Atraso comunicado.",
+      "stop": {
+        "arrive": "Chegada a {{name}} registada.",
+        "depart": "Saída de {{name}} registada.",
+        "skip": "{{name}} saltada."
+      }
+    }
+  },
+  "inspection": {
+    "title": "Inspecção pré-viagem",
+    "notAvailable": "Não é possível fazer uma inspecção no estado actual desta viagem.",
+    "trip": "Viagem",
+    "vehicle": "Viatura",
+    "driver": "Motorista",
+    "startedAt": "Início",
+    "odometer": "Leitura do conta-quilómetros (km)",
+    "generalNotes": "Observações gerais",
+    "progress": "{{done}} de {{total}} itens verificados",
+    "safetyCritical": "Segurança crítica",
+    "failNotes": "Descreva o problema",
+    "naNotes": "Porque não se aplica?",
+    "addPhoto": "Juntar foto",
+    "safetyFailureWarning": "Falha crítica de segurança: a partida será bloqueada e será enviado um incidente às operações.",
+    "safetySummaryTitle": "{{count}} falha(s) crítica(s) de segurança",
+    "safetySummaryBody": "Ao submeter, a partida será bloqueada e será criado um incidente para a equipa de operações.",
+    "submit": "Submeter inspecção",
+    "submitWithFailure": "Submeter e comunicar falha",
+    "fixIssues": "{{count}} item(ns) precisam de atenção antes de submeter.",
+    "autoIncidentDescription": "Falha crítica de segurança na inspecção pré-viagem: {{items}}",
+    "autosave": {
+      "hint": "O progresso é guardado automaticamente neste telemóvel.",
+      "saving": "A guardar no telemóvel…",
+      "saved": "Guardado no telemóvel",
+      "error": "Não foi possível guardar no telemóvel."
+    },
+    "results": {
+      "pass": "OK",
+      "fail": "Falha",
+      "na": "N/A"
+    },
+    "issues": {
+      "unanswered": "Escolha OK, Falha ou N/A.",
+      "failNoteRequired": "Descreva a falha.",
+      "odometerRequired": "Introduza a leitura do conta-quilómetros.",
+      "odometerInvalid": "Introduza um número inteiro de quilómetros."
+    },
+    "categories": {
+      "tyres": "Pneus e rodas",
+      "brakes": "Travões",
+      "lights": "Luzes",
+      "cab": "Cabine e visibilidade",
+      "engine": "Motor e fluidos",
+      "coupling": "Engate e carga",
+      "safety": "Equipamento de segurança",
+      "documents": "Documentos"
+    },
+    "items": {
+      "tyres": "Pneus do camião (pressão, piso, danos)",
+      "trailerTyres": "Pneus do reboque",
+      "brakes": "Travão de serviço e de mão",
+      "airLines": "Tubagens de ar e ligação dos travões do reboque",
+      "headlights": "Faróis e luzes de travagem",
+      "indicators": "Piscas e luzes de emergência",
+      "mirrors": "Espelhos",
+      "windscreen": "Pára-brisas e limpa-pára-brisas",
+      "oilFluids": "Níveis de óleo, refrigerante e fluidos",
+      "leaks": "Sem fugas de combustível, óleo ou ar",
+      "coupling": "Prato de engate e cavilhão",
+      "cargoSecured": "Carga segura (cintas, twist-locks, selos)",
+      "safetyEquipment": "Triângulos, extintor, kit de primeiros socorros, colete",
+      "vehicleDocuments": "Documentos da viatura a bordo"
+    },
+    "confirmFailure": {
+      "title": "Comunicar falha crítica de segurança?",
+      "message": "{{count}} item(ns) de segurança crítica falharam. A partida será bloqueada e será criado um incidente para as operações.",
+      "confirm": "Submeter e bloquear partida"
+    },
+    "result": {
+      "passedTitle": "Inspecção submetida",
+      "passedBody": "Sem falhas críticas de segurança. Pode marcar a viatura como pronta.",
+      "failedTitle": "Partida bloqueada",
+      "failedBody": "Foi registada uma falha crítica de segurança e criado um incidente. Não parta. Contacte o despacho.",
+      "viewIncident": "Ver incidente",
+      "backToTrip": "Voltar à viagem"
+    },
+    "summary": {
+      "passed": "Aprovada · {{time}}",
+      "failed": "Falha crítica de segurança · {{time}}",
+      "notDone": "Ainda não feita — obrigatória antes da partida.",
+      "notRequired": "Não é obrigatória nesta viagem."
+    },
+    "override": {
+      "open": "Autorização do supervisor (só demonstração)",
+      "demoWarning": "Apenas demonstração. Esta aplicação não consegue verificar a autoridade de um supervisor. Em produção, as autorizações têm de ser validadas e auditadas pelo servidor.",
+      "supervisor": "Nome do supervisor",
+      "reason": "Motivo da autorização",
+      "reasonHint": "Pelo menos 10 caracteres. Fica registado no histórico da viagem.",
+      "attest": "Confirmo que um supervisor autorizou esta excepção e que o risco foi avaliado.",
+      "submit": "Registar autorização de demonstração",
+      "recorded": "Autorização de demonstração registada no histórico da viagem.",
+      "active": "Autorização de demonstração registada por {{supervisor}} — não verificada por servidor."
+    },
+    "toasts": {
+      "submitted": "Inspecção guardada e em fila para envio.",
+      "submittedWithFailure": "Falha comunicada. A partida está bloqueada."
+    }
+  },
+  "expenses": {
+    "title": "Despesas",
+    "add": "Nova despesa",
+    "addFuel": "Registar combustível",
+    "addReceipt": "Fotografar recibo",
+    "submit": "Submeter para revisão",
+    "noReceipt": "Sem recibo",
+    "hintsCount": "{{count}} a verificar",
+    "hintsBanner": "As verificações automáticas encontraram {{count}} possível(eis) problema(s). Abra uma despesa para ver o motivo.",
+    "categories": {
+      "fuel": "Combustível",
+      "tolls": "Portagens",
+      "parking": "Estacionamento",
+      "allowance": "Subsídio do motorista",
+      "loading": "Carga / descarga",
+      "repairs": "Reparações",
+      "accommodation": "Alojamento",
+      "other": "Outra despesa de viagem"
+    },
+    "status": {
+      "draft": "Rascunho",
+      "submitted": "Submetida",
+      "underReview": "Em revisão",
+      "approved": "Aprovada",
+      "rejected": "Rejeitada"
+    },
+    "filters": {
+      "label": "Filtrar despesas",
+      "all": "Todas",
+      "toSubmit": "Por submeter",
+      "inReview": "Em revisão",
+      "approved": "Aprovadas"
+    },
+    "summary": {
+      "title": "Resumo",
+      "toSubmit": "Rascunhos ou rejeitadas",
+      "inReview": "Submetidas / em revisão",
+      "currencyNote": "Os totais ficam na moeda original de cada despesa e nunca são convertidos."
+    },
+    "empty": {
+      "title": "Sem despesas aqui",
+      "message": "Registe combustível, portagens e outros custos da viagem logo que pagar."
+    },
+    "fields": {
+      "category": "Categoria",
+      "trip": "Viagem",
+      "noTrip": "Não associada a uma viagem",
+      "amount": "Valor total",
+      "currency": "Moeda",
+      "currencyHint": "Use a moeda do recibo. A aplicação nunca converte valores.",
+      "transactionDate": "Data e hora do pagamento",
+      "timeZoneHint": "Hora de Moçambique (CAT).",
+      "supplier": "Fornecedor",
+      "description": "Descrição",
+      "odometer": "Conta-quilómetros (km)",
+      "receipt": "Recibo",
+      "vehicle": "Viatura"
+    },
+    "fuel": {
+      "title": "Dados do combustível",
+      "litres": "Litros",
+      "pricePerLitre": "Preço por litro",
+      "station": "Bomba de combustível",
+      "useCalculated": "Usar litros × preço: {{total}}"
+    },
+    "errors": {
+      "required": "Campo obrigatório.",
+      "positive": "Tem de ser maior que zero.",
+      "tooLarge": "O valor é demasiado alto.",
+      "twoDecimals": "Use no máximo duas casas decimais.",
+      "future": "A data não pode ser no futuro.",
+      "integer": "Introduza um número inteiro.",
+      "unsupportedCurrency": "Esta moeda não é suportada.",
+      "onlyDraftsDeletable": "Só é possível eliminar rascunhos."
+    },
+    "warnings": {
+      "fuelTotalMismatch": "Litros × preço difere do total em mais de 2%. Verifique o recibo.",
+      "receiptMissing": "Normalmente é necessário recibo para este valor."
+    },
+    "form": {
+      "newTitle": "Nova despesa",
+      "editTitle": "Editar despesa",
+      "saveDraft": "Guardar rascunho",
+      "fixErrors": "Corrija os campos assinalados.",
+      "reviewNote": "As despesas submetidas são revistas pelo escritório. Os motoristas não podem aprovar despesas.",
+      "notEditable": "Esta despesa já não pode ser editada",
+      "notEditableHint": "Está em revisão ou já foi decidida."
+    },
+    "detail": {
+      "title": "Despesa",
+      "notFound": "Despesa não encontrada",
+      "statusTitle": "Estado da aprovação",
+      "decisionPending": "Aprovada ou rejeitada",
+      "rejectionReason": "Motivo da rejeição",
+      "notRecorded": "Não registado",
+      "lockedInReview": "Bloqueada enquanto o escritório a revê.",
+      "correctAndResubmit": "Corrigir e submeter novamente"
+    },
+    "delete": {
+      "title": "Eliminar rascunho?",
+      "message": "Este rascunho existe apenas neste telemóvel e será eliminado definitivamente."
+    },
+    "demoReview": {
+      "title": "DEMO · Simular revisão do escritório",
+      "explain": "Apenas demonstração — simula o que um revisor do escritório faria. Não é uma aprovação real nem representa autorização.",
+      "startReview": "Simular: iniciar revisão",
+      "approve": "Simular: aprovar",
+      "reject": "Simular: rejeitar",
+      "rejectTitle": "Simular rejeição",
+      "rejectMessage": "Introduza o motivo que um revisor indicaria.",
+      "done": "Estado de revisão de demonstração aplicado.",
+      "decisionWasDemo": "Esta decisão foi simulada em modo de demonstração."
+    },
+    "toasts": {
+      "draftSaved": "Rascunho guardado neste telemóvel.",
+      "submitted": "Despesa guardada e em fila para revisão.",
+      "deleted": "Rascunho eliminado."
+    }
+  },
+  "fuel": {
+    "title": "Registo de combustível",
+    "records": "Abastecimentos",
+    "empty": "Ainda sem abastecimentos registados.",
+    "perLitre": "{{price}} / L",
+    "noOdometer": "Sem conta-quilómetros",
+    "estimate": {
+      "title": "Estimativa de consumo",
+      "label": "Estimativa",
+      "basis": "Com base em {{fills}} abastecimentos em {{km}} km.",
+      "insufficient": "Não há registos suficientes com conta-quilómetros para uma estimativa.",
+      "disclaimer": "Estimativa aproximada. Assume que todos os abastecimentos foram de depósito cheio, o que a aplicação não consegue verificar. Não é um valor definitivo de consumo."
+    }
+  },
+  "delivery": {
+    "title": "Comprovativo de entrega",
+    "notAvailable": "Não é possível confirmar a entrega agora",
+    "notAvailableHint": "Registe primeiro a chegada ao destino.",
+    "outcome": "Resultado da entrega",
+    "outcomes": {
+      "full": "Entrega completa",
+      "partial": "Entrega parcial",
+      "failed": "Entrega falhada"
+    },
+    "quantities": "Quantidades",
+    "expected": "Previsto: {{quantity}} {{unit}}",
+    "delivered": "Entregue em bom estado",
+    "damaged": "Danificado / recusado",
+    "gap": "Em falta: {{missing}} · Danificado: {{damaged}} ({{unit}})",
+    "remarks": "Explique a diferença",
+    "receiverName": "Nome de quem recebe",
+    "receiverRole": "Função de quem recebe",
+    "receivedBy": "Recebido por {{name}}",
+    "failureReason": "Porque falhou a entrega?",
+    "failureReasons": {
+      "receiverAbsent": "Recebedor ausente",
+      "refusedByReceiver": "Recusada pelo recebedor",
+      "wrongAddress": "Endereço errado",
+      "siteClosed": "Local encerrado",
+      "documentationIssue": "Problema de documentação",
+      "other": "Outro"
+    },
+    "notes": "Observações da entrega",
+    "signature": "Assinatura de quem recebe",
+    "photos": "Fotos da mercadoria ou documentos",
+    "localEvidence": "A assinatura e as fotos ficam guardadas neste telemóvel até serem sincronizadas.",
+    "confirm": "Confirmar entrega",
+    "recordFailure": "Registar entrega falhada",
+    "fixIssues": "Complete a informação assinalada.",
+    "confirmDialog": {
+      "title": "Guardar comprovativo de entrega?",
+      "message": "A entrega será registada com as quantidades, a assinatura e as fotos indicadas.",
+      "failedMessage": "A entrega falhada será registada e o despacho terá de dar instruções."
+    },
+    "issues": {
+      "receiverRequired": "Introduza o nome de quem recebe.",
+      "signatureRequired": "Quem recebe tem de assinar.",
+      "quantityInvalid": "Entregue mais danificado não pode exceder a quantidade prevista.",
+      "fullHasShortfall": "As quantidades mostram diferenças — escolha entrega parcial.",
+      "partialHasNoShortfall": "Todas as quantidades estão completas — escolha entrega completa.",
+      "shortfallExplanationRequired": "Explique cada diferença na linha ou nas observações.",
+      "failureReasonRequired": "Escolha porque falhou a entrega.",
+      "failureNotesRequired": "Descreva o que aconteceu."
+    },
+    "toasts": {
+      "confirmed": "Entrega confirmada e guardada.",
+      "failedRecorded": "Entrega falhada registada. Aguarde o despacho."
+    }
+  },
+  "incidents": {
+    "title": "Incidentes",
+    "report": "Comunicar incidente",
+    "history": "As minhas comunicações",
+    "empty": "Sem incidentes comunicados.",
+    "types": {
+      "breakdown": "Avaria",
+      "accident": "Acidente",
+      "delay": "Atraso",
+      "cargoDamage": "Danos na carga",
+      "theft": "Roubo ou suspeita de roubo",
+      "roadObstruction": "Estrada obstruída",
+      "safetyIssue": "Problema de segurança",
+      "other": "Outro"
+    },
+    "severities": {
+      "low": "Baixa",
+      "medium": "Média",
+      "high": "Alta",
+      "critical": "Crítica"
+    },
+    "status": {
+      "open": "Aberto",
+      "acknowledged": "Recebido",
+      "resolved": "Resolvido"
+    },
+    "fields": {
+      "trip": "Viagem",
+      "noTrip": "Não associado a uma viagem",
+      "type": "Tipo de incidente",
+      "severity": "Gravidade",
+      "occurredAt": "Quando aconteceu?",
+      "description": "O que aconteceu?",
+      "descriptionHint": "Use as suas palavras: o quê, onde, quem esteve envolvido e a situação actual.",
+      "immediateAction": "Acção imediata tomada",
+      "photos": "Fotos",
+      "location": "Local",
+      "status": "Estado",
+      "vehicle": "Viatura",
+      "source": "Origem",
+      "stopsTrip": "A viatura não pode continuar",
+      "stopsTripHint": "A viagem ficará como \"incidente comunicado\" até a retomar."
+    },
+    "issues": {
+      "descriptionRequired": "Descreva o que aconteceu (pelo menos 10 caracteres).",
+      "occurredInFuture": "A hora não pode ser no futuro.",
+      "vehicleRequired": "Nenhuma viatura está associada a esta comunicação."
+    },
+    "form": {
+      "title": "Comunicar incidente",
+      "submit": "Guardar comunicação de incidente",
+      "fixIssues": "Complete a informação assinalada.",
+      "offlineWarning": "Está sem ligação. A comunicação ficará guardada neste telemóvel mas AINDA NÃO chegou à equipa de operações. Em caso urgente, ligue para o despacho."
+    },
+    "detail": {
+      "title": "Incidente",
+      "notFound": "Incidente não encontrado",
+      "notDeliveredTitle": "Ainda não recebido pelas operações",
+      "notDeliveredBody": "Esta comunicação está guardada apenas neste telemóvel. Será enviada quando houver ligação. Em caso urgente, ligue para o despacho.",
+      "gpsLocation": "GPS do telemóvel ± {{accuracy}} m",
+      "manualLocation": "descrito pelo motorista",
+      "noLocation": "Não registado",
+      "fromInspection": "Inspecção pré-viagem",
+      "fromDriver": "Comunicação do motorista",
+      "assistantUsed": "O motorista reviu um rascunho estruturado do assistente de incidentes antes de guardar."
+    },
+    "toasts": {
+      "saved": "Incidente guardado e em fila para as operações.",
+      "savedOffline": "Guardado apenas neste telemóvel. Ainda não chegou às operações."
+    }
+  },
+  "emergency": {
+    "title": "Ajuda de emergência",
+    "hours": "Horário: {{hours}}",
+    "callDispatch": "Ligar ao despacho · {{phone}}",
+    "demoNumber": "Número de demonstração — substitua pelo contacto real do despacho da sua empresa.",
+    "notConfigured": "A sua empresa ainda não configurou o telefone do despacho. Fale com o seu gestor de operações.",
+    "disclaimer": "Esta aplicação não substitui os serviços de emergência. Em situação de perigo de vida, contacte primeiro os serviços de emergência locais."
+  },
+  "documents": {
+    "title": "Documentos",
+    "disclaimer": "O estado baseia-se apenas nas datas registadas. A aplicação não pode confirmar que um documento é autêntico ou legalmente válido.",
+    "empty": "Sem documentos registados.",
+    "notOnFile": "Não registado",
+    "expiresOn": "Validade",
+    "noExpiry": "Sem data de validade",
+    "updatedAt": "Última actualização",
+    "filters": {
+      "label": "Filtrar documentos",
+      "all": "Todos",
+      "driver": "Meus",
+      "vehicle": "Viatura",
+      "trip": "Viagem"
+    },
+    "types": {
+      "drivingLicence": "Carta de condução",
+      "vehicleRegistration": "Livrete / registo da viatura",
+      "insurance": "Seguro",
+      "roadworthiness": "Inspecção periódica",
+      "crossBorderPermit": "Licença transfronteiriça",
+      "cargoManifest": "Guia de transporte / manifesto",
+      "deliveryNote": "Guia de entrega",
+      "medicalCertificate": "Atestado médico",
+      "other": "Outro documento"
+    },
+    "status": {
+      "valid": "Válido",
+      "expiringSoon": "Expira em breve",
+      "expired": "Expirado",
+      "unknown": "Desconhecido"
+    },
+    "owner": {
+      "driver": "Motorista",
+      "vehicle": "Viatura",
+      "trailer": "Reboque",
+      "trip": "Viagem"
+    },
+    "warnings": {
+      "expired": "Expirou há {{days}} dia(s). Informe o seu gestor.",
+      "expiringSoon": "Expira dentro de {{days}} dia(s).",
+      "unknown": "Data de validade não registada. Verifique o documento original."
+    }
+  },
+  "notifications": {
+    "title": "Alertas",
+    "empty": "Sem alertas.",
+    "unread": "por ler",
+    "unreadCount": "{{count}} por ler",
+    "markAllRead": "Marcar todos como lidos",
+    "pushNote": "Os alertas são criados na aplicação. Ainda não estão disponíveis mensagens push da equipa de operações.",
+    "types": {
+      "tripAssigned": {
+        "title": "Nova viagem atribuída",
+        "body": "A viagem {{reference}} para {{destination}} foi-lhe atribuída."
+      },
+      "tripScheduleChanged": {
+        "title": "Horário da viagem alterado",
+        "body": "Os horários da viagem {{reference}} mudaram. Veja os detalhes."
+      },
+      "inspectionRequired": {
+        "title": "Inspecção necessária",
+        "body": "Faça a inspecção pré-viagem da {{reference}} antes da partida."
+      },
+      "documentExpiring": {
+        "title": "Documento a expirar",
+        "body": "O documento {{document}} expira em breve. Veja a lista de documentos."
+      },
+      "expenseRejected": {
+        "title": "Despesa rejeitada",
+        "body": "A sua despesa em {{supplier}} foi rejeitada. Veja o motivo e submeta novamente."
+      },
+      "expenseApproved": {
+        "title": "Despesa aprovada",
+        "body": "A sua despesa em {{supplier}} foi aprovada."
+      },
+      "deliveryEvidenceRequired": {
+        "title": "Mais provas de entrega necessárias",
+        "body": "O escritório pediu provas adicionais para a viagem {{reference}}."
+      },
+      "syncFailed": {
+        "title": "Uma alteração não foi enviada",
+        "body": "Abra o centro de sincronização para rever e tentar novamente."
+      },
+      "incidentFollowUp": {
+        "title": "Seguimento de incidente",
+        "body": "As operações têm uma actualização sobre a sua comunicação ({{reference}})."
+      }
+    }
+  },
+  "profile": {
+    "title": "Perfil",
+    "employeeNumber": "N.º de trabalhador {{number}}",
+    "details": "Os meus dados",
+    "depot": "Base",
+    "email": "Email",
+    "phone": "Telefone",
+    "licence": {
+      "title": "Carta de condução",
+      "number": "Número",
+      "categories": "Categorias",
+      "expires": "Validade"
+    },
+    "assignedEquipment": "Viatura atribuída",
+    "noVehicle": "Sem viatura atribuída",
+    "lastOdometer": "Último conta-quilómetros conhecido",
+    "links": {
+      "label": "Mais",
+      "documents": "Documentos",
+      "incidents": "Incidentes",
+      "sync": "Sincronização",
+      "location": "Localização e privacidade",
+      "settings": "Definições"
+    },
+    "signOut": {
+      "button": "Terminar sessão",
+      "title": "Terminar sessão?",
+      "message": "Terá de entrar novamente para usar a aplicação.",
+      "messagePending": "{{count}} alteração(ões) ainda não foram enviadas. Ficam neste telemóvel e serão enviadas quando voltar a entrar.",
+      "confirm": "Terminar sessão"
+    }
+  },
+  "settings": {
+    "title": "Definições",
+    "version": "FleetOps Driver versão {{version}}",
+    "language": {
+      "label": "Idioma",
+      "options": {
+        "pt-MZ": "Português (Moçambique)",
+        "en": "English"
+      }
+    },
+    "theme": {
+      "label": "Aspecto",
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Escuro"
+    },
+    "reminders": {
+      "title": "Lembretes",
+      "documents": "Lembretes de validade de documentos neste telemóvel",
+      "documentsHint": "Um lembrete local 7 dias antes de um documento expirar.",
+      "enabled": "Lembretes activados.",
+      "denied": "A permissão de notificações não foi concedida.",
+      "unsupported": "Os lembretes não são suportados neste dispositivo."
+    },
+    "ai": {
+      "title": "Funções de assistência",
+      "toggle": "Mostrar resumos de viagem e verificações automáticas",
+      "hint": "Funciona neste telemóvel apenas com os seus dados. Não é necessário para nenhuma tarefa."
+    },
+    "location": {
+      "title": "Localização e privacidade",
+      "hint": "Que dados de localização são recolhidos e quando."
+    },
+    "demo": {
+      "title": "Ferramentas de demonstração",
+      "explain": "Apenas para demonstrações e testes.",
+      "forceOffline": "Simular falta de ligação",
+      "serverErrors": "Simular erros temporários do servidor",
+      "conflicts": "Simular conflitos de actualização"
+    },
+    "reset": {
+      "button": "Repor dados de demonstração",
+      "explain": "Restaura as viagens, despesas e documentos de demonstração originais neste telemóvel.",
+      "title": "Repor dados de demonstração?",
+      "message": "Todas as alterações locais desta aplicação serão descartadas definitivamente, incluindo {{count}} alteração(ões) ainda não enviadas, fotos e assinaturas. O idioma e o aspecto mantêm-se. Nada fora desta aplicação é afectado.",
+      "confirm": "Descartar e repor",
+      "done": "Dados de demonstração restaurados."
+    }
+  },
+  "reminders": {
+    "documentTitle": "Documento a expirar",
+    "documentBody": "{{document}} ({{reference}}) expira dentro de 7 dias ou menos."
+  },
+  "sync": {
+    "title": "Sincronização",
+    "syncNow": "Enviar agora",
+    "openTitle": "Pendentes ou com problemas",
+    "recentTitle": "Enviadas recentemente",
+    "allSynced": "Tudo foi enviado.",
+    "createdAt": "Guardado {{time}}",
+    "attempts": "{{count}} tentativa(s)",
+    "nextAttempt": "nova tentativa às {{time}}",
+    "keepLocal": "Enviar novamente a minha versão",
+    "conflictExplain": "Este registo foi alterado no servidor. A sua versão está guardada neste telemóvel e nada foi substituído.",
+    "demoAdapter": "Demonstração: as alterações são aceites por um simulador neste telemóvel. Nada é enviado para um servidor real.",
+    "indicator": {
+      "ariaLabel": "Estado da sincronização: {{state}}. {{count}} pendente(s).",
+      "upToDate": "Actualizado",
+      "pending": "Pendente",
+      "syncing": "A enviar…",
+      "offline": "Sem rede",
+      "attention": "Verificar"
+    },
+    "summary": {
+      "pending": "À espera de envio",
+      "attention": "Precisam de atenção",
+      "online": "Com ligação — envio automático.",
+      "offline": "Sem ligação — as alterações ficam neste telemóvel.",
+      "lastRun": "Última tentativa {{time}}"
+    },
+    "state": {
+      "savedOnDevice": "Guardado no telemóvel",
+      "pending": "Sincronização pendente",
+      "synced": "Sincronizado",
+      "failed": "Falha na sincronização",
+      "conflict": "Conflito",
+      "waitingForNetwork": "à espera de rede"
+    },
+    "status": {
+      "pending": "Pendente",
+      "inProgress": "A enviar",
+      "synced": "Enviado",
+      "failed": "Nova tentativa automática",
+      "failedManual": "Falhou — tente manualmente",
+      "rejected": "Rejeitado",
+      "conflict": "Conflito"
+    },
+    "entities": {
+      "trip": "Viagem",
+      "tripEvent": "Evento da viagem",
+      "inspection": "Inspecção",
+      "expense": "Despesa",
+      "delivery": "Entrega",
+      "incident": "Incidente",
+      "document": "Documento",
+      "position": "Posição GPS"
+    },
+    "operations": {
+      "create": "novo",
+      "update": "actualização",
+      "transition": "mudança de estado"
+    }
+  },
+  "gps": {
+    "title": "Localização",
+    "source": {
+      "device": "GPS do telemóvel",
+      "browser": "Localização do navegador (desenvolvimento)"
+    },
+    "locating": "A obter posição…",
+    "fixAvailable": "Posição disponível",
+    "noFixYet": "Ainda sem posição. Toque em \"Verificar localização\" quando precisar.",
+    "accuracy": "Precisão",
+    "fixTime": "Hora da posição",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "checkNow": "Verificar localização",
+    "errors": {
+      "permissionDenied": "A permissão de localização foi recusada. Active-a nas definições do telemóvel ou descreva o local manualmente.",
+      "unavailable": "A localização não está disponível. Verifique se o GPS está ligado.",
+      "timeout": "Não foi obtida posição GPS a tempo. Tente novamente num local aberto.",
+      "unsupported": "A localização não é suportada aqui. Descreva o local manualmente.",
+      "unknown": "Não foi possível determinar a localização."
+    },
+    "tracking": {
+      "start": "Partilhar localização durante esta viagem",
+      "stop": "Parar partilha de localização",
+      "started": "Partilha de localização iniciada para esta viagem.",
+      "stopped": "Partilha de localização parada.",
+      "couldNotStart": "Não foi possível iniciar a partilha. Verifique as permissões.",
+      "active": "A partilhar com a aplicação aberta · {{count}} posição(ões) guardada(s)",
+      "paused": "Em pausa com a aplicação em segundo plano · {{count}} posição(ões) guardada(s)",
+      "explain": "Opcional. A posição é registada cerca de cada 5 minutos, apenas com a aplicação aberta e esta viagem na estrada.",
+      "headerLabel": "Partilha de localização activa — abrir a viagem"
+    },
+    "page": {
+      "title": "Localização e privacidade",
+      "trackingTitle": "Partilha de localização",
+      "trackingOn": "A partilha de localização está activa para a viagem actual.",
+      "trackingOff": "A partilha de localização está desligada."
+    },
+    "privacy": {
+      "title": "Como a localização é usada",
+      "whatTitle": "O que é registado",
+      "what": {
+        "events": "A sua posição quando regista eventos da viagem (partida, chegada, atraso, entrega, incidente) — apenas se permitiu a localização.",
+        "tracking": "Se activar a partilha numa viagem: uma posição cerca de cada 5 minutos, apenas com a aplicação aberta.",
+        "manual": "Quando o GPS não está disponível, o local que descrever por palavras."
+      },
+      "notTitle": "O que nunca é feito",
+      "not": {
+        "background": "Sem localização em segundo plano nem com a aplicação fechada. Não é pedida permissão em segundo plano.",
+        "offDuty": "Sem localização fora de uma viagem activa.",
+        "fake": "Sem posições inventadas: se não houver sinal GPS, a aplicação indica-o."
+      },
+      "controlTitle": "O seu controlo",
+      "control": "Pode parar a partilha a qualquer momento e retirar a permissão de localização nas definições do telemóvel. Os eventos da viagem podem sempre ser registados sem GPS."
+    }
+  },
+  "locationField": {
+    "label": "Local",
+    "willAttachGps": "A sua posição GPS actual será anexada.",
+    "notPermitted": "Localização não permitida. Pode permitir ou descrever o local.",
+    "allow": "Permitir localização",
+    "unavailable": "GPS indisponível — descreva o local (opcional).",
+    "manualLabel": "Descreva o local",
+    "manualPlaceholder": "ex.: EN6 perto de Inchope, km 120"
+  },
+  "attachments": {
+    "addPhoto": "Juntar foto",
+    "photoAlt": "Foto {{index}}",
+    "remove": "Remover foto {{index}}",
+    "onServer": "Guardada no servidor",
+    "savedOnDevice": "Foto guardada neste telemóvel.",
+    "localHint": "As fotos ficam neste telemóvel até o registo ser sincronizado.",
+    "errors": {
+      "permissionDenied": "A permissão da câmara foi recusada.",
+      "unavailable": "Não há câmara disponível neste dispositivo.",
+      "failed": "Não foi possível guardar a foto."
+    }
+  },
+  "signature": {
+    "padLabel": "Área de assinatura. Peça a quem recebe para assinar com o dedo.",
+    "captured": "Assinatura recolhida",
+    "placeholder": "Quem recebe assina aqui",
+    "clear": "Limpar",
+    "accept": "Usar esta assinatura",
+    "saved": "Assinatura guardada",
+    "hint": "Peça a quem recebe para assinar e toque em \"Usar esta assinatura\".",
+    "redrawHint": "Toque em \"Limpar\" para assinar novamente."
+  },
+  "ai": {
+    "generatedAt": "Gerado {{time}}",
+    "provider": {
+      "mock-local": "Assistente de demonstração · no telemóvel",
+      "rules": "Verificação automática por regras",
+      "remote": "Assistente no servidor"
+    },
+    "disclaimer": {
+      "briefing": "Função de demonstração: resumo gerado neste telemóvel apenas a partir dos dados da viagem. Não conhece trânsito em tempo real, meteorologia, estradas cortadas, requisitos legais nem o estado da viatura.",
+      "anomaly": "Verificação por regras com limites fixos. Um alerta é um possível problema a rever — não é prova de erro nem de fraude.",
+      "incident": "Função de demonstração: apenas arruma as suas próprias palavras e sugere um tipo. Não acrescenta factos. Reveja tudo antes de guardar."
+    },
+    "disabled": {
+      "title": "As funções de assistência estão desligadas",
+      "message": "Active-as nas Definições para ver resumos de viagem.",
+      "openSettings": "Abrir definições"
+    },
+    "briefing": {
+      "title": "Resumo da viagem",
+      "open": "Resumo da viagem",
+      "openHint": "Resumo do percurso, documentos e tarefas pendentes",
+      "intro": "Resumo da viagem {{reference}} com base na informação existente na aplicação.",
+      "regenerate": "Actualizar resumo",
+      "sections": {
+        "route": "Percurso",
+        "documents": "Documentos",
+        "inspection": "Inspecção",
+        "instructions": "Instruções do despacho",
+        "warnings": "Avisos registados",
+        "missing": "Informação em falta"
+      },
+      "route": "{{origin}} → {{destination}} com {{stops}} paragem(ns) intermédia(s).",
+      "window": "Previsto: partida {{departure}}, chegada {{arrival}}.",
+      "distance": "Distância prevista: {{km}} km (indicada pelo despacho).",
+      "border": "Passagem de fronteira: {{name}}. Tenha os documentos transfronteiriços prontos.",
+      "docMissing": "{{document}}: não registado na aplicação — confirme que o tem.",
+      "docExpired": "{{document}}: registado como expirado.",
+      "docExpiring": "{{document}}: expira dentro de {{days}} dia(s).",
+      "docUnknown": "{{document}}: data de validade não registada.",
+      "docsValid": "{{count}} documento(s) necessário(s) registado(s) como válido(s).",
+      "inspectionSafetyFailure": "A última inspecção tem uma falha crítica de segurança. A partida está bloqueada.",
+      "inspectionPassed": "Inspecção pré-viagem aprovada às {{time}}.",
+      "inspectionOutstanding": "Inspecção pré-viagem ainda por fazer.",
+      "instruction": "{{text}}",
+      "noInstructions": "Sem instruções especiais do despacho.",
+      "delaysRecorded": "{{count}} atraso(s) registado(s) nesta viagem. Último motivo: {{reason}}.",
+      "openIncidents": "{{count}} incidente(s) em aberto nesta viagem.",
+      "hazardous": "Carga perigosa — siga os procedimentos para mercadorias perigosas.",
+      "foreignCurrency": "Parte do orçamento está em {{currencies}}. Guarde os recibos na moeda original.",
+      "declinePending": "Comunicou que não pode aceitar esta viagem; a aguardar o despacho.",
+      "missingStopTimes": "{{count}} paragem(ns) sem hora de chegada prevista.",
+      "missingCargoLines": "Não foram indicadas quantidades da carga — não é possível verificar as quantidades na entrega.",
+      "missingSeals": "Contentores indicados sem números de selo.",
+      "missingTrailer": "Contentores indicados mas sem reboque atribuído.",
+      "missingDistance": "Distância prevista não indicada.",
+      "nothingMissing": "Não foi detectada informação em falta."
+    },
+    "anomaly": {
+      "title": "Verificações automáticas",
+      "sectionTitle": "Possíveis problemas a rever",
+      "codes": {
+        "fuelOverTank": "{{litres}} L é mais do que a capacidade do depósito ({{tank}} L).",
+        "fuelPriceHigh": "O preço por litro está {{percent}}% acima do habitual em {{samples}} registos semelhantes.",
+        "missingOdometer": "Abastecimento sem leitura do conta-quilómetros.",
+        "possibleDuplicate": "Parece igual a outra despesa em {{supplier}} (mesmo valor e categoria, próximas no tempo).",
+        "missingReceipt": "Sem recibo para um valor que normalmente o exige.",
+        "budgetOverrun": "{{category}} na viagem {{reference}} está {{percent}}% acima do orçamento."
+      }
+    },
+    "incident": {
+      "title": "Ajudar a organizar a comunicação",
+      "explain": "Arruma o seu texto e sugere tipo e gravidade a partir das suas próprias palavras. É o motorista que decide o que aplicar.",
+      "run": "Preparar rascunho",
+      "needText": "Escreva primeiro uma breve descrição.",
+      "cleanedText": "O seu texto, arrumado",
+      "useText": "Usar este texto",
+      "suggestedType": "Tipo sugerido: {{type}}",
+      "suggestedSeverity": "Gravidade sugerida: {{severity}}",
+      "apply": "Aplicar",
+      "basedOn": "Com base nas palavras: {{terms}}",
+      "missingTitle": "Considere acrescentar",
+      "missing": {
+        "moreDetail": "Mais pormenores sobre o que aconteceu.",
+        "injuries": "Se alguém ficou ferido.",
+        "otherParties": "Se houve outras viaturas ou pessoas envolvidas.",
+        "quantity": "Quantos volumes foram afectados.",
+        "canContinue": "Se a viatura pode continuar.",
+        "location": "Onde aconteceu.",
+        "immediateAction": "O que fez de imediato.",
+        "photos": "Fotos dos danos ou do local."
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+<button
+  [type]="type()"
+  class="btn btn--lg btn--block"
+  [class]="'btn btn--lg btn--block btn--' + tone()"
+  [disabled]="disabled() || busy()"
+  [attr.aria-busy]="busy()"
+  (click)="pressed.emit()"
+>
+  @if (busy()) {
+    <span class="spin"><app-icon name="loader" [size]="20" /></span>
+  } @else if (icon(); as name) {
+    <app-icon [name]="name" [size]="22" />
+  }
+  <span>{{ labelKey() | translate }}</span>
+</button>

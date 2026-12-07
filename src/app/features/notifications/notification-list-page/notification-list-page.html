@@ -1,0 +1,35 @@
+<div class="page stack">
+  <div class="row row--between">
+    <p class="text-sm text-muted">{{ 'notifications.unreadCount' | translate: { count: center.unreadCount() } }}</p>
+    @if (center.unreadCount() > 0) {
+      <button type="button" class="btn btn--ghost btn--sm" (click)="markAll()"><app-icon name="checkCheck" [size]="16" /> {{ 'notifications.markAllRead' | translate }}</button>
+    }
+  </div>
+
+  <ul class="list card card--flush">
+    @for (notification of center.notifications(); track notification.id) {
+      <li>
+        <button type="button" class="list-item notification" [class.notification--unread]="!notification.readAt" (click)="open(notification)">
+          <span class="notification__icon" [class.notification__icon--high]="notification.priority === 'high'"><app-icon [name]="icons[notification.type]" [size]="18" /></span>
+          <span class="grow">
+            <span class="notification__title">
+              {{ notification.titleKey | translateDynamic: notification.params }}
+              @if (!notification.readAt) {
+                <span class="sr-only">({{ 'notifications.unread' | translate }})</span>
+              }
+            </span>
+            <span class="notification__body">{{ notification.bodyKey | translateDynamic: notification.params }}</span>
+            <span class="notification__time">{{ notification.createdAt | appDate: 'dateTimeShort' }}</span>
+          </span>
+          @if (!notification.readAt) {
+            <span class="notification__dot" aria-hidden="true"></span>
+          }
+        </button>
+      </li>
+    } @empty {
+      <li><app-empty-state icon="bell" titleKey="notifications.empty" /></li>
+    }
+  </ul>
+
+  <p class="text-xs text-muted">{{ 'notifications.pushNote' | translate }}</p>
+</div>

@@ -1,0 +1,1342 @@
+[
+  {
+    "id": "insp-001",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-001",
+    "vehicleId": "veh-001",
+    "trailerId": "trl-001",
+    "driverId": "drv-001",
+    "type": "preTrip",
+    "startedAt": "2026-10-25T05:02:00+02:00",
+    "submittedAt": "2026-10-25T05:18:00+02:00",
+    "odometerKm": 412380,
+    "items": [
+      {
+        "code": "tyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "trailerTyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "brakes",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "airLines",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "headlights",
+        "category": "lights",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "indicators",
+        "category": "lights",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "mirrors",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "windscreen",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "oilFluids",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "leaks",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "coupling",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "cargoSecured",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "safetyEquipment",
+        "category": "safety",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "vehicleDocuments",
+        "category": "documents",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      }
+    ],
+    "generalNotes": "",
+    "status": "submitted",
+    "hasSafetyCriticalFailure": false,
+    "incidentId": null,
+    "createdAt": "2026-10-25T05:02:00+02:00",
+    "updatedAt": "2026-10-25T05:18:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "insp-002",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-003",
+    "vehicleId": "veh-001",
+    "trailerId": "trl-002",
+    "driverId": "drv-001",
+    "type": "preTrip",
+    "startedAt": "2026-10-21T05:30:00+02:00",
+    "submittedAt": "2026-10-21T05:44:00+02:00",
+    "odometerKm": 411920,
+    "items": [
+      {
+        "code": "tyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "trailerTyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "brakes",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "airLines",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "headlights",
+        "category": "lights",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "indicators",
+        "category": "lights",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "mirrors",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "windscreen",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "oilFluids",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "leaks",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "coupling",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "cargoSecured",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "safetyEquipment",
+        "category": "safety",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "vehicleDocuments",
+        "category": "documents",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      }
+    ],
+    "generalNotes": "",
+    "status": "accepted",
+    "hasSafetyCriticalFailure": false,
+    "incidentId": null,
+    "createdAt": "2026-10-21T05:30:00+02:00",
+    "updatedAt": "2026-10-21T05:44:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "insp-003",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-004",
+    "vehicleId": "veh-001",
+    "trailerId": "trl-003",
+    "driverId": "drv-001",
+    "type": "preTrip",
+    "startedAt": "2026-10-16T04:20:00+02:00",
+    "submittedAt": "2026-10-16T04:38:00+02:00",
+    "odometerKm": 410870,
+    "items": [
+      {
+        "code": "tyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "trailerTyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "brakes",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "airLines",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "headlights",
+        "category": "lights",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "indicators",
+        "category": "lights",
+        "safetyCritical": false,
+        "result": "fail",
+        "notes": "Pisca traseiro esquerdo intermitente. Comunicado à oficina.",
+        "photos": []
+      },
+      {
+        "code": "mirrors",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "windscreen",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "oilFluids",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "leaks",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "coupling",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "cargoSecured",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "safetyEquipment",
+        "category": "safety",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "vehicleDocuments",
+        "category": "documents",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      }
+    ],
+    "generalNotes": "",
+    "status": "accepted",
+    "hasSafetyCriticalFailure": false,
+    "incidentId": null,
+    "createdAt": "2026-10-16T04:20:00+02:00",
+    "updatedAt": "2026-10-16T04:38:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "insp-004",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-007",
+    "vehicleId": "veh-003",
+    "trailerId": "trl-002",
+    "driverId": "drv-001",
+    "type": "preTrip",
+    "startedAt": "2026-10-07T05:00:00+02:00",
+    "submittedAt": "2026-10-07T05:15:00+02:00",
+    "odometerKm": 655480,
+    "items": [
+      {
+        "code": "tyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "trailerTyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "brakes",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "airLines",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "headlights",
+        "category": "lights",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "indicators",
+        "category": "lights",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "mirrors",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "windscreen",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "oilFluids",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "leaks",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "coupling",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "cargoSecured",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "safetyEquipment",
+        "category": "safety",
+        "safetyCritical": false,
+        "result": "na",
+        "notes": "Kit de primeiros socorros em reposição — substituído na base.",
+        "photos": []
+      },
+      {
+        "code": "vehicleDocuments",
+        "category": "documents",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      }
+    ],
+    "generalNotes": "",
+    "status": "accepted",
+    "hasSafetyCriticalFailure": false,
+    "incidentId": null,
+    "createdAt": "2026-10-07T05:00:00+02:00",
+    "updatedAt": "2026-10-07T05:15:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "insp-005",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-008",
+    "vehicleId": "veh-002",
+    "trailerId": "trl-002",
+    "driverId": "drv-002",
+    "type": "preTrip",
+    "startedAt": "2026-10-25T06:15:00+02:00",
+    "submittedAt": "2026-10-25T06:40:00+02:00",
+    "odometerKm": 268114,
+    "items": [
+      {
+        "code": "tyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "trailerTyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "brakes",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "fail",
+        "notes": "Pedal de travão esponjoso; ruído metálico no eixo traseiro.",
+        "photos": [
+          {
+            "id": "att-insp-005-1",
+            "kind": "photo",
+            "mimeType": "image/jpeg",
+            "sizeBytes": 180000,
+            "createdAt": "2026-10-25T06:30:00+02:00",
+            "storage": "remote",
+            "path": null
+          }
+        ]
+      },
+      {
+        "code": "airLines",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "headlights",
+        "category": "lights",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "indicators",
+        "category": "lights",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "mirrors",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "windscreen",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "oilFluids",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "leaks",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "coupling",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "cargoSecured",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "safetyEquipment",
+        "category": "safety",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "vehicleDocuments",
+        "category": "documents",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      }
+    ],
+    "generalNotes": "Veículo não deve sair até avaliação da oficina.",
+    "status": "actionRequired",
+    "hasSafetyCriticalFailure": true,
+    "incidentId": "inc-003",
+    "createdAt": "2026-10-25T06:15:00+02:00",
+    "updatedAt": "2026-10-25T06:40:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "insp-006",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-009",
+    "vehicleId": "veh-002",
+    "trailerId": "trl-002",
+    "driverId": "drv-002",
+    "type": "preTrip",
+    "startedAt": "2026-10-20T05:30:00+02:00",
+    "submittedAt": "2026-10-20T05:47:00+02:00",
+    "odometerKm": 267690,
+    "items": [
+      {
+        "code": "tyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "trailerTyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "brakes",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "airLines",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "headlights",
+        "category": "lights",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "indicators",
+        "category": "lights",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "mirrors",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "windscreen",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "oilFluids",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "leaks",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "coupling",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "cargoSecured",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "safetyEquipment",
+        "category": "safety",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "vehicleDocuments",
+        "category": "documents",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      }
+    ],
+    "generalNotes": "",
+    "status": "accepted",
+    "hasSafetyCriticalFailure": false,
+    "incidentId": null,
+    "createdAt": "2026-10-20T05:30:00+02:00",
+    "updatedAt": "2026-10-20T05:47:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "insp-007",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-010",
+    "vehicleId": "veh-002",
+    "trailerId": "trl-003",
+    "driverId": "drv-002",
+    "type": "preTrip",
+    "startedAt": "2026-10-17T05:00:00+02:00",
+    "submittedAt": "2026-10-17T05:12:00+02:00",
+    "odometerKm": 267350,
+    "items": [
+      {
+        "code": "tyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "trailerTyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "brakes",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "airLines",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "headlights",
+        "category": "lights",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "indicators",
+        "category": "lights",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "mirrors",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "windscreen",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "oilFluids",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "leaks",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "coupling",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "cargoSecured",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "safetyEquipment",
+        "category": "safety",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "vehicleDocuments",
+        "category": "documents",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      }
+    ],
+    "generalNotes": "",
+    "status": "accepted",
+    "hasSafetyCriticalFailure": false,
+    "incidentId": null,
+    "createdAt": "2026-10-17T05:00:00+02:00",
+    "updatedAt": "2026-10-17T05:12:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "insp-008",
+    "organizationId": "org-lumbo",
+    "tripId": "trp-011",
+    "vehicleId": "veh-004",
+    "trailerId": "trl-004",
+    "driverId": "drv-003",
+    "type": "preTrip",
+    "startedAt": "2026-10-22T05:20:00+02:00",
+    "submittedAt": "2026-10-22T05:35:00+02:00",
+    "odometerKm": 300960,
+    "items": [
+      {
+        "code": "tyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "trailerTyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "brakes",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "airLines",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "headlights",
+        "category": "lights",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "indicators",
+        "category": "lights",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "mirrors",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "windscreen",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "oilFluids",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "leaks",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "coupling",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "cargoSecured",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "safetyEquipment",
+        "category": "safety",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "vehicleDocuments",
+        "category": "documents",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      }
+    ],
+    "generalNotes": "",
+    "status": "accepted",
+    "hasSafetyCriticalFailure": false,
+    "incidentId": null,
+    "createdAt": "2026-10-22T05:20:00+02:00",
+    "updatedAt": "2026-10-22T05:35:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "insp-009",
+    "organizationId": "org-lumbo",
+    "tripId": "trp-012",
+    "vehicleId": "veh-004",
+    "trailerId": "trl-004",
+    "driverId": "drv-003",
+    "type": "preTrip",
+    "startedAt": "2026-10-25T04:00:00+02:00",
+    "submittedAt": "2026-10-25T04:16:00+02:00",
+    "odometerKm": 301170,
+    "items": [
+      {
+        "code": "tyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "trailerTyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "brakes",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "airLines",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "headlights",
+        "category": "lights",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "indicators",
+        "category": "lights",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "mirrors",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "na",
+        "notes": "Espelho de rampa removido para substituição — espelhos principais OK.",
+        "photos": []
+      },
+      {
+        "code": "windscreen",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "oilFluids",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "leaks",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "coupling",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "cargoSecured",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "safetyEquipment",
+        "category": "safety",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "vehicleDocuments",
+        "category": "documents",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      }
+    ],
+    "generalNotes": "",
+    "status": "submitted",
+    "hasSafetyCriticalFailure": false,
+    "incidentId": null,
+    "createdAt": "2026-10-25T04:00:00+02:00",
+    "updatedAt": "2026-10-25T04:16:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "insp-010",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-003",
+    "vehicleId": "veh-001",
+    "trailerId": "trl-002",
+    "driverId": "drv-001",
+    "type": "postTrip",
+    "startedAt": "2026-10-21T13:45:00+02:00",
+    "submittedAt": "2026-10-21T13:52:00+02:00",
+    "odometerKm": 412108,
+    "items": [
+      {
+        "code": "tyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "trailerTyres",
+        "category": "tyres",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "brakes",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "airLines",
+        "category": "brakes",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "headlights",
+        "category": "lights",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "indicators",
+        "category": "lights",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "mirrors",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "windscreen",
+        "category": "cab",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "oilFluids",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "leaks",
+        "category": "engine",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "coupling",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "cargoSecured",
+        "category": "coupling",
+        "safetyCritical": true,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "safetyEquipment",
+        "category": "safety",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      },
+      {
+        "code": "vehicleDocuments",
+        "category": "documents",
+        "safetyCritical": false,
+        "result": "pass",
+        "notes": "",
+        "photos": []
+      }
+    ],
+    "generalNotes": "",
+    "status": "accepted",
+    "hasSafetyCriticalFailure": false,
+    "incidentId": null,
+    "createdAt": "2026-10-21T13:45:00+02:00",
+    "updatedAt": "2026-10-21T13:52:00+02:00",
+    "version": 2
+  }
+]

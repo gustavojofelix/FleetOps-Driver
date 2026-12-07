@@ -1,0 +1,76 @@
+<div class="page stack stack--lg">
+  @if (incident(); as incident) {
+    @if (notDelivered()) {
+      <p class="banner banner--warning" role="status">
+        <app-icon name="cloudOff" [size]="18" />
+        <span><span class="banner__title">{{ 'incidents.detail.notDeliveredTitle' | translate }}</span><br />{{ 'incidents.detail.notDeliveredBody' | translate }}</span>
+      </p>
+    }
+
+    <section class="card stack">
+      <div class="row row--between row--wrap">
+        <h2>{{ typeKey(incident) | translate }}</h2>
+        <span class="badge" [class.badge--danger]="incident.severity === 'high' || incident.severity === 'critical'" [class.badge--warning]="incident.severity === 'medium'">
+          {{ severityKey(incident) | translate }}
+        </span>
+      </div>
+      <app-sync-state-badge entityType="incident" [entityId]="incident.id" />
+      <p class="description">{{ incident.description }}</p>
+      <dl class="kv">
+        <dt>{{ 'incidents.fields.occurredAt' | translate }}</dt>
+        <dd>{{ incident.occurredAt | appDate: 'dateTime' }}</dd>
+        <dt>{{ 'incidents.fields.status' | translate }}</dt>
+        <dd>{{ statusKey(incident) | translate }}</dd>
+        <dt>{{ 'incidents.fields.trip' | translate }}</dt>
+        <dd>
+          @if (trip(); as t) {
+            <a [routerLink]="['/trips', t.id]" class="text-mono">{{ t.reference }}</a>
+          } @else {
+            {{ 'incidents.fields.noTrip' | translate }}
+          }
+        </dd>
+        <dt>{{ 'incidents.fields.vehicle' | translate }}</dt>
+        <dd>{{ context.registrationOf(incident.vehicleId) ?? '—' }}</dd>
+        <dt>{{ 'incidents.fields.location' | translate }}</dt>
+        <dd>
+          @switch (incident.location.source) {
+            @case ('device') {
+              @if (incident.location.source === 'device') {
+                {{ 'incidents.detail.gpsLocation' | translate: { accuracy: (incident.location.position.accuracyMeters | appNumber) } }}
+                <span class="text-mono text-xs">{{ incident.location.position.latitude | appNumber: 5 }}, {{ incident.location.position.longitude | appNumber: 5 }}</span>
+              }
+            }
+            @case ('manual') {
+              @if (incident.location.source === 'manual') {
+                {{ incident.location.description }} <span class="text-xs text-muted">({{ 'incidents.detail.manualLocation' | translate }})</span>
+              }
+            }
+            @default {
+              {{ 'incidents.detail.noLocation' | translate }}
+            }
+          }
+        </dd>
+        @if (incident.immediateAction) {
+          <dt>{{ 'incidents.fields.immediateAction' | translate }}</dt>
+          <dd>{{ incident.immediateAction }}</dd>
+        }
+        <dt>{{ 'incidents.fields.source' | translate }}</dt>
+        <dd>{{ (incident.source === 'inspection' ? 'incidents.detail.fromInspection' : 'incidents.detail.fromDriver') | translate }}</dd>
+      </dl>
+      @if (incident.assistantUsed) {
+        <p class="text-xs text-muted row"><app-icon name="sparkles" [size]="12" /> {{ 'incidents.detail.assistantUsed' | translate }}</p>
+      }
+    </section>
+
+    @if (incident.photos.length) {
+      <section class="card stack">
+        <h3 class="card__title">{{ 'incidents.fields.photos' | translate }}</h3>
+        <app-photo-attachment [photos]="incident.photos" [disabled]="true" />
+      </section>
+    }
+
+    <app-emergency-contact-card />
+  } @else {
+    <app-empty-state icon="siren" titleKey="incidents.detail.notFound" />
+  }
+</div>

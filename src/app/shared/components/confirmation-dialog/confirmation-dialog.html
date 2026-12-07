@@ -1,0 +1,41 @@
+<dialog #dialog class="dialog" aria-labelledby="dialog-title" aria-describedby="dialog-message" (cancel)="$event.preventDefault(); cancel()">
+  @if (request(); as req) {
+    <form method="dialog" class="dialog__body" (submit)="$event.preventDefault(); confirm()">
+      <h2 id="dialog-title">{{ req.titleKey | translate }}</h2>
+      <p id="dialog-message" class="dialog__message">{{ req.messageKey | translate: req.params }}</p>
+
+      @if (req.choices?.length) {
+        <fieldset class="dialog__choices">
+          <legend class="sr-only">{{ req.titleKey | translate }}</legend>
+          @for (option of req.choices; track option.value) {
+            <label class="checkbox-row">
+              <input type="radio" name="dialog-choice" [value]="option.value" [checked]="choice() === option.value" (change)="choice.set(option.value)" />
+              <span>{{ option.labelKey | translate }}</span>
+            </label>
+          }
+        </fieldset>
+      }
+
+      @if (req.withNote) {
+        <div class="field">
+          <label class="field__label" for="dialog-note">
+            {{ (req.noteLabelKey ?? 'common.fields.note') | translate }}
+            @if (!req.noteRequired) {
+              <span class="text-muted">({{ 'common.optional' | translate }})</span>
+            }
+          </label>
+          <textarea id="dialog-note" class="textarea" rows="3" [value]="note()" (input)="onNoteInput($event)"></textarea>
+        </div>
+      }
+
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--secondary" (click)="cancel()">
+          {{ (req.cancelKey ?? 'common.actions.cancel') | translate }}
+        </button>
+        <button type="submit" class="btn" [class.btn--danger]="req.tone === 'danger'" [class.btn--primary]="req.tone !== 'danger'" [disabled]="!canConfirm()">
+          {{ (req.confirmKey ?? 'common.actions.confirm') | translate }}
+        </button>
+      </div>
+    </form>
+  }
+</dialog>

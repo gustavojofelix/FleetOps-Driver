@@ -1,0 +1,20 @@
+<nav class="nav" [attr.aria-label]="'nav.label' | translate">
+  <ul class="nav__list">
+    @for (item of items; track item.path) {
+      <li>
+        <a class="nav__item" [routerLink]="item.path" routerLinkActive="nav__item--active" ariaCurrentWhenActive="page">
+          <span class="nav__icon">
+            <app-icon [name]="item.icon" [size]="22" />
+            @if (item.badge === 'notifications' && unread() > 0) {
+              <span class="nav__badge">{{ unread() > 9 ? '9+' : unread() }}</span>
+            }
+          </span>
+          <span class="nav__label">{{ item.labelKey | translate }}</span>
+          @if (item.badge === 'notifications' && unread() > 0) {
+            <span class="sr-only">{{ 'nav.unread' | translate: { count: unread() } }}</span>
+          }
+        </a>
+      </li>
+    }
+  </ul>
+</nav>

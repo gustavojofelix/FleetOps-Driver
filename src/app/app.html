@@ -1,0 +1,9 @@
+@if (bootstrap.storageError()) {
+  <div class="page">
+    <app-error-state messageKey="common.errors.storageUnavailable" (retry)="reload()" />
+  </div>
+} @else {
+  <router-outlet />
+}
+<app-confirmation-dialog />
+<app-toast-host />

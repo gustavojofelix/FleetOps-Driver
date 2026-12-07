@@ -1,0 +1,39 @@
+<form class="page page--with-action-bar stack stack--lg" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @if (!canReport()) {
+    <p class="banner banner--warning" role="alert">{{ 'trips.delay.notAllowed' | translate }}</p>
+  }
+
+  <p class="text-sm text-muted">{{ 'trips.delay.intro' | translate }}</p>
+
+  <fieldset class="field fieldset" [attr.aria-invalid]="invalid('reason')" aria-describedby="reason-error">
+    <legend class="field__label">{{ 'trips.delay.reason' | translate }}</legend>
+    <div class="reasons">
+      @for (code of reasons; track code) {
+        <label class="reason">
+          <input type="radio" formControlName="reason" [value]="code" />
+          <span>{{ reasonKey(code) | translate }}</span>
+        </label>
+      }
+    </div>
+    @if (invalid('reason')) {
+      <p id="reason-error" class="field__error">{{ 'trips.delay.reasonRequired' | translate }}</p>
+    }
+  </fieldset>
+
+  <div class="field">
+    <label class="field__label" for="delay-minutes">{{ 'trips.delay.expectedMinutes' | translate }} <span class="text-muted">({{ 'common.optional' | translate }})</span></label>
+    <input id="delay-minutes" class="input" type="number" inputmode="numeric" min="5" step="5" formControlName="expectedMinutes" [attr.aria-invalid]="invalid('expectedMinutes')" aria-describedby="delay-minutes-hint" />
+    <p id="delay-minutes-hint" class="field__hint">{{ 'trips.delay.expectedMinutesHint' | translate }}</p>
+  </div>
+
+  <div class="field">
+    <label class="field__label" for="delay-note">{{ 'common.fields.note' | translate }} <span class="text-muted">({{ 'common.optional' | translate }})</span></label>
+    <textarea id="delay-note" class="textarea" formControlName="note" maxlength="500"></textarea>
+  </div>
+
+  <app-location-evidence-field [(description)]="locationNote" fieldId="delay-location" />
+
+  <div class="action-bar">
+    <app-primary-action-button type="submit" labelKey="trips.delay.submit" icon="hourglass" tone="primary" [busy]="busy()" [disabled]="!canReport()" />
+  </div>
+</form>

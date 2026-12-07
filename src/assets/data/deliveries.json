@@ -1,0 +1,269 @@
+[
+  {
+    "id": "dlv-001",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-003",
+    "stopId": "stp-003-2",
+    "driverId": "drv-001",
+    "outcome": "full",
+    "receiverName": "J. Sitoe",
+    "receiverRole": "Fiel de armazém",
+    "deliveredAt": "2026-10-21T13:35:00+02:00",
+    "notes": "",
+    "lines": [
+      {
+        "cargoLineId": "cl-003-1",
+        "description": "Sacos de cimento 42,5N (50 kg)",
+        "unit": "saco",
+        "expectedQuantity": 600,
+        "deliveredQuantity": 600,
+        "damagedQuantity": 0,
+        "remarks": ""
+      }
+    ],
+    "failureReason": null,
+    "signature": {
+      "id": "att-sig-dlv-001",
+      "kind": "signature",
+      "mimeType": "image/png",
+      "sizeBytes": 18000,
+      "createdAt": "2026-10-21T13:35:00+02:00",
+      "storage": "remote",
+      "path": null
+    },
+    "photos": [],
+    "location": {
+      "source": "manual",
+      "description": "Depósito Cimentos do Centro — Chimoio"
+    },
+    "createdAt": "2026-10-21T13:35:00+02:00",
+    "updatedAt": "2026-10-21T13:35:00+02:00",
+    "version": 1
+  },
+  {
+    "id": "dlv-002",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-004",
+    "stopId": "stp-004-3",
+    "driverId": "drv-001",
+    "outcome": "partial",
+    "receiverName": "R. Nhantumbo",
+    "receiverRole": "Supervisora de receção",
+    "deliveredAt": "2026-10-16T19:00:00+02:00",
+    "notes": "Palete danificada devolvida no camião. Fotos tiradas na descarga.",
+    "lines": [
+      {
+        "cargoLineId": "cl-004-1",
+        "description": "Paletes de arroz (25 kg × 40)",
+        "unit": "palete",
+        "expectedQuantity": 18,
+        "deliveredQuantity": 18,
+        "damagedQuantity": 0,
+        "remarks": ""
+      },
+      {
+        "cargoLineId": "cl-004-2",
+        "description": "Paletes de óleo alimentar (caixas 12 × 1 L)",
+        "unit": "palete",
+        "expectedQuantity": 8,
+        "deliveredQuantity": 7,
+        "damagedQuantity": 1,
+        "remarks": "Uma palete de óleo com caixas esmagadas — recusada pelo cliente."
+      }
+    ],
+    "failureReason": null,
+    "signature": {
+      "id": "att-sig-dlv-002",
+      "kind": "signature",
+      "mimeType": "image/png",
+      "sizeBytes": 18000,
+      "createdAt": "2026-10-16T19:00:00+02:00",
+      "storage": "remote",
+      "path": null
+    },
+    "photos": [
+      {
+        "id": "att-dlv-002-1",
+        "kind": "photo",
+        "mimeType": "image/jpeg",
+        "sizeBytes": 180000,
+        "createdAt": "2026-10-16T18:50:00+02:00",
+        "storage": "remote",
+        "path": null
+      }
+    ],
+    "location": {
+      "source": "manual",
+      "description": "Armazém Zambézia Retalho"
+    },
+    "createdAt": "2026-10-16T19:00:00+02:00",
+    "updatedAt": "2026-10-16T19:00:00+02:00",
+    "version": 1
+  },
+  {
+    "id": "dlv-003",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-007",
+    "stopId": "stp-007-3",
+    "driverId": "drv-001",
+    "outcome": "full",
+    "receiverName": "T. Moyo",
+    "receiverRole": "Store manager",
+    "deliveredAt": "2026-10-07T18:05:00+02:00",
+    "notes": "",
+    "lines": [
+      {
+        "cargoLineId": "cl-007-1",
+        "description": "Feixes de varão de aço 12 mm",
+        "unit": "feixe",
+        "expectedQuantity": 56,
+        "deliveredQuantity": 56,
+        "damagedQuantity": 0,
+        "remarks": ""
+      }
+    ],
+    "failureReason": null,
+    "signature": {
+      "id": "att-sig-dlv-003",
+      "kind": "signature",
+      "mimeType": "image/png",
+      "sizeBytes": 18000,
+      "createdAt": "2026-10-07T18:05:00+02:00",
+      "storage": "remote",
+      "path": null
+    },
+    "photos": [],
+    "location": {
+      "source": "manual",
+      "description": "Mutare Hardware — Sakubva"
+    },
+    "createdAt": "2026-10-07T18:05:00+02:00",
+    "updatedAt": "2026-10-07T18:05:00+02:00",
+    "version": 1
+  },
+  {
+    "id": "dlv-004",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-009",
+    "stopId": "stp-009-2",
+    "driverId": "drv-002",
+    "outcome": "full",
+    "receiverName": "J. Sitoe",
+    "receiverRole": "Fiel de armazém",
+    "deliveredAt": "2026-10-20T13:25:00+02:00",
+    "notes": "",
+    "lines": [
+      {
+        "cargoLineId": "cl-009-1",
+        "description": "Rolos de rede electrossoldada",
+        "unit": "rolo",
+        "expectedQuantity": 120,
+        "deliveredQuantity": 120,
+        "damagedQuantity": 0,
+        "remarks": ""
+      }
+    ],
+    "failureReason": null,
+    "signature": {
+      "id": "att-sig-dlv-004",
+      "kind": "signature",
+      "mimeType": "image/png",
+      "sizeBytes": 18000,
+      "createdAt": "2026-10-20T13:25:00+02:00",
+      "storage": "remote",
+      "path": null
+    },
+    "photos": [],
+    "location": {
+      "source": "manual",
+      "description": "Depósito Cimentos do Centro — Chimoio"
+    },
+    "createdAt": "2026-10-20T13:25:00+02:00",
+    "updatedAt": "2026-10-20T13:25:00+02:00",
+    "version": 1
+  },
+  {
+    "id": "dlv-005",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-010",
+    "stopId": "stp-010-2",
+    "driverId": "drv-002",
+    "outcome": "failed",
+    "receiverName": "",
+    "receiverRole": "",
+    "deliveredAt": "2026-10-17T12:05:00+02:00",
+    "notes": "Portão encerrado; segurança informou que o armazém está fechado para inventário. Despacho informado às 11:35.",
+    "lines": [
+      {
+        "cargoLineId": "cl-010-1",
+        "description": "Paletes de água mineral (6 × 1,5 L)",
+        "unit": "palete",
+        "expectedQuantity": 22,
+        "deliveredQuantity": 0,
+        "damagedQuantity": 0,
+        "remarks": ""
+      }
+    ],
+    "failureReason": "siteClosed",
+    "signature": null,
+    "photos": [
+      {
+        "id": "att-dlv-005-1",
+        "kind": "photo",
+        "mimeType": "image/jpeg",
+        "sizeBytes": 180000,
+        "createdAt": "2026-10-17T11:30:00+02:00",
+        "storage": "remote",
+        "path": null
+      }
+    ],
+    "location": {
+      "source": "manual",
+      "description": "Supermercados Chimoio Sul — Armazém"
+    },
+    "createdAt": "2026-10-17T12:05:00+02:00",
+    "updatedAt": "2026-10-17T12:05:00+02:00",
+    "version": 1
+  },
+  {
+    "id": "dlv-006",
+    "organizationId": "org-lumbo",
+    "tripId": "trp-011",
+    "stopId": "stp-011-2",
+    "driverId": "drv-003",
+    "outcome": "partial",
+    "receiverName": "A. Mussa",
+    "receiverRole": "Gerente de armazém",
+    "deliveredAt": "2026-10-22T12:50:00+02:00",
+    "notes": "Diferença registada na guia de entrega.",
+    "lines": [
+      {
+        "cargoLineId": "cl-011-1",
+        "description": "Sacos de açúcar castanho (25 kg)",
+        "unit": "saco",
+        "expectedQuantity": 1000,
+        "deliveredQuantity": 994,
+        "damagedQuantity": 6,
+        "remarks": "6 sacos rasgados durante a viagem."
+      }
+    ],
+    "failureReason": null,
+    "signature": {
+      "id": "att-sig-dlv-006",
+      "kind": "signature",
+      "mimeType": "image/png",
+      "sizeBytes": 18000,
+      "createdAt": "2026-10-22T12:50:00+02:00",
+      "storage": "remote",
+      "path": null
+    },
+    "photos": [],
+    "location": {
+      "source": "manual",
+      "description": "Nampula Grossista — Armazém Central"
+    },
+    "createdAt": "2026-10-22T12:50:00+02:00",
+    "updatedAt": "2026-10-22T12:50:00+02:00",
+    "version": 1
+  }
+]

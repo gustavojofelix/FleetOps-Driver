@@ -1,0 +1,97 @@
+<div class="page page--with-action-bar stack stack--lg">
+  @if (loading()) {
+    <app-loading-state [rows]="4" />
+  } @else if (!trip()) {
+    <app-empty-state icon="route" titleKey="trips.details.notFound" />
+  } @else if (result(); as outcome) {
+    <!-- Result -->
+    <section class="card result" [class.result--fail]="outcome.safetyFailures.length > 0" aria-live="polite">
+      <span class="result__icon">
+        <app-icon [name]="outcome.safetyFailures.length ? 'shieldAlert' : 'shieldCheck'" [size]="32" />
+      </span>
+      <h2>{{ (outcome.safetyFailures.length ? 'inspection.result.failedTitle' : 'inspection.result.passedTitle') | translate }}</h2>
+      <p class="text-sm">{{ (outcome.safetyFailures.length ? 'inspection.result.failedBody' : 'inspection.result.passedBody') | translate }}</p>
+      @if (outcome.incidentId; as incidentId) {
+        <a class="btn btn--secondary" [routerLink]="['/incidents', incidentId]">{{ 'inspection.result.viewIncident' | translate }}</a>
+      }
+      <app-sync-state-badge entityType="inspection" [entityId]="outcome.inspection.id" />
+    </section>
+    <div class="action-bar">
+      <button type="button" class="btn btn--primary btn--lg" (click)="backToTrip()">{{ 'inspection.result.backToTrip' | translate }}</button>
+    </div>
+  } @else if (!canInspect() || !draft()) {
+    <app-empty-state icon="inspection" titleKey="inspection.notAvailable" />
+  } @else if (draft(); as inspection) {
+    <section class="card meta">
+      <dl class="kv">
+        <dt>{{ 'inspection.trip' | translate }}</dt>
+        <dd class="text-mono">{{ trip()!.reference }}</dd>
+        <dt>{{ 'inspection.vehicle' | translate }}</dt>
+        <dd>{{ context.registrationOf(inspection.vehicleId) ?? inspection.vehicleId }}</dd>
+        <dt>{{ 'inspection.driver' | translate }}</dt>
+        <dd>{{ context.driver()?.fullName }}</dd>
+        <dt>{{ 'inspection.startedAt' | translate }}</dt>
+        <dd>{{ inspection.startedAt | appDate: 'dateTime' }}</dd>
+      </dl>
+      <p class="row text-xs text-muted" aria-live="polite">
+        @switch (saveState()) {
+          @case ('saving') {
+            <app-icon name="loader" [size]="12" /> {{ 'inspection.autosave.saving' | translate }}
+          }
+          @case ('saved') {
+            <app-icon name="database" [size]="12" /> {{ 'inspection.autosave.saved' | translate }}
+          }
+          @case ('error') {
+            <span class="text-danger">{{ 'inspection.autosave.error' | translate }}</span>
+          }
+          @default {
+            <app-icon name="database" [size]="12" /> {{ 'inspection.autosave.hint' | translate }}
+          }
+        }
+      </p>
+    </section>
+
+    <div class="field">
+      <label class="field__label" for="odometer">{{ 'inspection.odometer' | translate }}</label>
+      <input
+        id="odometer"
+        class="input"
+        type="number"
+        inputmode="numeric"
+        min="0"
+        step="1"
+        [value]="inspection.odometerKm ?? ''"
+        (change)="onOdometer($event)"
+        [attr.aria-invalid]="odometerIssue() !== null"
+        [attr.aria-describedby]="odometerIssue() ? 'odometer-error' : null"
+      />
+      @if (odometerIssue(); as issue) {
+        <p id="odometer-error" class="field__error">{{ issueKey(issue) | translate }}</p>
+      }
+    </div>
+
+    <app-inspection-checklist [items]="inspection.items" [issues]="issues()" (itemChange)="onItemChange($event)" />
+
+    <div class="field">
+      <label class="field__label" for="general-notes">{{ 'inspection.generalNotes' | translate }} <span class="text-muted">({{ 'common.optional' | translate }})</span></label>
+      <textarea id="general-notes" class="textarea" [value]="inspection.generalNotes" (change)="onNotes($event)"></textarea>
+    </div>
+
+    @if (failures().length > 0) {
+      <p class="banner banner--danger" role="alert">
+        <app-icon name="shieldAlert" [size]="18" />
+        <span><span class="banner__title">{{ 'inspection.safetySummaryTitle' | translate: { count: failures().length } }}</span><br />{{ 'inspection.safetySummaryBody' | translate }}</span>
+      </p>
+    }
+
+    <div class="action-bar">
+      <app-primary-action-button
+        [labelKey]="failures().length ? 'inspection.submitWithFailure' : 'inspection.submit'"
+        [tone]="failures().length ? 'danger' : 'success'"
+        icon="checklist"
+        [busy]="submitting()"
+        (pressed)="submit()"
+      />
+    </div>
+  }
+</div>

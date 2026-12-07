@@ -1,0 +1,27 @@
+<section class="card insight" [attr.aria-label]="titleKey() | translate">
+  <header class="row row--between row--wrap insight__header">
+    <h3 class="row"><app-icon name="sparkles" [size]="18" /> {{ titleKey() | translate }}</h3>
+    <span class="demo-label">{{ ('ai.provider.' + insight().provider) | translateDynamic }}</span>
+  </header>
+
+  @for (section of insight().sections; track section.titleKey) {
+    <div class="insight__section">
+      <h4 class="eyebrow">{{ section.titleKey | translateDynamic }}</h4>
+      <ul class="list insight__items">
+        @for (item of section.items; track $index) {
+          <li [class]="'insight__item insight__item--' + item.tone">
+            <app-icon [name]="toneIcons[item.tone]" [size]="16" />
+            <span>{{ item.key | translateDynamic: item.params }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  <footer class="insight__footer">
+    <p class="text-xs text-muted">
+      <app-icon name="info" [size]="12" /> {{ insight().disclaimerKey | translateDynamic }}
+    </p>
+    <p class="text-xs text-muted">{{ 'ai.generatedAt' | translate: { time: (insight().generatedAt | appDate: 'dateTimeShort') } }}</p>
+  </footer>
+</section>

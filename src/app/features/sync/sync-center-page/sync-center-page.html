@@ -1,0 +1,76 @@
+<div class="page stack stack--lg">
+  <section class="card stack" aria-live="polite">
+    <div class="grid-2">
+      <div class="stat">
+        <span class="stat__value">{{ queue.pendingCount() }}</span>
+        <span class="stat__label">{{ 'sync.summary.pending' | translate }}</span>
+      </div>
+      <div class="stat" [class.stat--alert]="queue.attentionCount() > 0">
+        <span class="stat__value">{{ queue.attentionCount() }}</span>
+        <span class="stat__label">{{ 'sync.summary.attention' | translate }}</span>
+      </div>
+    </div>
+    <p class="row text-sm">
+      <app-icon [name]="connectivity.online() ? 'wifi' : 'wifiOff'" [size]="16" />
+      {{ (connectivity.online() ? 'sync.summary.online' : 'sync.summary.offline') | translate }}
+    </p>
+    @if (engine.lastCompletedAt(); as last) {
+      <p class="text-xs text-muted">{{ 'sync.summary.lastRun' | translate: { time: (last | appDate: 'dateTimeShort') } }}</p>
+    }
+    <button type="button" class="btn btn--primary" [disabled]="!connectivity.online() || engine.state() === 'syncing'" (click)="syncNow()">
+      <app-icon name="refresh" [size]="18" /> {{ (engine.state() === 'syncing' ? 'sync.indicator.syncing' : 'sync.syncNow') | translate }}
+    </button>
+    @if (engine.transportKind === 'mock') {
+      <p class="banner banner--warning"><app-icon name="info" [size]="16" /> <span>{{ 'sync.demoAdapter' | translate }}</span></p>
+    }
+  </section>
+
+  <section class="stack" aria-labelledby="open-ops">
+    <h2 id="open-ops" class="section-title">{{ 'sync.openTitle' | translate }}</h2>
+    @for (op of open(); track op.id) {
+      <article class="card op">
+        <div class="row row--between row--wrap">
+          <span class="text-strong">{{ entityKey(op) | translateDynamic }} · {{ operationKey(op) | translate }}</span>
+          <span [class]="'badge badge--' + statusView[op.status].tone"><app-icon [name]="statusView[op.status].icon" [size]="12" /> {{ statusKey(op) | translate }}</span>
+        </div>
+        <p class="text-xs text-muted">{{ 'sync.createdAt' | translate: { time: (op.createdAt | appDate: 'dateTimeShort') } }}</p>
+        @if (op.retryCount > 0) {
+          <p class="text-xs text-muted">{{ 'sync.attempts' | translate: { count: op.retryCount } }}
+            @if (op.nextAttemptAt) {
+              · {{ 'sync.nextAttempt' | translate: { time: (op.nextAttemptAt | appDate: 'time') } }}
+            }
+          </p>
+        }
+        @if (op.error; as error) {
+          <p class="text-sm op__error">{{ error.message }}</p>
+        }
+        <div class="row row--wrap">
+          @if (op.status === 'failed' || op.status === 'rejected') {
+            <button type="button" class="btn btn--secondary btn--sm" [disabled]="!connectivity.online()" (click)="retry(op)"><app-icon name="refresh" [size]="16" /> {{ 'common.actions.retry' | translate }}</button>
+          }
+          @if (op.status === 'conflict') {
+            <p class="text-sm">{{ 'sync.conflictExplain' | translate }}</p>
+            <button type="button" class="btn btn--secondary btn--sm" [disabled]="!connectivity.online()" (click)="keepLocal(op)">{{ 'sync.keepLocal' | translate }}</button>
+          }
+        </div>
+      </article>
+    } @empty {
+      <app-empty-state icon="cloudCheck" titleKey="sync.allSynced" />
+    }
+  </section>
+
+  @if (recent().length) {
+    <section class="stack" aria-labelledby="recent-ops">
+      <h2 id="recent-ops" class="section-title">{{ 'sync.recentTitle' | translate }}</h2>
+      <ul class="list card card--flush">
+        @for (op of recent(); track op.id) {
+          <li class="list-item text-sm">
+            <app-icon name="cloudCheck" [size]="16" />
+            <span class="grow">{{ entityKey(op) | translateDynamic }} · {{ operationKey(op) | translate }}</span>
+            <span class="text-xs text-muted">{{ op.syncedAt | appDate: 'time' }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

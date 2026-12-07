@@ -1,0 +1,62 @@
+[
+  {
+    "id": "veh-001",
+    "organizationId": "org-pungwe",
+    "registration": "AEB 412 MC",
+    "fleetNumber": "TP-T12",
+    "make": "Scania",
+    "model": "R450",
+    "year": 2019,
+    "type": "tractor",
+    "fuelTankLitres": 600,
+    "lastKnownOdometerKm": 412380
+  },
+  {
+    "id": "veh-002",
+    "organizationId": "org-pungwe",
+    "registration": "AFC 207 MP",
+    "fleetNumber": "TP-T15",
+    "make": "Volvo",
+    "model": "FH 440",
+    "year": 2021,
+    "type": "tractor",
+    "fuelTankLitres": 580,
+    "lastKnownOdometerKm": 268114
+  },
+  {
+    "id": "veh-003",
+    "organizationId": "org-pungwe",
+    "registration": "ADX 918 MC",
+    "fleetNumber": "TP-T07",
+    "make": "Mercedes-Benz",
+    "model": "Actros 2645",
+    "year": 2017,
+    "type": "tractor",
+    "fuelTankLitres": 620,
+    "lastKnownOdometerKm": 655902
+  },
+  {
+    "id": "veh-004",
+    "organizationId": "org-lumbo",
+    "registration": "AGH 330 NP",
+    "fleetNumber": "LL-21",
+    "make": "MAN",
+    "model": "TGX 26.440",
+    "year": 2020,
+    "type": "tractor",
+    "fuelTankLitres": 580,
+    "lastKnownOdometerKm": 301477
+  },
+  {
+    "id": "veh-005",
+    "organizationId": "org-lumbo",
+    "registration": "ACZ 776 NP",
+    "fleetNumber": "LL-09",
+    "make": "Isuzu",
+    "model": "FVZ 1400",
+    "year": 2018,
+    "type": "rigid",
+    "fuelTankLitres": 300,
+    "lastKnownOdometerKm": 389020
+  }
+]

@@ -1,0 +1,11 @@
+<div class="error" role="alert">
+  <span class="error__icon"><app-icon name="alert" [size]="28" /></span>
+  <h3>{{ 'common.errors.title' | translate }}</h3>
+  <p class="error__message">{{ messageKey() | translate }}</p>
+  @if (retryable()) {
+    <button type="button" class="btn btn--secondary" (click)="retry.emit()">
+      <app-icon name="refresh" [size]="18" />
+      {{ 'common.actions.retry' | translate }}
+    </button>
+  }
+</div>

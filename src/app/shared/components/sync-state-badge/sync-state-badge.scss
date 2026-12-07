@@ -1,0 +1,12 @@
+:host {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.badge {
+  white-space: normal;
+}
+
+.hint {
+  font-weight: var(--weight-medium);
+}

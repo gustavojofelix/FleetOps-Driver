@@ -1,0 +1,13 @@
+<div aria-live="polite">
+  @if (!connectivity.online()) {
+    <div class="offline" role="status">
+      <app-icon name="wifiOff" [size]="18" />
+      <div>
+        <p class="offline__title">
+          {{ (connectivity.forcedOffline() ? 'offline.forcedTitle' : 'offline.title') | translate }}
+        </p>
+        <p class="offline__body">{{ 'offline.body' | translate: { count: pending() } }}</p>
+      </div>
+    </div>
+  }
+</div>

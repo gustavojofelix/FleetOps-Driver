@@ -1,0 +1,87 @@
+<div class="page stack stack--lg">
+  <!-- Language -->
+  <section class="card stack" aria-labelledby="lang-title">
+    <h2 id="lang-title" class="card__title row"><app-icon name="languages" [size]="18" /> {{ 'settings.language.label' | translate }}</h2>
+    <div class="segmented" role="radiogroup" aria-labelledby="lang-title">
+      @for (language of languages; track language) {
+        <button type="button" role="radio" class="segmented__option" [attr.aria-checked]="i18n.language() === language" [attr.lang]="language" (click)="setLanguage(language)">
+          {{ languageKey(language) | translate }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Theme -->
+  <section class="card stack" aria-labelledby="theme-title">
+    <h2 id="theme-title" class="card__title row"><app-icon name="theme" [size]="18" /> {{ 'settings.theme.label' | translate }}</h2>
+    <div class="segmented" role="radiogroup" aria-labelledby="theme-title">
+      @for (option of themes; track option.value) {
+        <button type="button" role="radio" class="segmented__option" [attr.aria-checked]="theme.preference() === option.value" (click)="setTheme(option.value)">
+          {{ option.labelKey | translate }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Notifications -->
+  <section class="card stack" aria-labelledby="notif-title">
+    <h2 id="notif-title" class="card__title row"><app-icon name="bell" [size]="18" /> {{ 'settings.reminders.title' | translate }}</h2>
+    <label class="checkbox-row">
+      <input type="checkbox" [checked]="reminders.enabled()" (change)="toggleReminders($event)" />
+      <span>
+        <span class="text-strong">{{ 'settings.reminders.documents' | translate }}</span><br />
+        <span class="text-sm text-muted">{{ 'settings.reminders.documentsHint' | translate }}</span>
+      </span>
+    </label>
+    <p class="text-xs text-muted">{{ 'notifications.pushNote' | translate }}</p>
+  </section>
+
+  <!-- Assistive features -->
+  <section class="card stack" aria-labelledby="ai-title">
+    <h2 id="ai-title" class="card__title row"><app-icon name="sparkles" [size]="18" /> {{ 'settings.ai.title' | translate }}</h2>
+    <label class="checkbox-row">
+      <input type="checkbox" [checked]="ai.enabled()" (change)="toggleAi($event)" />
+      <span>
+        <span class="text-strong">{{ 'settings.ai.toggle' | translate }}</span><br />
+        <span class="text-sm text-muted">{{ 'settings.ai.hint' | translate }}</span>
+      </span>
+    </label>
+  </section>
+
+  <!-- Privacy -->
+  <a class="card card--interactive row" routerLink="/location">
+    <app-icon name="mapPin" [size]="20" />
+    <span class="grow">
+      <span class="text-strong">{{ 'settings.location.title' | translate }}</span><br />
+      <span class="text-sm text-muted">{{ 'settings.location.hint' | translate }}</span>
+    </span>
+    <app-icon name="chevronRight" [size]="18" />
+  </a>
+
+  <!-- Demo tools -->
+  @if (config.demoMode) {
+    <section class="card stack demo" aria-labelledby="demo-title">
+      <h2 id="demo-title" class="card__title demo-label"><app-icon name="wrench" [size]="16" /> {{ 'settings.demo.title' | translate }}</h2>
+      <p class="text-sm text-muted">{{ 'settings.demo.explain' | translate }}</p>
+      <label class="checkbox-row">
+        <input type="checkbox" [checked]="demo.settings().forceOffline" (change)="toggleDemo('forceOffline', $event)" />
+        <span>{{ 'settings.demo.forceOffline' | translate }}</span>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" [checked]="demo.settings().simulateServerErrors" (change)="toggleDemo('simulateServerErrors', $event)" />
+        <span>{{ 'settings.demo.serverErrors' | translate }}</span>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" [checked]="demo.settings().simulateConflicts" (change)="toggleDemo('simulateConflicts', $event)" />
+        <span>{{ 'settings.demo.conflicts' | translate }}</span>
+      </label>
+      <hr class="divider" />
+      <p class="text-sm">{{ 'settings.reset.explain' | translate }}</p>
+      <button type="button" class="btn btn--danger-outline" [disabled]="resetting()" (click)="resetDemoData()">
+        <app-icon name="reset" [size]="18" /> {{ 'settings.reset.button' | translate }}
+      </button>
+    </section>
+  }
+
+  <p class="text-xs text-muted version">{{ 'settings.version' | translate: { version: config.appVersion } }}</p>
+</div>

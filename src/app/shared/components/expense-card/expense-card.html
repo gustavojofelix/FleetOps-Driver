@@ -1,0 +1,20 @@
+<a class="card card--interactive expense" [routerLink]="['/expenses', expense().id]">
+  <span class="expense__icon"><app-icon [name]="icon()" [size]="20" /></span>
+  <div class="expense__body">
+    <div class="row row--between">
+      <span class="expense__title truncate">{{ categoryKey() | translate }}</span>
+      <span class="expense__amount">{{ expense().amount | money }}</span>
+    </div>
+    <p class="text-sm text-muted truncate">{{ expense().supplier }} · {{ expense().transactionDate | appDate: 'dateTimeShort' }}</p>
+    <div class="row row--wrap expense__badges">
+      <span [class]="'badge badge--' + statusTone()">{{ statusKey() | translate }}</span>
+      <app-sync-state-badge entityType="expense" [entityId]="expense().id" [localOnly]="expense().status === 'draft'" />
+      @if (!expense().receipt) {
+        <span class="badge">{{ 'expenses.noReceipt' | translate }}</span>
+      }
+      @if (hintCount() > 0) {
+        <span class="badge badge--warning"><app-icon name="sparkles" [size]="12" /> {{ 'expenses.hintsCount' | translate: { count: hintCount() } }}</span>
+      }
+    </div>
+  </div>
+</a>

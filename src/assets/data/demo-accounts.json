@@ -1,0 +1,20 @@
+[
+  {
+    "email": "armando@pungwe.demo",
+    "driverId": "drv-001",
+    "organizationId": "org-pungwe",
+    "passwordSha256": "0ead2060b65992dca4769af601a1b3a35ef38cfad2c2c465bb160ea764157c5d"
+  },
+  {
+    "email": "celeste@pungwe.demo",
+    "driverId": "drv-002",
+    "organizationId": "org-pungwe",
+    "passwordSha256": "0ead2060b65992dca4769af601a1b3a35ef38cfad2c2c465bb160ea764157c5d"
+  },
+  {
+    "email": "faizal@lumbo.demo",
+    "driverId": "drv-003",
+    "organizationId": "org-lumbo",
+    "passwordSha256": "0ead2060b65992dca4769af601a1b3a35ef38cfad2c2c465bb160ea764157c5d"
+  }
+]

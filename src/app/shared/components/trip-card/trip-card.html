@@ -1,0 +1,50 @@
+<a class="card card--interactive trip" [routerLink]="['/trips', trip().id]">
+  <div class="row row--between trip__top">
+    <span class="trip__ref text-mono">{{ trip().reference }}</span>
+    <app-trip-status-badge [status]="trip().status" />
+  </div>
+
+  <div class="trip__route">
+    <div class="trip__place">
+      <span class="trip__dot trip__dot--origin" aria-hidden="true"></span>
+      <span class="truncate">{{ origin()?.city }}</span>
+    </div>
+    <div class="trip__line" aria-hidden="true">
+      @if (intermediateStops() > 0) {
+        <span class="trip__stops">+{{ intermediateStops() }}</span>
+      }
+    </div>
+    <div class="trip__place trip__place--end">
+      <span class="truncate">{{ destination()?.city }}</span>
+      <span class="trip__dot trip__dot--destination" aria-hidden="true"></span>
+    </div>
+  </div>
+  <span class="sr-only">
+    {{ 'trips.card.routeLabel' | translate: { origin: origin()?.city, destination: destination()?.city, stops: intermediateStops() } }}
+  </span>
+
+  <p class="trip__customer truncate">{{ trip().customerName }}</p>
+
+  <div class="row row--wrap trip__meta text-sm text-muted">
+    <span class="row"><app-icon name="calendar" [size]="14" /> {{ trip().plannedDeparture | appDate: 'dateTimeShort' }}</span>
+    @if (registration(); as reg) {
+      <span class="row"><app-icon name="truck" [size]="14" /> {{ reg }}</span>
+    }
+    @if (trip().crossBorder) {
+      <span class="row"><app-icon name="flag" [size]="14" /> {{ 'trips.card.crossBorder' | translate }}</span>
+    }
+  </div>
+
+  @if (needsAttention()) {
+    <p class="trip__alert text-sm">
+      <app-icon name="warning" [size]="14" />
+      @if (trip().declineRequest) {
+        {{ 'trips.card.declinePending' | translate }}
+      } @else if (trip().status === 'inspectionRequired') {
+        {{ 'trips.card.inspectionAttention' | translate }}
+      } @else {
+        {{ 'trips.card.incidentAttention' | translate }}
+      }
+    </p>
+  }
+</a>

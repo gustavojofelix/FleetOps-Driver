@@ -1,0 +1,31 @@
+<div class="page stack stack--lg">
+  <app-gps-status-card [showDiagnostics]="true" />
+
+  <section class="card stack" aria-labelledby="tracking-title">
+    <h2 id="tracking-title" class="card__title">{{ 'gps.page.trackingTitle' | translate }}</h2>
+    @if (tracking.isTracking()) {
+      <p class="row text-sm text-success"><app-icon name="locate" [size]="16" /> {{ 'gps.page.trackingOn' | translate }}</p>
+      <button type="button" class="btn btn--danger-outline" (click)="stop()"><app-icon name="stop" [size]="18" /> {{ 'gps.tracking.stop' | translate }}</button>
+    } @else {
+      <p class="text-sm text-muted">{{ 'gps.page.trackingOff' | translate }}</p>
+    }
+  </section>
+
+  <section class="card stack privacy" aria-labelledby="privacy-title">
+    <h2 id="privacy-title" class="card__title row"><app-icon name="shieldCheck" [size]="18" /> {{ 'gps.privacy.title' | translate }}</h2>
+    <h3>{{ 'gps.privacy.whatTitle' | translate }}</h3>
+    <ul>
+      <li>{{ 'gps.privacy.what.events' | translate }}</li>
+      <li>{{ 'gps.privacy.what.tracking' | translate }}</li>
+      <li>{{ 'gps.privacy.what.manual' | translate }}</li>
+    </ul>
+    <h3>{{ 'gps.privacy.notTitle' | translate }}</h3>
+    <ul>
+      <li>{{ 'gps.privacy.not.background' | translate }}</li>
+      <li>{{ 'gps.privacy.not.offDuty' | translate }}</li>
+      <li>{{ 'gps.privacy.not.fake' | translate }}</li>
+    </ul>
+    <h3>{{ 'gps.privacy.controlTitle' | translate }}</h3>
+    <p class="text-sm">{{ 'gps.privacy.control' | translate }}</p>
+  </section>
+</div>

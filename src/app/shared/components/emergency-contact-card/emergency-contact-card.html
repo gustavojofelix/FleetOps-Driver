@@ -1,0 +1,21 @@
+<section class="card emergency" aria-labelledby="emergency-title">
+  <h3 id="emergency-title" class="row"><app-icon name="siren" [size]="18" /> {{ 'emergency.title' | translate }}</h3>
+  @if (dispatch(); as contact) {
+    <p class="text-sm">
+      <span class="text-strong">{{ contact.teamName }}</span> · {{ 'emergency.hours' | translate: { hours: contact.hours } }}
+    </p>
+    @if (telHref(); as href) {
+      <a class="btn btn--danger btn--block" [href]="href">
+        <app-icon name="phone" [size]="18" /> {{ 'emergency.callDispatch' | translate: { phone: contact.phone } }}
+      </a>
+      @if (contact.isDemoValue) {
+        <p class="demo-label">{{ 'emergency.demoNumber' | translate }}</p>
+      }
+    } @else {
+      <p class="banner banner--warning"><app-icon name="warning" [size]="16" /> <span>{{ 'emergency.notConfigured' | translate }}</span></p>
+    }
+  }
+  @if (!compact()) {
+    <p class="text-xs text-muted">{{ 'emergency.disclaimer' | translate }}</p>
+  }
+</section>

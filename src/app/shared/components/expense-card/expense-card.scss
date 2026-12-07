@@ -1,0 +1,38 @@
+.expense {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.expense__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-secondary);
+}
+
+.expense__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.expense__title {
+  font-weight: var(--weight-semibold);
+}
+
+.expense__amount {
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.expense__badges {
+  margin-top: var(--space-1);
+}

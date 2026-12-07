@@ -1,0 +1,27 @@
+<div class="page stack">
+  @if (!ai.enabled()) {
+    <app-empty-state icon="sparkles" titleKey="ai.disabled.title" messageKey="ai.disabled.message" />
+    <a class="btn btn--secondary" routerLink="/settings">{{ 'ai.disabled.openSettings' | translate }}</a>
+  } @else {
+    @switch (state()) {
+      @case ('loading') {
+        <app-loading-state [rows]="3" />
+      }
+      @case ('error') {
+        <app-error-state (retry)="retry()" />
+      }
+      @case ('notFound') {
+        <app-empty-state icon="route" titleKey="trips.details.notFound" />
+      }
+      @default {
+        @if (trip(); as trip) {
+          <p class="text-sm text-muted">{{ 'ai.briefing.intro' | translate: { reference: trip.reference } }}</p>
+        }
+        @if (insight(); as briefing) {
+          <app-ai-insight-card [insight]="briefing" titleKey="ai.briefing.title" />
+        }
+        <button type="button" class="btn btn--secondary" (click)="retry()">{{ 'ai.briefing.regenerate' | translate }}</button>
+      }
+    }
+  }
+</div>

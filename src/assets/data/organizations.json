@@ -1,0 +1,28 @@
+[
+  {
+    "id": "org-pungwe",
+    "name": "Transportes Pungwe, Lda.",
+    "country": "MZ",
+    "timezone": "Africa/Maputo",
+    "defaultCurrency": "MZN",
+    "dispatch": {
+      "teamName": "Centro de Despacho — Beira",
+      "phone": "+258 00 000 0000",
+      "hours": "24/7",
+      "isDemoValue": true
+    }
+  },
+  {
+    "id": "org-lumbo",
+    "name": "Lumbo Logística, S.A.",
+    "country": "MZ",
+    "timezone": "Africa/Maputo",
+    "defaultCurrency": "MZN",
+    "dispatch": {
+      "teamName": "Despacho Nacala",
+      "phone": null,
+      "hours": "06:00–20:00",
+      "isDemoValue": true
+    }
+  }
+]

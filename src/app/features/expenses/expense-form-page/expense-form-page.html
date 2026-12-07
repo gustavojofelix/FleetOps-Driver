@@ -1,0 +1,137 @@
+@if (notEditable()) {
+  <div class="page">
+    <app-empty-state icon="lock" titleKey="expenses.form.notEditable" messageKey="expenses.form.notEditableHint" />
+  </div>
+} @else {
+  <form class="page page--with-action-bar stack stack--lg" [formGroup]="form" (ngSubmit)="save(true)" novalidate>
+    @if (existing()?.status === 'rejected' && existing()?.rejectionReason; as reason) {
+      <p class="banner banner--danger"><app-icon name="alert" [size]="18" /> <span><span class="banner__title">{{ 'expenses.detail.rejectionReason' | translate }}</span><br />{{ reason }}</span></p>
+    }
+
+    <div class="field">
+      <label class="field__label" for="exp-category">{{ 'expenses.fields.category' | translate }}</label>
+      <select id="exp-category" class="select" formControlName="category" [attr.aria-invalid]="!!error('category')" aria-describedby="exp-category-error">
+        <option [ngValue]="null" disabled>{{ 'common.choose' | translate }}</option>
+        @for (category of categories; track category) {
+          <option [ngValue]="category">{{ categoryKey(category) | translate }}</option>
+        }
+      </select>
+      @if (error('category'); as key) {
+        <p id="exp-category-error" class="field__error">{{ key | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="exp-trip">{{ 'expenses.fields.trip' | translate }}</label>
+      <select id="exp-trip" class="select" formControlName="tripId">
+        <option [ngValue]="null">{{ 'expenses.fields.noTrip' | translate }}</option>
+        @for (trip of selectableTrips(); track trip.id) {
+          <option [ngValue]="trip.id">{{ trip.reference }} · {{ trip.stops[trip.stops.length - 1].city }}</option>
+        }
+      </select>
+    </div>
+
+    @if (isFuel()) {
+      <fieldset class="fuel stack">
+        <legend class="field__label fuel__legend"><app-icon name="fuel" [size]="16" /> {{ 'expenses.fuel.title' | translate }}</legend>
+        <div class="grid-2">
+          <div class="field">
+            <label class="field__label" for="exp-litres">{{ 'expenses.fuel.litres' | translate }}</label>
+            <input id="exp-litres" class="input" type="number" inputmode="decimal" min="0" step="0.01" formControlName="litres" [attr.aria-invalid]="!!error('litres')" />
+            @if (error('litres'); as key) {
+              <p class="field__error">{{ key | translate }}</p>
+            }
+          </div>
+          <div class="field">
+            <label class="field__label" for="exp-ppl">{{ 'expenses.fuel.pricePerLitre' | translate }}</label>
+            <input id="exp-ppl" class="input" type="number" inputmode="decimal" min="0" step="0.01" formControlName="pricePerLitre" [attr.aria-invalid]="!!error('pricePerLitre')" />
+            @if (error('pricePerLitre'); as key) {
+              <p class="field__error">{{ key | translate }}</p>
+            }
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="exp-station">{{ 'expenses.fuel.station' | translate }}</label>
+          <input id="exp-station" class="input" type="text" formControlName="station" autocomplete="off" />
+        </div>
+        @if (suggestedTotal(); as total) {
+          <button type="button" class="btn btn--ghost btn--sm" (click)="applySuggestedTotal()">{{ 'expenses.fuel.useCalculated' | translate: { total: (total | money) } }}</button>
+        }
+      </fieldset>
+    }
+
+    <div class="grid-amount">
+      <div class="field">
+        <label class="field__label" for="exp-amount">{{ 'expenses.fields.amount' | translate }}</label>
+        <input id="exp-amount" class="input" type="number" inputmode="decimal" min="0" step="0.01" formControlName="amount" [attr.aria-invalid]="!!error('amount')" aria-describedby="exp-amount-error" />
+        @if (error('amount'); as key) {
+          <p id="exp-amount-error" class="field__error">{{ key | translate }}</p>
+        }
+      </div>
+      <div class="field">
+        <label class="field__label" for="exp-currency">{{ 'expenses.fields.currency' | translate }}</label>
+        <select id="exp-currency" class="select" formControlName="currency" [attr.aria-invalid]="!!error('currency')">
+          @for (code of currencies; track code) {
+            <option [ngValue]="code">{{ code }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <p class="field__hint currency-hint">{{ 'expenses.fields.currencyHint' | translate }}</p>
+
+    <div class="field">
+      <label class="field__label" for="exp-date">{{ 'expenses.fields.transactionDate' | translate }}</label>
+      <input id="exp-date" class="input" type="datetime-local" formControlName="transactionDate" [attr.aria-invalid]="!!error('transactionDate')" aria-describedby="exp-date-hint" />
+      <p id="exp-date-hint" class="field__hint">{{ 'expenses.fields.timeZoneHint' | translate }}</p>
+      @if (error('transactionDate'); as key) {
+        <p class="field__error">{{ key | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="exp-supplier">{{ 'expenses.fields.supplier' | translate }}</label>
+      <input id="exp-supplier" class="input" type="text" formControlName="supplier" autocomplete="off" [attr.aria-invalid]="!!error('supplier')" />
+      @if (error('supplier'); as key) {
+        <p class="field__error">{{ key | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="exp-odometer">
+        {{ 'expenses.fields.odometer' | translate }}
+        @if (!isFuel()) {
+          <span class="text-muted">({{ 'common.optional' | translate }})</span>
+        }
+      </label>
+      <input id="exp-odometer" class="input" type="number" inputmode="numeric" min="0" step="1" formControlName="odometerKm" [attr.aria-invalid]="!!error('odometerKm')" />
+      @if (error('odometerKm'); as key) {
+        <p class="field__error">{{ key | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="exp-description">{{ 'expenses.fields.description' | translate }} <span class="text-muted">({{ 'common.optional' | translate }})</span></label>
+      <textarea id="exp-description" class="textarea" formControlName="description" maxlength="500"></textarea>
+    </div>
+
+    <div class="field">
+      <span class="field__label">{{ 'expenses.fields.receipt' | translate }}</span>
+      <app-photo-attachment [(photos)]="receipt" kind="receipt" [max]="1" labelKey="expenses.addReceipt" />
+    </div>
+
+    @if (validation().warnings.length) {
+      <ul class="list stack stack--sm" aria-live="polite">
+        @for (warning of validation().warnings; track warning) {
+          <li class="banner banner--warning"><app-icon name="warning" [size]="16" /> <span>{{ warningKey(warning) | translate }}</span></li>
+        }
+      </ul>
+    }
+
+    <p class="text-xs text-muted">{{ 'expenses.form.reviewNote' | translate }}</p>
+
+    <div class="action-bar">
+      <button type="button" class="btn btn--secondary btn--lg" [disabled]="busy() !== null" (click)="save(false)">{{ 'expenses.form.saveDraft' | translate }}</button>
+      <button type="submit" class="btn btn--success btn--lg" [disabled]="busy() !== null" [attr.aria-busy]="busy() === 'submit'">{{ 'expenses.submit' | translate }}</button>
+    </div>
+  </form>
+}

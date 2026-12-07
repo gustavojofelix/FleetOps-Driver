@@ -1,0 +1,79 @@
+# Offline-first data and synchronisation
+
+## Principles
+
+1. **Save locally first.** Every action is written to IndexedDB before anything else happens. A save never depends on the network.
+2. **Queue explicitly.** Changes meant for the backend become `SyncOperation`s in the persistent `syncQueue` store.
+3. **Report honestly.** The UI separates four states, through `SyncStateBadge` per record and `SyncStatusIndicator` globally:
+   - *Saved on device*: a draft, or pending while offline.
+   - *Pending sync*: queued and online.
+   - *Synchronised*: acknowledged by the transport. In demo mode that means the local simulator, and the sync centre says so.
+   - *Sync failed* or *Conflict*.
+4. **Never overwrite silently.** Repositories reject stale writes (`ConcurrencyError`), and server conflicts leave local work untouched.
+
+## What works offline
+
+Viewing trips and details, inspections and odometer readings, expenses with receipts, proof of delivery with signature and photos, incidents, trip events (departure, stops, delay, arrival, completion), notifications, documents and the sync queue review. Translations and fixtures are bundled, so the app needs no network.
+
+## SyncOperation
+
+```ts
+{
+  id,             // stable, client-generated — also the server idempotency key
+  organizationId, entityType, entityId,
+  operationType,  // create | update | transition
+  payload,        // full snapshot (and the event, for transitions)
+  baseVersion,    // local version the change was based on (conflict detection)
+  createdAt, updatedAt, retryCount, lastAttemptAt, nextAttemptAt,
+  status,         // pending | inProgress | synced | failed | rejected | conflict
+  error,          // { code, message, retryable }
+  syncedAt
+}
+```
+
+## Queue rules ([`sync-queue.service.ts`](../src/app/core/sync/sync-queue.service.ts))
+
+- **Deduplication.** Enqueueing an existing operation ID is a no-op. Trip events, deliveries, incidents and inspection submissions use deterministic IDs (`op-<entityId>`), so retries and double taps never create duplicates.
+- **Coalescing.** An unsent `update` replaces the payload of an unsent `create` or `update` for the same record. `transition` operations are never merged, because each one is an audit event.
+- **Recovery.** An operation left `inProgress` by a crash returns to `pending` on load. Resending is safe because operations are idempotent.
+- **Scope.** Only the current organisation's operations are loaded. Operations survive sign-out and are sent after the next sign-in.
+- **Pruning.** Synchronised operations older than 7 days are removed.
+
+## Engine ([`sync-engine.service.ts`](../src/app/core/sync/sync-engine.service.ts))
+
+**Triggers:** connectivity restored, app resumed (`App` plugin), a 60-second sweep while in the foreground, sign-in, and manual "Send now" or retry.
+
+The engine sends operations oldest-first and one at a time. If one operation fails, later operations for the same record are held so the server never sees changes out of order.
+
+| Transport result | Queue status | Behaviour |
+| --- | --- | --- |
+| `accepted` / `duplicate` | `synced` | Done |
+| `retryable` (network, 5xx) | `failed`, `retryable: true` | Exponential backoff (5 s × 2ⁿ, max 5 min, ±20 % jitter). After 6 attempts it stays `failed` with `retryable: false` and needs a manual retry. |
+| `rejected` (validation, authorisation) | `rejected` | No automatic retry; the driver is notified |
+| `conflict` | `conflict` | Local version kept; the driver may "Send my version again", and the server decides |
+
+Permanent failures and conflicts create a `syncFailed` notification.
+
+## Mock transport ([`mock-sync-transport.ts`](../src/app/data-access/adapters/mock-sync-transport.ts))
+
+The mock transport sends nothing anywhere. It:
+
+- records accepted operation IDs in the `mockServer` store, so it can answer `duplicate`
+- validates expense amounts and currencies
+- adds configurable latency
+
+Demo settings can simulate an offline device, temporary server errors and update conflicts.
+
+## Attachments
+
+Photos, receipts and signatures are files:
+
+- **Native:** `Directory.Data/evidence/*`.
+- **Web:** IndexedDB blobs.
+
+Records hold only an `AttachmentRef`. Base64 is used only as the transport format of the Filesystem bridge and is never stored in records. A future remote transport should upload files first, for example to Supabase Storage with resumable uploads, and then send the record with the remote path.
+
+## Known gaps before production
+
+- Writing a record and enqueueing its operation are two IndexedDB writes, not one transaction. A crash between them leaves a saved-but-unqueued record. A remote implementation should use a single transaction or a reconciliation pass.
+- Pull-sync (fetching server changes) is not implemented. The mock only seeds. See [supabase-migration.md](supabase-migration.md).

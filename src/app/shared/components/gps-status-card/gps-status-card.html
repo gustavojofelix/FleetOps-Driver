@@ -1,0 +1,57 @@
+<section class="card gps" aria-labelledby="gps-title">
+  <div class="row row--between">
+    <h3 id="gps-title" class="row"><app-icon name="satellite" [size]="18" /> {{ 'gps.title' | translate }}</h3>
+    <span class="text-xs text-muted">{{ sourceKey | translate }}</span>
+  </div>
+
+  <div aria-live="polite" class="gps__state">
+    @switch (status().state) {
+      @case ('locating') {
+        <p class="row"><span class="spin"><app-icon name="loader" [size]="16" /></span> {{ 'gps.locating' | translate }}</p>
+      }
+      @default {
+        @if (latest(); as fix) {
+          <p class="row text-success text-strong"><app-icon name="locate" [size]="16" /> {{ 'gps.fixAvailable' | translate }}</p>
+          <dl class="kv">
+            <dt>{{ 'gps.accuracy' | translate }}</dt>
+            <dd>± {{ fix.accuracyMeters | appNumber }} m</dd>
+            <dt>{{ 'gps.fixTime' | translate }}</dt>
+            <dd>{{ fix.fixedAt | appDate: 'dateTime' }}</dd>
+            @if (showDiagnostics()) {
+              <dt>{{ 'gps.latitude' | translate }}</dt>
+              <dd class="text-mono">{{ fix.latitude | appNumber: 5 }}</dd>
+              <dt>{{ 'gps.longitude' | translate }}</dt>
+              <dd class="text-mono">{{ fix.longitude | appNumber: 5 }}</dd>
+            }
+          </dl>
+        } @else if (!errorKey()) {
+          <p class="text-muted text-sm">{{ 'gps.noFixYet' | translate }}</p>
+        }
+        @if (errorKey(); as key) {
+          <p class="banner banner--warning gps__error" role="alert"><app-icon name="mapPinOff" [size]="18" /> <span>{{ key | translate }}</span></p>
+        }
+      }
+    }
+  </div>
+
+  <div class="row row--wrap gps__actions">
+    <button type="button" class="btn btn--secondary btn--sm" (click)="checkNow()" [disabled]="checking() || location.permission() === 'unsupported'">
+      <app-icon name="locate" [size]="16" /> {{ 'gps.checkNow' | translate }}
+    </button>
+    @if (tripId() && trackingAllowed()) {
+      <button type="button" class="btn btn--sm" [class.btn--success]="!isTrackingThisTrip()" [class.btn--danger-outline]="isTrackingThisTrip()" [attr.aria-pressed]="isTrackingThisTrip()" (click)="toggleTracking()">
+        <app-icon [name]="isTrackingThisTrip() ? 'stop' : 'play'" [size]="16" />
+        {{ (isTrackingThisTrip() ? 'gps.tracking.stop' : 'gps.tracking.start') | translate }}
+      </button>
+    }
+  </div>
+
+  @if (isTrackingThisTrip()) {
+    <p class="text-sm gps__tracking" role="status">
+      <app-icon name="dot" [size]="14" />
+      {{ (tracking.pausedInBackground() ? 'gps.tracking.paused' : 'gps.tracking.active') | translate: { count: tracking.recordedCount() } }}
+    </p>
+  } @else if (tripId() && trackingAllowed()) {
+    <p class="field__hint">{{ 'gps.tracking.explain' | translate }}</p>
+  }
+</section>

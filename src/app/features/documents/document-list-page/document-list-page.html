@@ -1,0 +1,25 @@
+<div class="page stack stack--lg">
+  <p class="banner banner--info"><app-icon name="info" [size]="16" /> <span>{{ 'documents.disclaimer' | translate }}</span></p>
+
+  <div class="segmented" role="tablist" [attr.aria-label]="'documents.filters.label' | translate">
+    @for (option of filters; track option.value) {
+      <button type="button" role="tab" class="segmented__option" [attr.aria-selected]="filter() === option.value" (click)="filter.set(option.value)">
+        {{ option.labelKey | translate }}
+      </button>
+    }
+  </div>
+
+  <div class="stack" role="tabpanel">
+    @if (failed()) {
+      <app-error-state (retry)="reload()" />
+    } @else if (!documents.loaded()) {
+      <app-loading-state />
+    } @else {
+      @for (view of visible(); track view.record.id) {
+        <app-document-expiry-card [view]="view" />
+      } @empty {
+        <app-empty-state icon="document" titleKey="documents.empty" />
+      }
+    }
+  </div>
+</div>

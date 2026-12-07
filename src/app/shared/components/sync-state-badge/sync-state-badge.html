@@ -1,0 +1,7 @@
+<span [class]="'badge badge--' + presentation().tone" role="status">
+  <app-icon [name]="presentation().icon" [size]="14" />
+  {{ presentation().key | translate }}
+  @if (waitingForNetwork()) {
+    <span class="hint">· {{ 'sync.state.waitingForNetwork' | translate }}</span>
+  }
+</span>

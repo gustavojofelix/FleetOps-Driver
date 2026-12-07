@@ -1,0 +1,67 @@
+<p class="text-sm text-muted" aria-live="polite">{{ 'inspection.progress' | translate: { done: answered(), total: items().length } }}</p>
+
+@for (group of groups(); track group.category) {
+  <section class="group" [attr.aria-labelledby]="'cat-' + group.category">
+    <h3 class="section-title" [id]="'cat-' + group.category">{{ categoryKey(group.category) | translate }}</h3>
+    <ul class="list card card--flush">
+      @for (item of group.items; track item.code) {
+        <li class="item" [class.item--fail]="item.result === 'fail'" [class.item--critical-fail]="item.result === 'fail' && item.safetyCritical">
+          <div class="item__head">
+            <p class="item__label" [id]="'item-' + item.code">
+              {{ itemKey(item.code) | translate }}
+              @if (item.safetyCritical) {
+                <span class="badge badge--danger item__critical"><app-icon name="shieldAlert" [size]="12" /> {{ 'inspection.safetyCritical' | translate }}</span>
+              }
+            </p>
+            <div class="segmented item__choices" role="radiogroup" [attr.aria-labelledby]="'item-' + item.code">
+              @for (option of results; track option.value) {
+                <button
+                  type="button"
+                  role="radio"
+                  class="segmented__option"
+                  [class.option--pass]="option.value === 'pass'"
+                  [class.option--fail]="option.value === 'fail'"
+                  [attr.aria-checked]="item.result === option.value"
+                  [disabled]="disabled()"
+                  (click)="setResult(item, option.value)"
+                >
+                  {{ option.labelKey | translate }}
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (item.result === 'fail') {
+            <div class="item__fail stack stack--sm">
+              @if (item.safetyCritical) {
+                <p class="banner banner--danger" role="alert">
+                  <app-icon name="shieldAlert" [size]="16" />
+                  <span>{{ 'inspection.safetyFailureWarning' | translate }}</span>
+                </p>
+              }
+              <label class="field__label" [for]="'notes-' + item.code">{{ 'inspection.failNotes' | translate }}</label>
+              <textarea
+                class="textarea"
+                [id]="'notes-' + item.code"
+                [value]="item.notes"
+                [disabled]="disabled()"
+                (change)="setNotes(item, $event)"
+                [attr.aria-invalid]="issueFor(item.code)?.code === 'failNoteRequired'"
+              ></textarea>
+              <app-photo-attachment [photos]="item.photos" (photosChange)="setPhotos(item, $event)" [max]="3" [disabled]="disabled()" labelKey="inspection.addPhoto" />
+            </div>
+          } @else if (item.result === 'na') {
+            <div class="item__fail">
+              <label class="field__label" [for]="'notes-' + item.code">{{ 'inspection.naNotes' | translate }} <span class="text-muted">({{ 'common.optional' | translate }})</span></label>
+              <textarea class="textarea" [id]="'notes-' + item.code" [value]="item.notes" [disabled]="disabled()" (change)="setNotes(item, $event)"></textarea>
+            </div>
+          }
+
+          @if (issueFor(item.code); as issue) {
+            <p class="field__error item__error">{{ issueKey(issue) | translate }}</p>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}

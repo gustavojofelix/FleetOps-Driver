@@ -1,0 +1,226 @@
+<div class="page stack stack--lg">
+  @if (loading() && !trip()) {
+    <app-loading-state [rows]="3" />
+  } @else if (notFound()) {
+    <app-empty-state icon="route" titleKey="trips.details.notFound" messageKey="trips.details.notFoundHint" />
+  } @else if (trip(); as trip) {
+    <!-- Summary -->
+    <section class="card summary">
+      <div class="row row--between row--wrap">
+        <span class="text-mono text-strong">{{ trip.reference }}</span>
+        <app-trip-status-badge [status]="trip.status" />
+      </div>
+      <h2 class="summary__route">{{ trip.stops[0].city }} → {{ trip.stops[trip.stops.length - 1].city }}</h2>
+      <p class="text-muted">{{ trip.customerName }}</p>
+      <div class="row row--wrap">
+        <app-sync-state-badge entityType="trip" [entityId]="trip.id" />
+        @if (trip.crossBorder) {
+          <span class="badge badge--info"><app-icon name="flag" [size]="12" /> {{ 'trips.card.crossBorder' | translate }}</span>
+        }
+        @if (trip.cargo.hazardous) {
+          <span class="badge badge--danger"><app-icon name="warning" [size]="12" /> {{ 'trips.details.hazardous' | translate }}</span>
+        }
+      </div>
+      @if (pendingOps() > 0) {
+        <p class="text-sm text-muted row"><app-icon name="cloudUpload" [size]="14" /> {{ 'trips.details.pendingSync' | translate: { count: pendingOps() } }}</p>
+      }
+      @if (trip.cancellationReason) {
+        <p class="banner"><app-icon name="ban" [size]="16" /> <span>{{ trip.cancellationReason }}</span></p>
+      }
+    </section>
+
+    @if (context(); as ctx) {
+      <app-trip-action-panel [trip]="trip" [context]="ctx" (changed)="refresh()" />
+    }
+
+    @if (ai.enabled() && trip.status !== 'completed' && trip.status !== 'cancelled') {
+      <a class="card card--interactive briefing-link" [routerLink]="['/trips', trip.id, 'briefing']">
+        <app-icon name="sparkles" [size]="22" />
+        <span class="grow">
+          <span class="text-strong">{{ 'ai.briefing.open' | translate }}</span><br />
+          <span class="text-sm text-muted">{{ 'ai.briefing.openHint' | translate }}</span>
+        </span>
+        <app-icon name="chevronRight" [size]="18" />
+      </a>
+    }
+
+    <!-- Schedule -->
+    <section class="card">
+      <h3 class="card__title">{{ 'trips.details.schedule' | translate }}</h3>
+      <dl class="kv">
+        <dt>{{ 'trips.details.plannedDeparture' | translate }}</dt>
+        <dd>{{ trip.plannedDeparture | appDate: 'dateTime' }}</dd>
+        <dt>{{ 'trips.details.actualDeparture' | translate }}</dt>
+        <dd>{{ trip.actualDeparture ? (trip.actualDeparture | appDate: 'dateTime') : '—' }}</dd>
+        <dt>{{ 'trips.details.plannedArrival' | translate }}</dt>
+        <dd>{{ trip.plannedArrival | appDate: 'dateTime' }}</dd>
+        <dt>{{ 'trips.details.actualArrival' | translate }}</dt>
+        <dd>{{ trip.actualArrival ? (trip.actualArrival | appDate: 'dateTime') : '—' }}</dd>
+        @if (trip.plannedDistanceKm) {
+          <dt>{{ 'trips.details.plannedDistance' | translate }}</dt>
+          <dd>{{ trip.plannedDistanceKm | appNumber }} km</dd>
+        }
+      </dl>
+    </section>
+
+    <!-- Route -->
+    <section class="card">
+      <h3 class="card__title">{{ 'trips.details.route' | translate }}</h3>
+      <p class="text-xs text-muted route-note">{{ 'trips.details.routeNote' | translate }}</p>
+      <app-status-timeline [items]="stopItems()" [ariaLabel]="'trips.details.route' | translate" />
+    </section>
+
+    <!-- Cargo -->
+    <section class="card">
+      <h3 class="card__title">{{ 'trips.details.cargo' | translate }}</h3>
+      <p>{{ trip.cargo.description }}</p>
+      <dl class="kv">
+        @if (trip.cargo.weightKg) {
+          <dt>{{ 'trips.details.weight' | translate }}</dt>
+          <dd>{{ trip.cargo.weightKg | appNumber }} kg</dd>
+        }
+        @if (trip.cargo.containerNumbers.length) {
+          <dt>{{ 'trips.details.containers' | translate }}</dt>
+          <dd class="text-mono">{{ trip.cargo.containerNumbers.join(', ') }}</dd>
+        }
+        @if (trip.cargo.sealNumbers.length) {
+          <dt>{{ 'trips.details.seals' | translate }}</dt>
+          <dd class="text-mono">{{ trip.cargo.sealNumbers.join(', ') }}</dd>
+        }
+      </dl>
+      <ul class="list cargo-lines">
+        @for (line of trip.cargo.lines; track line.id) {
+          <li class="row row--between text-sm"><span>{{ line.description }}</span><span class="text-strong">{{ line.quantity | appNumber }} {{ line.unit }}</span></li>
+        }
+      </ul>
+    </section>
+
+    <!-- Vehicle -->
+    <section class="card">
+      <h3 class="card__title">{{ 'trips.details.equipment' | translate }}</h3>
+      <dl class="kv">
+        <dt>{{ 'trips.details.vehicle' | translate }}</dt>
+        <dd>
+          @if (vehicle(); as v) {
+            {{ v.registration }} · {{ v.make }} {{ v.model }} ({{ v.fleetNumber }})
+          } @else {
+            —
+          }
+        </dd>
+        <dt>{{ 'trips.details.trailer' | translate }}</dt>
+        <dd>
+          @if (trailer(); as t) {
+            {{ t.registration }} · {{ trailerTypeKey(t.type) | translate }}
+          } @else {
+            {{ 'trips.details.noTrailer' | translate }}
+          }
+        </dd>
+      </dl>
+    </section>
+
+    <!-- Instructions -->
+    <section class="card">
+      <h3 class="card__title">{{ 'trips.details.instructions' | translate }}</h3>
+      @if (trip.instructions.length) {
+        <ol class="instructions">
+          @for (instruction of trip.instructions; track $index) {
+            <li>{{ instruction }}</li>
+          }
+        </ol>
+      } @else {
+        <p class="text-sm text-muted">{{ 'trips.details.noInstructions' | translate }}</p>
+      }
+    </section>
+
+    <!-- Documents -->
+    <section class="card">
+      <div class="row row--between">
+        <h3 class="card__title">{{ 'trips.details.requiredDocuments' | translate }}</h3>
+        <a class="btn btn--ghost btn--sm" routerLink="/documents">{{ 'common.actions.viewAll' | translate }}</a>
+      </div>
+      <ul class="list">
+        @for (check of documents(); track check.type) {
+          <li class="row row--between doc-row">
+            <span class="text-sm">{{ docTypeKey(check.type) | translate }}</span>
+            @if (check.document; as doc) {
+              <span class="badge" [class.badge--success]="doc.status === 'valid'" [class.badge--warning]="doc.status === 'expiringSoon'" [class.badge--danger]="doc.status === 'expired'">
+                {{ docStatusKey(doc.status) | translate }}
+              </span>
+            } @else {
+              <span class="badge badge--warning">{{ 'documents.notOnFile' | translate }}</span>
+            }
+          </li>
+        }
+      </ul>
+      <p class="text-xs text-muted">{{ 'documents.disclaimer' | translate }}</p>
+    </section>
+
+    <!-- Inspection -->
+    <section class="card">
+      <div class="row row--between">
+        <h3 class="card__title">{{ 'trips.details.inspection' | translate }}</h3>
+        @if (trip.status === 'accepted' || trip.status === 'inspectionRequired' || trip.status === 'assigned') {
+          <a class="btn btn--ghost btn--sm" [routerLink]="['/trips', trip.id, 'inspection']">{{ 'trips.actions.startInspection' | translate }}</a>
+        }
+      </div>
+      @if (inspection()?.latest; as latest) {
+        <p class="row text-sm" [class.text-danger]="latest.hasSafetyCriticalFailure" [class.text-success]="!latest.hasSafetyCriticalFailure">
+          <app-icon [name]="latest.hasSafetyCriticalFailure ? 'shieldAlert' : 'shieldCheck'" [size]="16" />
+          {{ (latest.hasSafetyCriticalFailure ? 'inspection.summary.failed' : 'inspection.summary.passed') | translate: { time: (latest.submittedAt | appDate: 'dateTimeShort') } }}
+        </p>
+        <app-sync-state-badge entityType="inspection" [entityId]="latest.id" />
+      } @else if (trip.requiresPreTripInspection) {
+        <p class="text-sm text-warning">{{ 'inspection.summary.notDone' | translate }}</p>
+      } @else {
+        <p class="text-sm text-muted">{{ 'inspection.summary.notRequired' | translate }}</p>
+      }
+    </section>
+
+    <!-- Delivery -->
+    @if (delivery(); as pod) {
+      <section class="card">
+        <h3 class="card__title">{{ 'trips.details.delivery' | translate }}</h3>
+        <p class="text-sm">
+          <span class="text-strong">{{ deliveryOutcomeKey(pod.outcome) | translate }}</span> · {{ pod.deliveredAt | appDate: 'dateTimeShort' }}
+        </p>
+        @if (pod.receiverName) {
+          <p class="text-sm text-muted">{{ 'delivery.receivedBy' | translate: { name: pod.receiverName } }}</p>
+        }
+        <app-sync-state-badge entityType="delivery" [entityId]="pod.id" />
+      </section>
+    }
+
+    <!-- Expenses -->
+    <section class="card">
+      <div class="row row--between">
+        <h3 class="card__title">{{ 'trips.details.expenses' | translate }}</h3>
+        <a class="btn btn--ghost btn--sm" routerLink="/expenses/new" [queryParams]="{ tripId: trip.id }">
+          <app-icon name="plus" [size]="16" /> {{ 'expenses.add' | translate }}
+        </a>
+      </div>
+      @if (tripExpenses().length) {
+        <p class="text-sm">{{ 'trips.details.expenseCount' | translate: { count: tripExpenses().length } }}</p>
+        <p class="row row--wrap text-strong">
+          @for (total of expenseTotals(); track total.currency) {
+            <span>{{ total | money }}</span>
+          }
+        </p>
+      } @else {
+        <p class="text-sm text-muted">{{ 'trips.details.noExpenses' | translate }}</p>
+      }
+    </section>
+
+    <!-- GPS -->
+    <app-gps-status-card [tripId]="trip.id" [trackingAllowed]="onRoad()" />
+
+    <!-- Event log -->
+    <section class="card">
+      <h3 class="card__title">{{ 'trips.details.events' | translate }}</h3>
+      @if (eventItems().length) {
+        <app-status-timeline [items]="eventItems()" [ariaLabel]="'trips.details.events' | translate" />
+      } @else {
+        <p class="text-sm text-muted">{{ 'trips.details.noEvents' | translate }}</p>
+      }
+    </section>
+  }
+</div>

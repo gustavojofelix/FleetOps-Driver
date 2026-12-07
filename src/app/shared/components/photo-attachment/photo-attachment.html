@@ -1,0 +1,36 @@
+<div class="photos">
+  <ul class="photos__grid" role="list">
+    @for (photo of photos(); track photo.id; let i = $index) {
+      <li class="photos__tile">
+        @if (photo.storage === 'remote') {
+          <div class="photos__placeholder">
+            <app-icon name="cloudCheck" [size]="20" />
+            <span>{{ 'attachments.onServer' | translate }}</span>
+          </div>
+        } @else if (urls()[photo.id]; as url) {
+          <img [src]="url" [alt]="'attachments.photoAlt' | translate: { index: i + 1 }" />
+        } @else {
+          <div class="photos__placeholder">
+            <app-icon name="image" [size]="20" />
+          </div>
+        }
+        @if (!disabled() && photo.storage !== 'remote') {
+          <button type="button" class="photos__remove" [attr.aria-label]="'attachments.remove' | translate: { index: i + 1 }" (click)="remove(photo)">
+            <app-icon name="close" [size]="16" />
+          </button>
+        }
+      </li>
+    }
+    @if (canAdd()) {
+      <li>
+        <button type="button" class="photos__add" [disabled]="busy()" (click)="add()">
+          <app-icon [name]="busy() ? 'loader' : 'camera'" [size]="22" />
+          <span>{{ labelKey() | translate }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+  @if (photos().length > 0 && !disabled()) {
+    <p class="field__hint">{{ 'attachments.localHint' | translate }}</p>
+  }
+</div>

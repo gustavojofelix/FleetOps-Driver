@@ -1,0 +1,44 @@
+<div class="page stack stack--lg">
+  <a class="btn btn--primary" routerLink="/expenses/new" [queryParams]="{ category: 'fuel' }"><app-icon name="plus" [size]="18" /> {{ 'expenses.addFuel' | translate }}</a>
+
+  <section class="card stack" aria-labelledby="estimate-title">
+    <h2 id="estimate-title" class="card__title">{{ 'fuel.estimate.title' | translate }}</h2>
+    @for (row of estimates(); track row.vehicleId) {
+      <div class="estimate">
+        <p class="text-strong row"><app-icon name="truck" [size]="16" /> {{ context.registrationOf(row.vehicleId) ?? row.vehicleId }}</p>
+        @if (row.estimate; as estimate) {
+          <p class="estimate__value">≈ {{ estimate.litresPer100Km | appNumber: 1 }} L/100 km <span class="badge badge--warning">{{ 'fuel.estimate.label' | translate }}</span></p>
+          <p class="text-xs text-muted">{{ 'fuel.estimate.basis' | translate: { fills: estimate.fillCount, km: (estimate.distanceKm | appNumber) } }}</p>
+        } @else {
+          <p class="text-sm text-muted">{{ 'fuel.estimate.insufficient' | translate }}</p>
+        }
+      </div>
+    } @empty {
+      <p class="text-sm text-muted">{{ 'fuel.estimate.insufficient' | translate }}</p>
+    }
+    <p class="text-xs text-muted">{{ 'fuel.estimate.disclaimer' | translate }}</p>
+  </section>
+
+  <section class="stack" aria-labelledby="fills-title">
+    <h2 id="fills-title" class="section-title">{{ 'fuel.records' | translate }}</h2>
+    @for (fill of fills(); track fill.id) {
+      <a class="card card--interactive fill" [routerLink]="['/expenses', fill.id]">
+        <div class="row row--between">
+          <span class="text-strong">{{ fill.fuel!.litres | appNumber: 2 }} L</span>
+          <span class="text-strong">{{ fill.amount | money }}</span>
+        </div>
+        <p class="text-sm text-muted">{{ fill.fuel!.station }} · {{ fill.transactionDate | appDate: 'dateTimeShort' }}</p>
+        <div class="row row--wrap text-xs text-muted">
+          <span>{{ 'fuel.perLitre' | translate: { price: (fill.fuel!.pricePerLitre | money) } }}</span>
+          <span>·</span>
+          <span>{{ fill.odometerKm !== null ? (fill.odometerKm | appNumber) + ' km' : ('fuel.noOdometer' | translate) }}</span>
+          <span>·</span>
+          <span>{{ context.registrationOf(fill.vehicleId) ?? fill.vehicleId }}</span>
+        </div>
+        <app-sync-state-badge entityType="expense" [entityId]="fill.id" [localOnly]="fill.status === 'draft'" />
+      </a>
+    } @empty {
+      <app-empty-state icon="fuel" titleKey="fuel.empty" />
+    }
+  </section>
+</div>

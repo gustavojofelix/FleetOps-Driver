@@ -1,0 +1,7 @@
+<a class="skip-link" href="#main-content">{{ 'common.skipToContent' | translate }}</a>
+<app-header [titleKey]="page().titleKey" [showBack]="page().back ?? false" [backFallback]="page().backFallback ?? '/home'" />
+<app-offline-indicator />
+<main id="main-content" class="shell__main" tabindex="-1">
+  <router-outlet />
+</main>
+<app-bottom-navigation />

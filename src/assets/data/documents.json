@@ -1,0 +1,122 @@
+[
+  {
+    "id": "doc-001",
+    "organizationId": "org-pungwe",
+    "type": "drivingLicence",
+    "ownerType": "driver",
+    "ownerId": "drv-001",
+    "reference": "MZ-CL-0048213",
+    "issuer": "INATTER",
+    "issuedOn": "2022-08-15",
+    "expiresOn": "2027-08-14",
+    "updatedAt": "2026-01-10T09:00:00+02:00"
+  },
+  {
+    "id": "doc-002",
+    "organizationId": "org-pungwe",
+    "type": "drivingLicence",
+    "ownerType": "driver",
+    "ownerId": "drv-002",
+    "reference": "MZ-CL-0071190",
+    "issuer": "INATTER",
+    "issuedOn": "2016-11-13",
+    "expiresOn": "2026-11-12",
+    "updatedAt": "2026-02-03T09:00:00+02:00"
+  },
+  {
+    "id": "doc-003",
+    "organizationId": "org-lumbo",
+    "type": "drivingLicence",
+    "ownerType": "driver",
+    "ownerId": "drv-003",
+    "reference": "MZ-CL-0102377",
+    "issuer": "INATTER",
+    "issuedOn": "2021-03-02",
+    "expiresOn": "2031-03-01",
+    "updatedAt": "2026-03-15T09:00:00+02:00"
+  },
+  {
+    "id": "doc-004",
+    "organizationId": "org-pungwe",
+    "type": "vehicleRegistration",
+    "ownerType": "vehicle",
+    "ownerId": "veh-001",
+    "reference": "Livrete AEB 412 MC",
+    "issuer": "INATTER",
+    "issuedOn": "2019-05-20",
+    "expiresOn": null,
+    "updatedAt": "2025-11-02T10:00:00+02:00"
+  },
+  {
+    "id": "doc-005",
+    "organizationId": "org-pungwe",
+    "type": "insurance",
+    "ownerType": "vehicle",
+    "ownerId": "veh-001",
+    "reference": "APL-COM-2025-77812",
+    "issuer": "Seguradora Exemplo (fictícia)",
+    "issuedOn": "2025-11-06",
+    "expiresOn": "2026-11-05",
+    "updatedAt": "2025-11-06T10:00:00+02:00"
+  },
+  {
+    "id": "doc-006",
+    "organizationId": "org-pungwe",
+    "type": "roadworthiness",
+    "ownerType": "vehicle",
+    "ownerId": "veh-001",
+    "reference": "IPV-BE-2026-1093",
+    "issuer": "Centro de Inspecção de Veículos",
+    "issuedOn": "2026-03-31",
+    "expiresOn": "2027-03-31",
+    "updatedAt": "2026-03-31T15:00:00+02:00"
+  },
+  {
+    "id": "doc-007",
+    "organizationId": "org-pungwe",
+    "type": "roadworthiness",
+    "ownerType": "vehicle",
+    "ownerId": "veh-002",
+    "reference": "IPV-BE-2025-0871",
+    "issuer": "Centro de Inspecção de Veículos",
+    "issuedOn": "2025-10-21",
+    "expiresOn": "2026-10-20",
+    "updatedAt": "2025-10-21T15:00:00+02:00"
+  },
+  {
+    "id": "doc-008",
+    "organizationId": "org-pungwe",
+    "type": "crossBorderPermit",
+    "ownerType": "vehicle",
+    "ownerId": "veh-001",
+    "reference": "SADC-CBP-MZ-44190",
+    "issuer": "Autoridade de Transporte Transfronteiriço",
+    "issuedOn": "2025-11-21",
+    "expiresOn": "2026-11-20",
+    "updatedAt": "2025-11-21T11:00:00+02:00"
+  },
+  {
+    "id": "doc-009",
+    "organizationId": "org-pungwe",
+    "type": "cargoManifest",
+    "ownerType": "trip",
+    "ownerId": "trp-001",
+    "reference": "GT-0412-2026",
+    "issuer": "Transportes Pungwe",
+    "issuedOn": "2026-10-24",
+    "expiresOn": null,
+    "updatedAt": "2026-10-24T17:30:00+02:00"
+  },
+  {
+    "id": "doc-010",
+    "organizationId": "org-pungwe",
+    "type": "medicalCertificate",
+    "ownerType": "driver",
+    "ownerId": "drv-001",
+    "reference": "Atestado médico",
+    "issuer": null,
+    "issuedOn": null,
+    "expiresOn": null,
+    "updatedAt": "2024-06-01T09:00:00+02:00"
+  }
+]

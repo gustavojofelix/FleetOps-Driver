@@ -1,0 +1,133 @@
+<form class="page page--with-action-bar stack stack--lg" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <app-emergency-contact-card [compact]="true" />
+
+  @if (!connectivity.online()) {
+    <p class="banner banner--warning" role="alert">
+      <app-icon name="wifiOff" [size]="18" />
+      <span>{{ 'incidents.form.offlineWarning' | translate }}</span>
+    </p>
+  }
+
+  <div class="field">
+    <label class="field__label" for="inc-trip">{{ 'incidents.fields.trip' | translate }}</label>
+    <select id="inc-trip" class="select" formControlName="tripId">
+      <option value="">{{ 'incidents.fields.noTrip' | translate }}</option>
+      @for (trip of trips(); track trip.id) {
+        <option [value]="trip.id">{{ trip.reference }} · {{ trip.stops[trip.stops.length - 1].city }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="field">
+    <label class="field__label" for="inc-type">{{ 'incidents.fields.type' | translate }}</label>
+    <select id="inc-type" class="select" formControlName="type">
+      @for (type of types; track type) {
+        <option [value]="type">{{ typeKey(type) | translate }}</option>
+      }
+    </select>
+  </div>
+
+  <fieldset class="fieldset">
+    <legend class="field__label">{{ 'incidents.fields.severity' | translate }}</legend>
+    <div class="segmented" role="radiogroup">
+      @for (severity of severities; track severity) {
+        <label class="segmented__option severity" [attr.aria-checked]="value().severity === severity" [class.severity--critical]="severity === 'critical'">
+          <input type="radio" class="sr-only" formControlName="severity" [value]="severity" />
+          {{ severityKey(severity) | translate }}
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <div class="field">
+    <label class="field__label" for="inc-time">{{ 'incidents.fields.occurredAt' | translate }}</label>
+    <input id="inc-time" class="input" type="datetime-local" formControlName="occurredAt" [attr.aria-invalid]="hasIssue('occurredInFuture')" />
+    @if (hasIssue('occurredInFuture')) {
+      <p class="field__error">{{ issueKey('occurredInFuture') | translate }}</p>
+    }
+  </div>
+
+  <div class="field">
+    <label class="field__label" for="inc-description">{{ 'incidents.fields.description' | translate }}</label>
+    <textarea id="inc-description" class="textarea" rows="4" formControlName="description" maxlength="2000" [attr.aria-invalid]="hasIssue('descriptionRequired')" aria-describedby="inc-description-hint"></textarea>
+    <p id="inc-description-hint" class="field__hint">{{ 'incidents.fields.descriptionHint' | translate }}</p>
+    @if (hasIssue('descriptionRequired')) {
+      <p class="field__error">{{ issueKey('descriptionRequired') | translate }}</p>
+    }
+  </div>
+
+  @if (ai.enabled()) {
+    <section class="card assist" aria-labelledby="assist-title">
+      <div class="row row--between row--wrap">
+        <h3 id="assist-title" class="row"><app-icon name="sparkles" [size]="18" /> {{ 'ai.incident.title' | translate }}</h3>
+        <span class="demo-label">{{ 'ai.provider.mock-local' | translate }}</span>
+      </div>
+      <p class="text-sm text-muted">{{ 'ai.incident.explain' | translate }}</p>
+      <button type="button" class="btn btn--secondary btn--sm" [disabled]="assisting()" (click)="assist()">
+        <app-icon [name]="assisting() ? 'loader' : 'sparkles'" [size]="16" /> {{ 'ai.incident.run' | translate }}
+      </button>
+
+      @if (draft(); as d) {
+        <div class="stack assist__draft" aria-live="polite">
+          <div class="assist__block">
+            <p class="eyebrow">{{ 'ai.incident.cleanedText' | translate }}</p>
+            <p class="text-sm assist__text">{{ d.description }}</p>
+            <button type="button" class="btn btn--ghost btn--sm" (click)="applyDraft('description')">{{ 'ai.incident.useText' | translate }}</button>
+          </div>
+          @if (d.suggestedType; as suggested) {
+            <div class="row row--between row--wrap assist__block">
+              <span class="text-sm">{{ 'ai.incident.suggestedType' | translate: { type: (typeKey(suggested) | translate) } }}</span>
+              <button type="button" class="btn btn--ghost btn--sm" (click)="applyDraft('type')">{{ 'ai.incident.apply' | translate }}</button>
+            </div>
+          }
+          @if (d.suggestedSeverity; as suggested) {
+            <div class="row row--between row--wrap assist__block">
+              <span class="text-sm">{{ 'ai.incident.suggestedSeverity' | translate: { severity: (severityKey(suggested) | translate) } }}</span>
+              <button type="button" class="btn btn--ghost btn--sm" (click)="applyDraft('severity')">{{ 'ai.incident.apply' | translate }}</button>
+            </div>
+          }
+          @if (d.matchedTerms.length) {
+            <p class="text-xs text-muted">{{ 'ai.incident.basedOn' | translate: { terms: d.matchedTerms.join(', ') } }}</p>
+          }
+          @if (d.missingInformation.length) {
+            <div>
+              <p class="eyebrow">{{ 'ai.incident.missingTitle' | translate }}</p>
+              <ul class="assist__missing">
+                @for (item of d.missingInformation; track item.key) {
+                  <li class="text-sm">{{ item.key | translateDynamic }}</li>
+                }
+              </ul>
+            </div>
+          }
+          <p class="text-xs text-muted">{{ d.disclaimerKey | translateDynamic }}</p>
+        </div>
+      }
+    </section>
+  }
+
+  <div class="field">
+    <label class="field__label" for="inc-action">{{ 'incidents.fields.immediateAction' | translate }} <span class="text-muted">({{ 'common.optional' | translate }})</span></label>
+    <textarea id="inc-action" class="textarea" formControlName="immediateAction" maxlength="1000"></textarea>
+  </div>
+
+  <div class="field">
+    <span class="field__label">{{ 'incidents.fields.photos' | translate }} <span class="text-muted">({{ 'common.optional' | translate }})</span></span>
+    <app-photo-attachment [(photos)]="photos" [max]="4" />
+  </div>
+
+  <app-location-evidence-field [(description)]="locationNote" fieldId="incident-location" />
+
+  @if (canStopTrip()) {
+    <label class="checkbox-row card">
+      <input type="checkbox" formControlName="stopsTrip" />
+      <span>
+        <span class="text-strong">{{ 'incidents.fields.stopsTrip' | translate }}</span><br />
+        <span class="text-sm text-muted">{{ 'incidents.fields.stopsTripHint' | translate }}</span>
+      </span>
+    </label>
+  }
+
+  <div class="action-bar">
+    <app-primary-action-button type="submit" labelKey="incidents.form.submit" icon="siren" tone="danger" [busy]="busy()" />
+  </div>
+</form>

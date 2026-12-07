@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+.shell__main {
+  display: block;
+  padding-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom));
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -100px;
+  z-index: 100;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border-radius: var(--radius-sm);
+
+  &:focus {
+    top: var(--space-2);
+  }
+}

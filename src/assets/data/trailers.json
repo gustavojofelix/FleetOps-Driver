@@ -1,0 +1,42 @@
+[
+  {
+    "id": "trl-001",
+    "organizationId": "org-pungwe",
+    "registration": "TR-BE 1182",
+    "type": "container",
+    "axles": 3,
+    "capacityTonnes": 34
+  },
+  {
+    "id": "trl-002",
+    "organizationId": "org-pungwe",
+    "registration": "TR-BE 1290",
+    "type": "flatbed",
+    "axles": 3,
+    "capacityTonnes": 32
+  },
+  {
+    "id": "trl-003",
+    "organizationId": "org-pungwe",
+    "registration": "TR-BE 0957",
+    "type": "curtainside",
+    "axles": 3,
+    "capacityTonnes": 30
+  },
+  {
+    "id": "trl-004",
+    "organizationId": "org-lumbo",
+    "registration": "TR-NC 0418",
+    "type": "curtainside",
+    "axles": 3,
+    "capacityTonnes": 30
+  },
+  {
+    "id": "trl-005",
+    "organizationId": "org-lumbo",
+    "registration": "TR-NC 0522",
+    "type": "refrigerated",
+    "axles": 2,
+    "capacityTonnes": 22
+  }
+]

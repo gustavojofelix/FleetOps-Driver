@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-MZ">
+  <head>
+    <meta charset="utf-8" />
+    <title>FleetOps Driver</title>
+    <base href="/" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0f1d2e" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <style>
+      /* Static boot splash shown until Angular renders. Kept inline so it paints before any bundle loads. */
+      .boot-splash {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #0f1d2e;
+        color: #e8eef5;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      .boot-splash__mark {
+        display: grid;
+        gap: 12px;
+        justify-items: center;
+      }
+      .boot-splash__logo {
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+        background: #0f8b7d;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 24px;
+        letter-spacing: -0.5px;
+      }
+      .boot-splash__name {
+        font-size: 18px;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <app-root>
+      <div class="boot-splash" aria-hidden="true">
+        <div class="boot-splash__mark">
+          <div class="boot-splash__logo">FO</div>
+          <div class="boot-splash__name">FleetOps Driver</div>
+        </div>
+      </div>
+    </app-root>
+  </body>
+</html>

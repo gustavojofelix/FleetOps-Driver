@@ -1,0 +1,25 @@
+<header class="header">
+  <div class="header__inner">
+    @if (showBack()) {
+      <button type="button" class="icon-btn header__back" [attr.aria-label]="'common.actions.back' | translate" (click)="back()">
+        <app-icon name="chevronLeft" [size]="24" />
+      </button>
+    } @else {
+      <span class="header__mark" aria-hidden="true">FO</span>
+    }
+
+    <h1 class="header__title truncate">{{ titleKey() | translate }}</h1>
+
+    <div class="header__status">
+      @if (tracking.isTracking()) {
+        <a class="header__tracking" [routerLink]="['/trips', tracking.trackedTripId()]" [attr.aria-label]="'gps.tracking.headerLabel' | translate">
+          <app-icon name="locate" [size]="16" />
+        </a>
+      }
+      <app-sync-status-indicator />
+    </div>
+  </div>
+  @if (demoMode) {
+    <div class="header__demo" role="note">{{ 'demo.banner' | translate }}</div>
+  }
+</header>

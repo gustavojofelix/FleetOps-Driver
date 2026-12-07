@@ -1,0 +1,30 @@
+<div class="field">
+  <span class="field__label">{{ 'locationField.label' | translate }}</span>
+  @switch (location.permission()) {
+    @case ('granted') {
+      <p class="row text-sm text-success"><app-icon name="locate" [size]="16" /> {{ 'locationField.willAttachGps' | translate }}</p>
+    }
+    @case ('prompt') {
+      <div class="row row--wrap location__prompt">
+        <p class="text-sm text-muted grow">{{ 'locationField.notPermitted' | translate }}</p>
+        <button type="button" class="btn btn--secondary btn--sm" (click)="allow()" [disabled]="requesting()">
+          <app-icon name="mapPin" [size]="16" /> {{ 'locationField.allow' | translate }}
+        </button>
+      </div>
+    }
+    @default {
+      <p class="row text-sm text-muted"><app-icon name="mapPinOff" [size]="16" /> {{ 'locationField.unavailable' | translate }}</p>
+    }
+  }
+  <label class="sr-only" [for]="fieldId()">{{ 'locationField.manualLabel' | translate }}</label>
+  <input
+    class="input"
+    type="text"
+    [id]="fieldId()"
+    [value]="description()"
+    (input)="onInput($event)"
+    [placeholder]="'locationField.manualPlaceholder' | translate"
+    autocomplete="off"
+    maxlength="160"
+  />
+</div>

@@ -1,0 +1,48 @@
+.signature {
+  position: relative;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.signature--invalid {
+  border-color: var(--color-danger);
+}
+
+.signature--locked .signature__pad {
+  cursor: default;
+}
+
+.signature__pad {
+  display: block;
+  width: 100%;
+  height: 180px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.signature__placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #6b7889;
+  font-size: var(--text-sm);
+  pointer-events: none;
+}
+
+.signature__line {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 36px;
+  height: 1px;
+  background: #c4ccd6;
+  pointer-events: none;
+}
+
+.signature__actions {
+  margin-top: var(--space-2);
+  justify-content: space-between;
+}

@@ -1,0 +1,18 @@
+<ol class="timeline" [attr.aria-label]="ariaLabel() || null">
+  @for (item of items(); track item.id) {
+    <li class="timeline__item" [class]="'timeline__item timeline__item--' + item.state">
+      <span class="timeline__marker" aria-hidden="true">
+        <app-icon [name]="item.icon" [size]="16" />
+      </span>
+      <div class="timeline__content">
+        <p class="timeline__title">{{ item.title }} <span class="sr-only">— {{ item.stateLabel }}</span></p>
+        @if (item.subtitle) {
+          <p class="timeline__subtitle">{{ item.subtitle }}</p>
+        }
+        @if (item.meta) {
+          <p class="timeline__meta">{{ item.meta }}</p>
+        }
+      </div>
+    </li>
+  }
+</ol>

@@ -1,0 +1,28 @@
+<div class="page stack stack--lg">
+  <a class="btn btn--danger btn--lg" routerLink="/incidents/new"><app-icon name="siren" [size]="20" /> {{ 'incidents.report' | translate }}</a>
+
+  <section class="stack" aria-labelledby="incident-history">
+    <h2 id="incident-history" class="section-title">{{ 'incidents.history' | translate }}</h2>
+    @for (incident of incidents(); track incident.id) {
+      <a class="card card--interactive incident" [routerLink]="['/incidents', incident.id]">
+        <div class="row row--between row--wrap">
+          <span class="text-strong">{{ typeKey(incident) | translate }}</span>
+          <span class="badge" [class.badge--danger]="incident.severity === 'high' || incident.severity === 'critical'" [class.badge--warning]="incident.severity === 'medium'">
+            {{ severityKey(incident) | translate }}
+          </span>
+        </div>
+        <p class="text-sm incident__text">{{ incident.description }}</p>
+        <div class="row row--wrap text-xs text-muted">
+          <span>{{ incident.occurredAt | appDate: 'dateTimeShort' }}</span>
+          <span>·</span>
+          <span>{{ statusKey(incident) | translate }}</span>
+        </div>
+        <app-sync-state-badge entityType="incident" [entityId]="incident.id" />
+      </a>
+    } @empty {
+      <app-empty-state icon="shieldCheck" titleKey="incidents.empty" />
+    }
+  </section>
+
+  <app-emergency-contact-card />
+</div>

@@ -1,0 +1,64 @@
+<div class="page stack stack--lg">
+  <div class="row actions">
+    <a class="btn btn--primary grow" routerLink="/expenses/new"><app-icon name="plus" [size]="18" /> {{ 'expenses.add' | translate }}</a>
+    <a class="btn btn--secondary grow" routerLink="/expenses/new" [queryParams]="{ category: 'fuel' }"><app-icon name="fuel" [size]="18" /> {{ 'expenses.addFuel' | translate }}</a>
+  </div>
+
+  @if (!expenses.loaded()) {
+    <app-loading-state />
+  } @else {
+    <!-- Summary -->
+    <section class="card summary" aria-labelledby="summary-title">
+      <div class="row row--between">
+        <h2 id="summary-title" class="card__title">{{ 'expenses.summary.title' | translate }}</h2>
+        <a class="btn btn--ghost btn--sm" routerLink="/expenses/fuel"><app-icon name="fuel" [size]="16" /> {{ 'fuel.title' | translate }}</a>
+      </div>
+      <div class="grid-2 summary__stats">
+        <div class="stat">
+          <span class="stat__value">{{ expenses.awaitingSubmission().length }}</span>
+          <span class="stat__label">{{ 'expenses.summary.toSubmit' | translate }}</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value">{{ expenses.inReview().length }}</span>
+          <span class="stat__label">{{ 'expenses.summary.inReview' | translate }}</span>
+        </div>
+      </div>
+      <ul class="list summary__categories">
+        @for (group of expenses.totalsByCategory(); track group.category) {
+          <li class="row row--between">
+            <span class="row text-sm"><app-icon [name]="categoryIcons[group.category]" [size]="16" /> {{ categoryKey(group.category) | translate }} ({{ group.count }})</span>
+            <span class="text-sm text-strong totals">
+              @for (total of group.totals; track total.currency) {
+                <span>{{ total | money }}</span>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+      <p class="text-xs text-muted">{{ 'expenses.summary.currencyNote' | translate }}</p>
+    </section>
+
+    <div class="segmented" role="tablist" [attr.aria-label]="'expenses.filters.label' | translate">
+      @for (option of filters; track option.value) {
+        <button type="button" role="tab" class="segmented__option" [attr.aria-selected]="filter() === option.value" (click)="filter.set(option.value)">
+          {{ option.labelKey | translate }}
+        </button>
+      }
+    </div>
+
+    @if (ai.enabled() && hints().length > 0) {
+      <p class="banner banner--warning">
+        <app-icon name="sparkles" [size]="18" />
+        <span>{{ 'expenses.hintsBanner' | translate: { count: hints().length } }}</span>
+      </p>
+    }
+
+    <div class="stack" role="tabpanel">
+      @for (expense of visible(); track expense.id) {
+        <app-expense-card [expense]="expense" [hintCount]="hintCounts().get(expense.id) ?? 0" />
+      } @empty {
+        <app-empty-state icon="receipt" titleKey="expenses.empty.title" messageKey="expenses.empty.message" />
+      }
+    </div>
+  }
+</div>

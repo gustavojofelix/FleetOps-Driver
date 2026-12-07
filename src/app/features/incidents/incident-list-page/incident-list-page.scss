@@ -1,0 +1,13 @@
+.incident {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.incident__text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

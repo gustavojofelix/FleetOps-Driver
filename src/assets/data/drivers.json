@@ -1,0 +1,68 @@
+[
+  {
+    "id": "drv-001",
+    "organizationId": "org-pungwe",
+    "employeeNumber": "TP-0147",
+    "fullName": "Armando Tembe",
+    "preferredName": "Armando",
+    "phone": "+258 84 ••• ••12",
+    "email": "armando@pungwe.demo",
+    "homeDepot": "Beira — Munhava",
+    "licence": {
+      "number": "MZ-CL-0048213",
+      "categories": [
+        "C",
+        "C+E"
+      ],
+      "issuingCountry": "MZ",
+      "issuedOn": "2022-08-15",
+      "expiresOn": "2027-08-14"
+    },
+    "assignedVehicleId": "veh-001",
+    "assignedTrailerId": "trl-001"
+  },
+  {
+    "id": "drv-002",
+    "organizationId": "org-pungwe",
+    "employeeNumber": "TP-0212",
+    "fullName": "Celeste Machava",
+    "preferredName": "Celeste",
+    "phone": "+258 82 ••• ••47",
+    "email": "celeste@pungwe.demo",
+    "homeDepot": "Dondo",
+    "licence": {
+      "number": "MZ-CL-0071190",
+      "categories": [
+        "C",
+        "C+E"
+      ],
+      "issuingCountry": "MZ",
+      "issuedOn": "2016-11-13",
+      "expiresOn": "2026-11-12"
+    },
+    "assignedVehicleId": "veh-002",
+    "assignedTrailerId": "trl-002"
+  },
+  {
+    "id": "drv-003",
+    "organizationId": "org-lumbo",
+    "employeeNumber": "LL-0033",
+    "fullName": "Faizal Ussene",
+    "preferredName": "Faizal",
+    "phone": "+258 86 ••• ••05",
+    "email": "faizal@lumbo.demo",
+    "homeDepot": "Nacala Porto",
+    "licence": {
+      "number": "MZ-CL-0102377",
+      "categories": [
+        "C",
+        "C+E"
+      ],
+      "issuingCountry": "MZ",
+      "issuedOn": "2021-03-02",
+      "expiresOn": "2031-03-01"
+    },
+    "assignedVehicleId": "veh-004",
+    "assignedTrailerId": "trl-004"
+  }
+]

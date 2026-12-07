@@ -1,0 +1,1161 @@
+{
+  "app": {
+    "name": "FleetOps Driver"
+  },
+  "common": {
+    "loading": "Loading…",
+    "optional": "optional",
+    "choose": "Choose…",
+    "notPlanned": "Not planned",
+    "skipToContent": "Skip to content",
+    "actions": {
+      "back": "Back",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "delete": "Delete",
+      "dismiss": "Dismiss",
+      "edit": "Edit",
+      "next": "Next",
+      "retry": "Try again",
+      "viewAll": "View all"
+    },
+    "fields": {
+      "note": "Note"
+    },
+    "state": {
+      "done": "completed",
+      "pending": "pending"
+    },
+    "errors": {
+      "title": "Something went wrong",
+      "loadFailed": "We could not load this information from the device. Please try again.",
+      "actionFailed": "The action could not be completed. Nothing was lost — please try again.",
+      "storageUnavailable": "The app could not open its storage on this device. Close other FleetOps tabs or free some space, then reload."
+    },
+    "unsaved": {
+      "title": "Leave without saving?",
+      "message": "You have changes that have not been saved. If you leave now they will be lost.",
+      "discard": "Discard changes",
+      "keepEditing": "Keep editing"
+    }
+  },
+  "demo": {
+    "banner": "Demo mode · local data · not connected to a server"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "trips": "My trips",
+    "expenses": "Expenses",
+    "notifications": "Alerts",
+    "profile": "Profile",
+    "unread": "{{count}} unread"
+  },
+  "offline": {
+    "title": "You are offline",
+    "forcedTitle": "Offline mode (demo setting)",
+    "body": "Your work is saved on this phone. {{count}} change(s) will be sent when the connection returns."
+  },
+  "onboarding": {
+    "progress": "Introduction progress",
+    "step": "Step {{current}} of {{total}}",
+    "skip": "Skip introduction",
+    "start": "Get started",
+    "slides": {
+      "work": {
+        "title": "Your working day in one place",
+        "body": "See your current trip, complete inspections, record expenses and confirm deliveries — with large buttons made for the road."
+      },
+      "offline": {
+        "title": "Works without signal",
+        "body": "Everything you record is saved on the phone first and sent automatically when there is network again. The app always shows what is still waiting."
+      },
+      "location": {
+        "title": "Location only when you choose",
+        "body": "GPS is used to record trip events and, if you turn it on, to share your position during a trip. It is never used in the background or outside work."
+      }
+    }
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Use the account provided by your transport company.",
+    "email": "Email",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Sign in",
+    "errors": {
+      "email": "Enter a valid email address.",
+      "password": "Enter your password.",
+      "invalidCredentials": "Email or password is incorrect.",
+      "unavailable": "Sign-in is not available right now. Please try again."
+    },
+    "demo": {
+      "title": "Demo accounts",
+      "explain": "Tap an account to fill in the form. All demo accounts use the password {{password}}.",
+      "security": "Demo sign-in is checked on this device only. It is not production authentication."
+    }
+  },
+  "home": {
+    "title": "My working day",
+    "greeting": {
+      "morning": "Good morning, {{name}}",
+      "afternoon": "Good afternoon, {{name}}",
+      "evening": "Good evening, {{name}}"
+    },
+    "connection": {
+      "online": "Connected",
+      "offline": "No connection — working on this device"
+    },
+    "currentTrip": "Current trip",
+    "nextTrip": "Next trip",
+    "progress": "{{done}} of {{total}} stops completed",
+    "progressLabel": "Trip progress",
+    "nextStop": "Next stop",
+    "plannedArrival": "Planned arrival",
+    "departsAt": "Planned departure: {{time}}",
+    "openActiveTrip": "Open current trip",
+    "openNextTrip": "Open next trip",
+    "noTrips": {
+      "title": "No trips assigned",
+      "message": "When dispatch assigns you a trip it will appear here.",
+      "action": "See trip history"
+    },
+    "alerts": {
+      "title": "Needs your attention",
+      "none": "Nothing needs your attention right now.",
+      "safetyTitle": "Departure blocked",
+      "safetyBody": "The last inspection found a safety-critical failure. Do not depart until the vehicle is repaired or dispatch gives instructions.",
+      "inspectionTitle": "Pre-trip inspection required",
+      "inspectionBody": "Complete the inspection for {{reference}} before departure.",
+      "openIncident": "You have an open safety incident. Follow dispatch instructions.",
+      "pendingExpenses": "{{count}} expense(s) still to submit",
+      "pendingSync": "{{count}} change(s) waiting to be sent",
+      "syncAttention": "{{count}} change(s) could not be sent — review them",
+      "moreDocuments": "+{{count}} more document alerts"
+    },
+    "quick": {
+      "title": "Quick actions",
+      "addExpense": "Add expense",
+      "addFuel": "Record fuel",
+      "reportDelay": "Report delay",
+      "reportIncident": "Report incident",
+      "documents": "Documents"
+    }
+  },
+  "trips": {
+    "title": "My trips",
+    "status": {
+      "assigned": "Assigned",
+      "accepted": "Accepted",
+      "inspectionRequired": "Inspection required",
+      "readyToDepart": "Ready to depart",
+      "inTransit": "In transit",
+      "arrived": "Arrived",
+      "delivered": "Delivered",
+      "completed": "Completed",
+      "delayed": "Delayed",
+      "cancelled": "Cancelled",
+      "incidentReported": "Incident reported"
+    },
+    "filters": {
+      "label": "Filter trips",
+      "active": "Active",
+      "upcoming": "Upcoming",
+      "completed": "Completed"
+    },
+    "search": {
+      "label": "Search trips",
+      "placeholder": "Reference, destination or customer"
+    },
+    "empty": {
+      "active": "No active trip right now.",
+      "upcoming": "No upcoming trips assigned.",
+      "completed": "No completed trips yet.",
+      "search": "No trips match your search."
+    },
+    "card": {
+      "routeLabel": "From {{origin}} to {{destination}}, {{stops}} intermediate stop(s)",
+      "crossBorder": "Cross-border",
+      "declinePending": "Inability to accept reported — awaiting dispatch",
+      "inspectionAttention": "Inspection issue blocks departure",
+      "incidentAttention": "Incident reported on this trip"
+    },
+    "details": {
+      "title": "Trip details",
+      "notFound": "Trip not found",
+      "notFoundHint": "It may not be assigned to you or may have been removed.",
+      "hazardous": "Hazardous cargo",
+      "pendingSync": "{{count}} change(s) on this trip are waiting to be sent",
+      "schedule": "Schedule",
+      "plannedDeparture": "Planned departure",
+      "actualDeparture": "Actual departure",
+      "plannedArrival": "Planned arrival",
+      "actualArrival": "Actual arrival",
+      "plannedDistance": "Planned distance",
+      "route": "Route and stops",
+      "routeNote": "Planned stops from dispatch. Road routes and live ETAs are not calculated by the app.",
+      "cargo": "Cargo",
+      "weight": "Weight",
+      "containers": "Containers",
+      "seals": "Seals",
+      "equipment": "Vehicle and trailer",
+      "vehicle": "Vehicle",
+      "trailer": "Trailer",
+      "noTrailer": "No trailer",
+      "instructions": "Instructions",
+      "noInstructions": "No special instructions.",
+      "requiredDocuments": "Required documents",
+      "inspection": "Pre-trip inspection",
+      "delivery": "Delivery",
+      "expenses": "Trip expenses",
+      "expenseCount": "{{count}} expense(s) recorded",
+      "noExpenses": "No expenses recorded for this trip.",
+      "events": "Trip log",
+      "noEvents": "No events recorded yet."
+    },
+    "trailerTypes": {
+      "flatbed": "Flatbed",
+      "container": "Container chassis",
+      "tanker": "Tanker",
+      "curtainside": "Curtain-side",
+      "refrigerated": "Refrigerated"
+    },
+    "stopTypes": {
+      "pickup": "Collection",
+      "delivery": "Delivery",
+      "border": "Border crossing",
+      "fuel": "Fuel stop",
+      "rest": "Rest stop",
+      "waypoint": "Waypoint"
+    },
+    "stopStatus": {
+      "pending": "not reached",
+      "arrived": "arrived",
+      "departed": "completed",
+      "skipped": "skipped"
+    },
+    "stops": {
+      "next": "Next stop",
+      "planned": "Planned {{time}}",
+      "actual": "actual {{time}}",
+      "arrive": "Arrived here",
+      "depart": "Leaving now",
+      "skip": "Skip stop",
+      "skipTitle": "Skip this stop?",
+      "skipMessage": "Explain why you are not stopping at {{name}}. Dispatch will see this note.",
+      "skipReason": "Reason"
+    },
+    "actions": {
+      "title": "Next step",
+      "none": "No actions available for this trip.",
+      "accept": "Accept trip",
+      "decline": "I can't accept this trip",
+      "startInspection": "Start pre-trip inspection",
+      "repeatInspection": "Repeat inspection after repair",
+      "markReady": "Mark vehicle ready",
+      "depart": "Start trip",
+      "arrive": "Arrived at destination",
+      "reportDelay": "Report delay",
+      "reportIncident": "Report incident or breakdown",
+      "resume": "Resume trip",
+      "resumeAfterIncident": "Resume trip",
+      "confirmDelivery": "Confirm delivery",
+      "complete": "Complete trip"
+    },
+    "blocked": {
+      "invalidStatus": "This action is not possible in the trip's current status.",
+      "inspectionRequired": "Complete a pre-trip inspection first.",
+      "safetyFailure": "A safety-critical failure blocks departure until it is resolved.",
+      "otherTripActive": "Finish your current trip before starting another one.",
+      "stopsPending": "Record arrival or skip the remaining stops first.",
+      "deliveryRequired": "Confirm the delivery first.",
+      "deliveryNotFailed": "No failed delivery has been recorded.",
+      "signatureRequired": "The receiver's signature is required.",
+      "endOdometerRequired": "Enter the final odometer reading.",
+      "endOdometerInvalid": "The final odometer cannot be lower than at departure.",
+      "awaitingDispatchAfterFailedDelivery": "Delivery failed and was recorded. Wait for dispatch instructions before continuing.",
+      "tripNotFound": "Trip not found on this device.",
+      "overrideNotAllowed": "Overrides are not allowed in this build.",
+      "overrideDetailsRequired": "Supervisor name and a reason of at least 10 characters are required."
+    },
+    "decline": {
+      "title": "Report you can't accept",
+      "message": "Choose the reason. The trip stays assigned until dispatch responds.",
+      "note": "Details for dispatch",
+      "confirm": "Send to dispatch",
+      "pending": "You reported you cannot accept this trip. Waiting for dispatch.",
+      "reasons": {
+        "vehicleUnavailable": "Vehicle not available",
+        "driverUnwell": "I am unwell",
+        "hoursLimit": "Driving hours limit",
+        "documentsMissing": "Documents missing",
+        "other": "Other reason"
+      }
+    },
+    "departConfirm": {
+      "title": "Start trip?",
+      "message": "Departure for {{reference}} will be recorded now."
+    },
+    "arriveConfirm": {
+      "title": "Arrived at destination?",
+      "message": "Arrival at {{name}} will be recorded now."
+    },
+    "resumeConfirm": {
+      "title": "Resume trip?",
+      "message": "Only continue if it is safe and dispatch has agreed. Briefly describe the situation.",
+      "note": "What changed"
+    },
+    "completeConfirm": {
+      "title": "Complete trip?",
+      "message": "{{reference}} will be closed. You will not be able to add delivery evidence afterwards."
+    },
+    "complete": {
+      "endOdometer": "Final odometer (km)",
+      "endOdometerHint": "Read the odometer in the cab.",
+      "startWas": "At departure: {{km}} km"
+    },
+    "delay": {
+      "title": "Report delay",
+      "intro": "Tell dispatch why you are delayed. The trip will show as delayed until you resume.",
+      "notAllowed": "A delay can only be reported while the trip is in transit.",
+      "reason": "Reason",
+      "reasonRequired": "Choose a reason.",
+      "expectedMinutes": "Expected delay (minutes)",
+      "expectedMinutesHint": "Your own estimate. The app does not calculate delays.",
+      "submit": "Report delay"
+    },
+    "delayReasons": {
+      "borderQueue": "Border queue",
+      "traffic": "Traffic",
+      "roadCondition": "Road condition or roadworks",
+      "loadingWait": "Waiting to load or unload",
+      "vehicleIssue": "Vehicle issue",
+      "weather": "Weather",
+      "restBreak": "Mandatory rest",
+      "other": "Other"
+    },
+    "events": {
+      "locationGps": "GPS ± {{accuracy}} m",
+      "locationManual": "Location: {{description}}",
+      "types": {
+        "assigned": "Trip assigned",
+        "accepted": "Trip accepted",
+        "declineRequested": "Reported unable to accept",
+        "inspectionSubmitted": "Inspection submitted",
+        "inspectionFailed": "Inspection failed (safety-critical)",
+        "inspectionOverride": "Demo override recorded",
+        "readyToDepart": "Vehicle ready",
+        "departed": "Departed",
+        "stopArrived": "Arrived at stop",
+        "stopDeparted": "Left stop",
+        "delayReported": "Delay reported",
+        "resumed": "Trip resumed",
+        "incidentReported": "Incident reported",
+        "arrived": "Arrived at destination",
+        "delivered": "Delivery confirmed",
+        "deliveryFailed": "Delivery failed",
+        "completed": "Trip completed",
+        "cancelled": "Trip cancelled",
+        "note": "Note"
+      }
+    },
+    "toasts": {
+      "accepted": "Trip accepted.",
+      "declineSent": "Your message for dispatch was saved.",
+      "ready": "Vehicle marked ready.",
+      "departed": "Departure recorded. Drive safely.",
+      "arrived": "Arrival recorded.",
+      "resumed": "Trip resumed.",
+      "completed": "Trip completed.",
+      "delayReported": "Delay reported.",
+      "stop": {
+        "arrive": "Arrival at {{name}} recorded.",
+        "depart": "Departure from {{name}} recorded.",
+        "skip": "{{name}} skipped."
+      }
+    }
+  },
+  "inspection": {
+    "title": "Pre-trip inspection",
+    "notAvailable": "An inspection is not available for this trip in its current status.",
+    "trip": "Trip",
+    "vehicle": "Vehicle",
+    "driver": "Driver",
+    "startedAt": "Started",
+    "odometer": "Odometer reading (km)",
+    "generalNotes": "General notes",
+    "progress": "{{done}} of {{total}} items checked",
+    "safetyCritical": "Safety-critical",
+    "failNotes": "Describe the problem",
+    "naNotes": "Why is it not applicable?",
+    "addPhoto": "Add photo",
+    "safetyFailureWarning": "Safety-critical failure: departure will be blocked and an incident sent to operations.",
+    "safetySummaryTitle": "{{count}} safety-critical failure(s)",
+    "safetySummaryBody": "Submitting will block departure and create an incident for the operations team.",
+    "submit": "Submit inspection",
+    "submitWithFailure": "Submit and report failure",
+    "fixIssues": "{{count}} item(s) need attention before submitting.",
+    "autoIncidentDescription": "Safety-critical failure in pre-trip inspection: {{items}}",
+    "autosave": {
+      "hint": "Progress is saved on this phone automatically.",
+      "saving": "Saving on device…",
+      "saved": "Saved on device",
+      "error": "Could not save on the device."
+    },
+    "results": {
+      "pass": "OK",
+      "fail": "Fail",
+      "na": "N/A"
+    },
+    "issues": {
+      "unanswered": "Choose OK, Fail or N/A.",
+      "failNoteRequired": "Describe the failure.",
+      "odometerRequired": "Enter the odometer reading.",
+      "odometerInvalid": "Enter a whole number of kilometres."
+    },
+    "categories": {
+      "tyres": "Tyres and wheels",
+      "brakes": "Brakes",
+      "lights": "Lights",
+      "cab": "Cab and visibility",
+      "engine": "Engine and fluids",
+      "coupling": "Coupling and load",
+      "safety": "Safety equipment",
+      "documents": "Documents"
+    },
+    "items": {
+      "tyres": "Truck tyres (pressure, tread, damage)",
+      "trailerTyres": "Trailer tyres",
+      "brakes": "Service and parking brakes",
+      "airLines": "Air lines and trailer brake connection",
+      "headlights": "Headlights and brake lights",
+      "indicators": "Indicators and hazard lights",
+      "mirrors": "Mirrors",
+      "windscreen": "Windscreen and wipers",
+      "oilFluids": "Oil, coolant and fluid levels",
+      "leaks": "No fuel, oil or air leaks",
+      "coupling": "Fifth wheel and kingpin coupling",
+      "cargoSecured": "Load secured (straps, twist-locks, seals)",
+      "safetyEquipment": "Triangles, extinguisher, first-aid kit, vest",
+      "vehicleDocuments": "Vehicle documents on board"
+    },
+    "confirmFailure": {
+      "title": "Report safety-critical failure?",
+      "message": "{{count}} safety-critical item(s) failed. Departure will be blocked and an incident created for operations.",
+      "confirm": "Submit and block departure"
+    },
+    "result": {
+      "passedTitle": "Inspection submitted",
+      "passedBody": "No safety-critical failures. You can mark the vehicle ready.",
+      "failedTitle": "Departure blocked",
+      "failedBody": "A safety-critical failure was recorded and an incident was created. Do not depart. Contact dispatch.",
+      "viewIncident": "View incident",
+      "backToTrip": "Back to trip"
+    },
+    "summary": {
+      "passed": "Passed · {{time}}",
+      "failed": "Safety-critical failure · {{time}}",
+      "notDone": "Not done yet — required before departure.",
+      "notRequired": "Not required for this trip."
+    },
+    "override": {
+      "open": "Supervisor override (demo only)",
+      "demoWarning": "Demonstration only. This app cannot verify a supervisor's authority. In production, overrides must be authorised and audited by the backend.",
+      "supervisor": "Supervisor name",
+      "reason": "Reason for override",
+      "reasonHint": "At least 10 characters. Recorded in the trip log.",
+      "attest": "I confirm a supervisor authorised this override and the risk has been assessed.",
+      "submit": "Record demo override",
+      "recorded": "Demo override recorded in the trip log.",
+      "active": "Demo override recorded by {{supervisor}} — not verified by a server."
+    },
+    "toasts": {
+      "submitted": "Inspection saved and queued for sending.",
+      "submittedWithFailure": "Failure reported. Departure is blocked."
+    }
+  },
+  "expenses": {
+    "title": "Expenses",
+    "add": "Add expense",
+    "addFuel": "Record fuel",
+    "addReceipt": "Photograph receipt",
+    "submit": "Submit for review",
+    "noReceipt": "No receipt",
+    "hintsCount": "{{count}} to check",
+    "hintsBanner": "{{count}} potential issue(s) found by automatic checks. Open an expense to see why.",
+    "categories": {
+      "fuel": "Fuel",
+      "tolls": "Tolls",
+      "parking": "Parking",
+      "allowance": "Driver allowance",
+      "loading": "Loading / unloading",
+      "repairs": "Repairs",
+      "accommodation": "Accommodation",
+      "other": "Other trip expense"
+    },
+    "status": {
+      "draft": "Draft",
+      "submitted": "Submitted",
+      "underReview": "Under review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "filters": {
+      "label": "Filter expenses",
+      "all": "All",
+      "toSubmit": "To submit",
+      "inReview": "In review",
+      "approved": "Approved"
+    },
+    "summary": {
+      "title": "Summary",
+      "toSubmit": "Drafts or rejected",
+      "inReview": "Submitted / in review",
+      "currencyNote": "Totals are kept in each original currency and are never converted."
+    },
+    "empty": {
+      "title": "No expenses here",
+      "message": "Record fuel, tolls and other trip costs as soon as you pay them."
+    },
+    "fields": {
+      "category": "Category",
+      "trip": "Trip",
+      "noTrip": "Not linked to a trip",
+      "amount": "Total amount",
+      "currency": "Currency",
+      "currencyHint": "Use the currency on the receipt. The app never converts amounts.",
+      "transactionDate": "Date and time paid",
+      "timeZoneHint": "Mozambique time (CAT).",
+      "supplier": "Supplier",
+      "description": "Description",
+      "odometer": "Odometer (km)",
+      "receipt": "Receipt",
+      "vehicle": "Vehicle"
+    },
+    "fuel": {
+      "title": "Fuel details",
+      "litres": "Litres",
+      "pricePerLitre": "Price per litre",
+      "station": "Fuel station",
+      "useCalculated": "Use litres × price: {{total}}"
+    },
+    "errors": {
+      "required": "This field is required.",
+      "positive": "Must be greater than zero.",
+      "tooLarge": "The value is too large.",
+      "twoDecimals": "Use at most two decimal places.",
+      "future": "The date cannot be in the future.",
+      "integer": "Enter a whole number.",
+      "unsupportedCurrency": "This currency is not supported.",
+      "onlyDraftsDeletable": "Only drafts can be deleted."
+    },
+    "warnings": {
+      "fuelTotalMismatch": "Litres × price differs from the total by more than 2%. Check the receipt.",
+      "receiptMissing": "A receipt is normally required for this amount."
+    },
+    "form": {
+      "newTitle": "New expense",
+      "editTitle": "Edit expense",
+      "saveDraft": "Save draft",
+      "fixErrors": "Please correct the highlighted fields.",
+      "reviewNote": "Submitted expenses are reviewed by the office. Drivers cannot approve expenses.",
+      "notEditable": "This expense can no longer be edited",
+      "notEditableHint": "It is under review or already decided."
+    },
+    "detail": {
+      "title": "Expense",
+      "notFound": "Expense not found",
+      "statusTitle": "Approval status",
+      "decisionPending": "Approved or rejected",
+      "rejectionReason": "Reason for rejection",
+      "notRecorded": "Not recorded",
+      "lockedInReview": "Locked while the office reviews it.",
+      "correctAndResubmit": "Correct and resubmit"
+    },
+    "delete": {
+      "title": "Delete draft?",
+      "message": "This draft exists only on this phone and will be deleted permanently."
+    },
+    "demoReview": {
+      "title": "DEMO · Simulate office review",
+      "explain": "Demonstration only — simulates what an office reviewer would do. It is not a real approval and does not represent authorisation.",
+      "startReview": "Simulate: start review",
+      "approve": "Simulate: approve",
+      "reject": "Simulate: reject",
+      "rejectTitle": "Simulate rejection",
+      "rejectMessage": "Enter the reason a reviewer would give.",
+      "done": "Demo review status applied.",
+      "decisionWasDemo": "This decision was simulated in demo mode."
+    },
+    "toasts": {
+      "draftSaved": "Draft saved on this phone.",
+      "submitted": "Expense saved and queued for review.",
+      "deleted": "Draft deleted."
+    }
+  },
+  "fuel": {
+    "title": "Fuel log",
+    "records": "Fuel records",
+    "empty": "No fuel recorded yet.",
+    "perLitre": "{{price}} / L",
+    "noOdometer": "No odometer",
+    "estimate": {
+      "title": "Consumption estimate",
+      "label": "Estimate",
+      "basis": "Based on {{fills}} fills over {{km}} km.",
+      "insufficient": "Not enough records with odometer readings for an estimate.",
+      "disclaimer": "Rough estimate. It assumes every fill was to a full tank, which the app cannot verify. Not a definitive consumption figure."
+    }
+  },
+  "delivery": {
+    "title": "Proof of delivery",
+    "notAvailable": "Delivery cannot be confirmed now",
+    "notAvailableHint": "Record arrival at the destination first.",
+    "outcome": "Delivery result",
+    "outcomes": {
+      "full": "Full delivery",
+      "partial": "Partial delivery",
+      "failed": "Failed delivery"
+    },
+    "quantities": "Quantities",
+    "expected": "Expected: {{quantity}} {{unit}}",
+    "delivered": "Delivered OK",
+    "damaged": "Damaged / refused",
+    "gap": "Missing: {{missing}} · Damaged: {{damaged}} ({{unit}})",
+    "remarks": "Explain the difference",
+    "receiverName": "Receiver's name",
+    "receiverRole": "Receiver's role",
+    "receivedBy": "Received by {{name}}",
+    "failureReason": "Why did the delivery fail?",
+    "failureReasons": {
+      "receiverAbsent": "Receiver not present",
+      "refusedByReceiver": "Refused by receiver",
+      "wrongAddress": "Wrong address",
+      "siteClosed": "Site closed",
+      "documentationIssue": "Documentation problem",
+      "other": "Other"
+    },
+    "notes": "Delivery notes",
+    "signature": "Receiver's signature",
+    "photos": "Photos of goods or documents",
+    "localEvidence": "Signature and photos are stored on this phone until they are synchronised.",
+    "confirm": "Confirm delivery",
+    "recordFailure": "Record failed delivery",
+    "fixIssues": "Please complete the highlighted information.",
+    "confirmDialog": {
+      "title": "Save proof of delivery?",
+      "message": "The delivery will be recorded with the quantities, signature and photos you provided.",
+      "failedMessage": "The failed delivery will be recorded and dispatch will need to give instructions."
+    },
+    "issues": {
+      "receiverRequired": "Enter the receiver's name.",
+      "signatureRequired": "The receiver must sign.",
+      "quantityInvalid": "Delivered plus damaged cannot exceed the expected quantity.",
+      "fullHasShortfall": "Quantities show a difference — choose partial delivery.",
+      "partialHasNoShortfall": "All quantities are complete — choose full delivery.",
+      "shortfallExplanationRequired": "Explain each difference in the line or in the notes.",
+      "failureReasonRequired": "Choose why the delivery failed.",
+      "failureNotesRequired": "Describe what happened."
+    },
+    "toasts": {
+      "confirmed": "Delivery confirmed and saved.",
+      "failedRecorded": "Failed delivery recorded. Wait for dispatch."
+    }
+  },
+  "incidents": {
+    "title": "Incidents",
+    "report": "Report incident",
+    "history": "My reports",
+    "empty": "No incidents reported.",
+    "types": {
+      "breakdown": "Breakdown",
+      "accident": "Accident",
+      "delay": "Delay",
+      "cargoDamage": "Cargo damage",
+      "theft": "Theft or suspected theft",
+      "roadObstruction": "Road obstruction",
+      "safetyIssue": "Safety issue",
+      "other": "Other"
+    },
+    "severities": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "critical": "Critical"
+    },
+    "status": {
+      "open": "Open",
+      "acknowledged": "Acknowledged",
+      "resolved": "Resolved"
+    },
+    "fields": {
+      "trip": "Trip",
+      "noTrip": "Not linked to a trip",
+      "type": "Type of incident",
+      "severity": "Severity",
+      "occurredAt": "When did it happen?",
+      "description": "What happened?",
+      "descriptionHint": "Use your own words: what, where, who was involved and the current situation.",
+      "immediateAction": "Immediate action taken",
+      "photos": "Photos",
+      "location": "Location",
+      "status": "Status",
+      "vehicle": "Vehicle",
+      "source": "Reported from",
+      "stopsTrip": "The vehicle cannot continue",
+      "stopsTripHint": "The trip will be marked as \"incident reported\" until you resume it."
+    },
+    "issues": {
+      "descriptionRequired": "Describe what happened (at least 10 characters).",
+      "occurredInFuture": "The time cannot be in the future.",
+      "vehicleRequired": "No vehicle is linked to this report."
+    },
+    "form": {
+      "title": "Report incident",
+      "submit": "Save incident report",
+      "fixIssues": "Please complete the highlighted information.",
+      "offlineWarning": "You are offline. The report will be saved on this phone but has NOT reached the operations team. For urgent help, call dispatch."
+    },
+    "detail": {
+      "title": "Incident",
+      "notFound": "Incident not found",
+      "notDeliveredTitle": "Not yet received by operations",
+      "notDeliveredBody": "This report is saved on this phone only. It will be sent when there is a connection. For urgent help, call dispatch.",
+      "gpsLocation": "Device GPS ± {{accuracy}} m",
+      "manualLocation": "described by driver",
+      "noLocation": "Not recorded",
+      "fromInspection": "Pre-trip inspection",
+      "fromDriver": "Driver report",
+      "assistantUsed": "The driver reviewed a structured draft from the incident assistant before saving."
+    },
+    "toasts": {
+      "saved": "Incident saved and queued for operations.",
+      "savedOffline": "Saved on this phone only. It has not reached operations yet."
+    }
+  },
+  "emergency": {
+    "title": "Emergency help",
+    "hours": "Hours: {{hours}}",
+    "callDispatch": "Call dispatch · {{phone}}",
+    "demoNumber": "Demo placeholder number — replace with your company's real dispatch contact.",
+    "notConfigured": "No dispatch phone number has been configured by your company. Ask your operations manager.",
+    "disclaimer": "This app does not replace emergency services. In a life-threatening situation, contact the local emergency services first."
+  },
+  "documents": {
+    "title": "Documents",
+    "disclaimer": "Status is based on recorded dates only. The app cannot confirm that a document is authentic or legally valid.",
+    "empty": "No documents on file.",
+    "notOnFile": "Not on file",
+    "expiresOn": "Expires",
+    "noExpiry": "No expiry date",
+    "updatedAt": "Last updated",
+    "filters": {
+      "label": "Filter documents",
+      "all": "All",
+      "driver": "Mine",
+      "vehicle": "Vehicle",
+      "trip": "Trip"
+    },
+    "types": {
+      "drivingLicence": "Driving licence",
+      "vehicleRegistration": "Vehicle registration",
+      "insurance": "Insurance",
+      "roadworthiness": "Roadworthiness inspection",
+      "crossBorderPermit": "Cross-border permit",
+      "cargoManifest": "Cargo manifest / waybill",
+      "deliveryNote": "Delivery note",
+      "medicalCertificate": "Medical certificate",
+      "other": "Other document"
+    },
+    "status": {
+      "valid": "Valid",
+      "expiringSoon": "Expiring soon",
+      "expired": "Expired",
+      "unknown": "Unknown"
+    },
+    "owner": {
+      "driver": "Driver",
+      "vehicle": "Vehicle",
+      "trailer": "Trailer",
+      "trip": "Trip"
+    },
+    "warnings": {
+      "expired": "Expired {{days}} day(s) ago. Inform your manager.",
+      "expiringSoon": "Expires in {{days}} day(s).",
+      "unknown": "Expiry date not recorded. Check the original document."
+    }
+  },
+  "notifications": {
+    "title": "Alerts",
+    "empty": "No alerts.",
+    "unread": "unread",
+    "unreadCount": "{{count}} unread",
+    "markAllRead": "Mark all as read",
+    "pushNote": "Alerts are created in the app. Push messages from the operations team are not available yet.",
+    "types": {
+      "tripAssigned": {
+        "title": "New trip assigned",
+        "body": "{{reference}} to {{destination}} was assigned to you."
+      },
+      "tripScheduleChanged": {
+        "title": "Trip schedule changed",
+        "body": "Times for {{reference}} changed. Check the trip details."
+      },
+      "inspectionRequired": {
+        "title": "Inspection required",
+        "body": "Complete the pre-trip inspection for {{reference}} before departure."
+      },
+      "documentExpiring": {
+        "title": "Document expiring",
+        "body": "Document {{document}} expires soon. Check the documents list."
+      },
+      "expenseRejected": {
+        "title": "Expense rejected",
+        "body": "Your expense at {{supplier}} was rejected. See the reason and resubmit."
+      },
+      "expenseApproved": {
+        "title": "Expense approved",
+        "body": "Your expense at {{supplier}} was approved."
+      },
+      "deliveryEvidenceRequired": {
+        "title": "More delivery evidence needed",
+        "body": "The office asked for additional evidence for {{reference}}."
+      },
+      "syncFailed": {
+        "title": "A change could not be sent",
+        "body": "Open the sync centre to review and try again."
+      },
+      "incidentFollowUp": {
+        "title": "Incident follow-up",
+        "body": "Operations has an update about your report ({{reference}})."
+      }
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "employeeNumber": "Employee no. {{number}}",
+    "details": "My details",
+    "depot": "Home depot",
+    "email": "Email",
+    "phone": "Phone",
+    "licence": {
+      "title": "Driving licence",
+      "number": "Number",
+      "categories": "Categories",
+      "expires": "Expires"
+    },
+    "assignedEquipment": "Assigned vehicle",
+    "noVehicle": "No vehicle assigned",
+    "lastOdometer": "Last known odometer",
+    "links": {
+      "label": "More",
+      "documents": "Documents",
+      "incidents": "Incidents",
+      "sync": "Synchronisation",
+      "location": "Location and privacy",
+      "settings": "Settings"
+    },
+    "signOut": {
+      "button": "Sign out",
+      "title": "Sign out?",
+      "message": "You will need to sign in again to use the app.",
+      "messagePending": "{{count}} change(s) have not been sent yet. They stay on this phone and will be sent after you sign in again.",
+      "confirm": "Sign out"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "version": "FleetOps Driver version {{version}}",
+    "language": {
+      "label": "Language",
+      "options": {
+        "pt-MZ": "Português (Moçambique)",
+        "en": "English"
+      }
+    },
+    "theme": {
+      "label": "Appearance",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "reminders": {
+      "title": "Reminders",
+      "documents": "Document expiry reminders on this phone",
+      "documentsHint": "A local reminder 7 days before a document expires.",
+      "enabled": "Reminders enabled.",
+      "denied": "Notification permission was not granted.",
+      "unsupported": "Reminders are not supported on this device."
+    },
+    "ai": {
+      "title": "Assistive features",
+      "toggle": "Show trip briefings and automatic checks",
+      "hint": "Runs on this phone using your data only. Not required for any task."
+    },
+    "location": {
+      "title": "Location and privacy",
+      "hint": "What location data is collected and when."
+    },
+    "demo": {
+      "title": "Demo tools",
+      "explain": "For demonstrations and testing only.",
+      "forceOffline": "Simulate no connection",
+      "serverErrors": "Simulate temporary server errors",
+      "conflicts": "Simulate update conflicts"
+    },
+    "reset": {
+      "button": "Reset demo data",
+      "explain": "Restores the original demo trips, expenses and documents on this phone.",
+      "title": "Reset demo data?",
+      "message": "All local changes in this app will be permanently discarded, including {{count}} change(s) not yet sent, photos and signatures. Language and theme are kept. Nothing outside this app is affected.",
+      "confirm": "Discard and reset",
+      "done": "Demo data restored."
+    }
+  },
+  "reminders": {
+    "documentTitle": "Document expiring soon",
+    "documentBody": "{{document}} ({{reference}}) expires in 7 days or less."
+  },
+  "sync": {
+    "title": "Synchronisation",
+    "syncNow": "Send now",
+    "openTitle": "Waiting or needing attention",
+    "recentTitle": "Recently sent",
+    "allSynced": "Everything has been sent.",
+    "createdAt": "Saved {{time}}",
+    "attempts": "{{count}} attempt(s)",
+    "nextAttempt": "next try at {{time}}",
+    "keepLocal": "Send my version again",
+    "conflictExplain": "This record changed on the server. Your version is kept on this phone and nothing was overwritten.",
+    "demoAdapter": "Demo: changes are accepted by a simulator on this phone. Nothing is sent to a real server.",
+    "indicator": {
+      "ariaLabel": "Sync status: {{state}}. {{count}} pending.",
+      "upToDate": "Up to date",
+      "pending": "Pending",
+      "syncing": "Sending…",
+      "offline": "Offline",
+      "attention": "Check"
+    },
+    "summary": {
+      "pending": "Waiting to send",
+      "attention": "Need attention",
+      "online": "Connected — sending automatically.",
+      "offline": "Offline — changes are kept on this phone.",
+      "lastRun": "Last attempt {{time}}"
+    },
+    "state": {
+      "savedOnDevice": "Saved on device",
+      "pending": "Pending sync",
+      "synced": "Synchronised",
+      "failed": "Sync failed",
+      "conflict": "Conflict",
+      "waitingForNetwork": "waiting for network"
+    },
+    "status": {
+      "pending": "Pending",
+      "inProgress": "Sending",
+      "synced": "Sent",
+      "failed": "Will retry",
+      "failedManual": "Failed — retry manually",
+      "rejected": "Rejected",
+      "conflict": "Conflict"
+    },
+    "entities": {
+      "trip": "Trip",
+      "tripEvent": "Trip event",
+      "inspection": "Inspection",
+      "expense": "Expense",
+      "delivery": "Delivery",
+      "incident": "Incident",
+      "document": "Document",
+      "position": "GPS position"
+    },
+    "operations": {
+      "create": "new",
+      "update": "update",
+      "transition": "status change"
+    }
+  },
+  "gps": {
+    "title": "Location",
+    "source": {
+      "device": "Device GPS",
+      "browser": "Browser location (development)"
+    },
+    "locating": "Getting position…",
+    "fixAvailable": "Position available",
+    "noFixYet": "No position yet. Tap \"Check location\" when needed.",
+    "accuracy": "Accuracy",
+    "fixTime": "Position time",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "checkNow": "Check location",
+    "errors": {
+      "permissionDenied": "Location permission was denied. Enable it in the phone settings, or describe the location manually.",
+      "unavailable": "Location is unavailable. Check that GPS is turned on.",
+      "timeout": "No GPS position in time. Try again in an open area.",
+      "unsupported": "Location is not supported here. Describe the location manually.",
+      "unknown": "Location could not be determined."
+    },
+    "tracking": {
+      "start": "Share location during this trip",
+      "stop": "Stop sharing location",
+      "started": "Location sharing started for this trip.",
+      "stopped": "Location sharing stopped.",
+      "couldNotStart": "Location sharing could not start. Check permissions.",
+      "active": "Sharing while the app is open · {{count}} position(s) saved",
+      "paused": "Paused while the app is in the background · {{count}} position(s) saved",
+      "explain": "Optional. Your position is recorded about every 5 minutes only while the app is open and this trip is on the road.",
+      "headerLabel": "Location sharing is on — open the trip"
+    },
+    "page": {
+      "title": "Location and privacy",
+      "trackingTitle": "Location sharing",
+      "trackingOn": "Location sharing is on for your current trip.",
+      "trackingOff": "Location sharing is off."
+    },
+    "privacy": {
+      "title": "How location is used",
+      "whatTitle": "What is recorded",
+      "what": {
+        "events": "Your position when you record trip events (departure, arrival, delay, delivery, incident) — only if you have allowed location.",
+        "tracking": "If you turn on sharing for a trip: one position about every 5 minutes, only while the app is open.",
+        "manual": "When GPS is not available, the location you describe in words."
+      },
+      "notTitle": "What is never done",
+      "not": {
+        "background": "No tracking in the background or when the app is closed. Background permission is not requested.",
+        "offDuty": "No tracking outside an active trip.",
+        "fake": "No invented positions: if there is no GPS fix, the app says so."
+      },
+      "controlTitle": "Your control",
+      "control": "You can stop sharing at any time, and remove location permission in the phone settings. Trip events can always be recorded without GPS."
+    }
+  },
+  "locationField": {
+    "label": "Location",
+    "willAttachGps": "Your current GPS position will be attached.",
+    "notPermitted": "Location not allowed. You can allow it or describe the place.",
+    "allow": "Allow location",
+    "unavailable": "GPS not available — describe the place (optional).",
+    "manualLabel": "Describe the location",
+    "manualPlaceholder": "e.g. EN6 near Inchope, km 120"
+  },
+  "attachments": {
+    "addPhoto": "Add photo",
+    "photoAlt": "Photo {{index}}",
+    "remove": "Remove photo {{index}}",
+    "onServer": "Stored on server",
+    "savedOnDevice": "Photo saved on this phone.",
+    "localHint": "Photos stay on this phone until the record is synchronised.",
+    "errors": {
+      "permissionDenied": "Camera permission was denied.",
+      "unavailable": "No camera available on this device.",
+      "failed": "The photo could not be saved."
+    }
+  },
+  "signature": {
+    "padLabel": "Signature area. Ask the receiver to sign with a finger.",
+    "captured": "Signature captured",
+    "placeholder": "Receiver signs here",
+    "clear": "Clear",
+    "accept": "Use this signature",
+    "saved": "Signature saved",
+    "hint": "Ask the receiver to sign, then tap \"Use this signature\".",
+    "redrawHint": "Tap \"Clear\" to sign again."
+  },
+  "ai": {
+    "generatedAt": "Generated {{time}}",
+    "provider": {
+      "mock-local": "Demo assistant · on device",
+      "rules": "Automatic rule check",
+      "remote": "Server assistant"
+    },
+    "disclaimer": {
+      "briefing": "Demo feature: summary generated on this phone from trip data only. It does not know live traffic, weather, road closures, legal requirements or vehicle condition.",
+      "anomaly": "Rule-based check with fixed thresholds. A flag is a potential issue to review — not proof of an error or fraud.",
+      "incident": "Demo feature: only tidies your own words and suggests a type. It does not add facts. Review everything before saving."
+    },
+    "disabled": {
+      "title": "Assistive features are off",
+      "message": "Turn them on in Settings to see trip briefings.",
+      "openSettings": "Open settings"
+    },
+    "briefing": {
+      "title": "Trip briefing",
+      "open": "Trip briefing",
+      "openHint": "Summary of route, documents and outstanding tasks",
+      "intro": "Summary for {{reference}} based on the information in the app.",
+      "regenerate": "Update briefing",
+      "sections": {
+        "route": "Route",
+        "documents": "Documents",
+        "inspection": "Inspection",
+        "instructions": "Dispatch instructions",
+        "warnings": "Recorded warnings",
+        "missing": "Information missing"
+      },
+      "route": "{{origin}} → {{destination}} with {{stops}} intermediate stop(s).",
+      "window": "Planned: depart {{departure}}, arrive {{arrival}}.",
+      "distance": "Planned distance: {{km}} km (from dispatch).",
+      "border": "Border crossing: {{name}}. Have cross-border documents ready.",
+      "docMissing": "{{document}}: not on file in the app — confirm you have it.",
+      "docExpired": "{{document}}: recorded as expired.",
+      "docExpiring": "{{document}}: expires in {{days}} day(s).",
+      "docUnknown": "{{document}}: expiry date not recorded.",
+      "docsValid": "{{count}} required document(s) recorded as valid.",
+      "inspectionSafetyFailure": "Last inspection has a safety-critical failure. Departure is blocked.",
+      "inspectionPassed": "Pre-trip inspection passed at {{time}}.",
+      "inspectionOutstanding": "Pre-trip inspection still to do.",
+      "instruction": "{{text}}",
+      "noInstructions": "No special instructions from dispatch.",
+      "delaysRecorded": "{{count}} delay(s) recorded on this trip. Last reason: {{reason}}.",
+      "openIncidents": "{{count}} open incident(s) on this trip.",
+      "hazardous": "Hazardous cargo — follow the dangerous goods procedures.",
+      "foreignCurrency": "Part of the budget is in {{currencies}}. Keep receipts in the original currency.",
+      "declinePending": "You reported you cannot accept this trip; waiting for dispatch.",
+      "missingStopTimes": "{{count}} stop(s) without planned arrival time.",
+      "missingCargoLines": "No cargo quantities were provided — delivery quantities cannot be checked.",
+      "missingSeals": "Containers listed without seal numbers.",
+      "missingTrailer": "Containers listed but no trailer assigned.",
+      "missingDistance": "Planned distance not provided.",
+      "nothingMissing": "No missing information detected."
+    },
+    "anomaly": {
+      "title": "Automatic checks",
+      "sectionTitle": "Potential issues to review",
+      "codes": {
+        "fuelOverTank": "{{litres}} L is more than the tank capacity ({{tank}} L).",
+        "fuelPriceHigh": "Price per litre is {{percent}}% above the usual price in {{samples}} similar records.",
+        "missingOdometer": "Fuel record without an odometer reading.",
+        "possibleDuplicate": "Looks similar to another expense at {{supplier}} (same amount and category, close in time).",
+        "missingReceipt": "No receipt attached for an amount that normally needs one.",
+        "budgetOverrun": "{{category}} on {{reference}} is {{percent}}% over the trip budget."
+      }
+    },
+    "incident": {
+      "title": "Help me structure this report",
+      "explain": "Tidies your text and suggests a type and severity from your own words. You decide what to apply.",
+      "run": "Prepare draft",
+      "needText": "Write a short description first.",
+      "cleanedText": "Your text, tidied",
+      "useText": "Use this text",
+      "suggestedType": "Suggested type: {{type}}",
+      "suggestedSeverity": "Suggested severity: {{severity}}",
+      "apply": "Apply",
+      "basedOn": "Based on the words: {{terms}}",
+      "missingTitle": "Consider adding",
+      "missing": {
+        "moreDetail": "More detail about what happened.",
+        "injuries": "Whether anyone was injured.",
+        "otherParties": "Whether other vehicles or people were involved.",
+        "quantity": "How many items were affected.",
+        "canContinue": "Whether the vehicle can continue.",
+        "location": "Where it happened.",
+        "immediateAction": "What you did immediately.",
+        "photos": "Photos of the damage or scene."
+      }
+    }
+  }
+}

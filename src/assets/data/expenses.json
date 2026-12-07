@@ -1,0 +1,659 @@
+[
+  {
+    "id": "exp-001",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-001",
+    "driverId": "drv-001",
+    "vehicleId": "veh-001",
+    "category": "fuel",
+    "amount": {
+      "amountMinor": 2815040,
+      "currency": "MZN"
+    },
+    "transactionDate": "2026-10-25T08:48:00+02:00",
+    "supplier": "Posto de Combustível Inchope",
+    "description": "Abastecimento gasóleo",
+    "odometerKm": 412652,
+    "fuel": {
+      "litres": 320,
+      "pricePerLitre": {
+        "amountMinor": 8797,
+        "currency": "MZN"
+      },
+      "station": "Posto de Combustível Inchope"
+    },
+    "receipt": {
+      "id": "att-exp-001",
+      "kind": "receipt",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 240000,
+      "createdAt": "2026-10-25T08:50:00+02:00",
+      "storage": "remote",
+      "path": null
+    },
+    "status": "submitted",
+    "rejectionReason": null,
+    "submittedAt": "2026-10-25T08:48:00+02:00",
+    "reviewedAt": null,
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-25T08:48:00+02:00",
+    "updatedAt": "2026-10-25T08:48:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-002",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-001",
+    "driverId": "drv-001",
+    "vehicleId": "veh-001",
+    "category": "tolls",
+    "amount": {
+      "amountMinor": 25000,
+      "currency": "MZN"
+    },
+    "transactionDate": "2026-10-25T06:20:00+02:00",
+    "supplier": "Portagem de Dondo",
+    "description": "Portagem EN6",
+    "odometerKm": null,
+    "fuel": null,
+    "receipt": null,
+    "status": "submitted",
+    "rejectionReason": null,
+    "submittedAt": "2026-10-25T06:20:00+02:00",
+    "reviewedAt": null,
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-25T06:20:00+02:00",
+    "updatedAt": "2026-10-25T06:20:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-013",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-001",
+    "driverId": "drv-001",
+    "vehicleId": "veh-001",
+    "category": "tolls",
+    "amount": {
+      "amountMinor": 25000,
+      "currency": "MZN"
+    },
+    "transactionDate": "2026-10-25T06:24:00+02:00",
+    "supplier": "Portagem de Dondo",
+    "description": "Portagem EN6",
+    "odometerKm": null,
+    "fuel": null,
+    "receipt": null,
+    "status": "submitted",
+    "rejectionReason": null,
+    "submittedAt": "2026-10-25T06:24:00+02:00",
+    "reviewedAt": null,
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-25T06:24:00+02:00",
+    "updatedAt": "2026-10-25T06:24:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-003",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-001",
+    "driverId": "drv-001",
+    "vehicleId": "veh-001",
+    "category": "allowance",
+    "amount": {
+      "amountMinor": 125000,
+      "currency": "MZN"
+    },
+    "transactionDate": "2026-10-25T12:00:00+02:00",
+    "supplier": "Transportes Pungwe",
+    "description": "Subsídio de refeição — dia 1",
+    "odometerKm": null,
+    "fuel": null,
+    "receipt": null,
+    "status": "draft",
+    "rejectionReason": null,
+    "submittedAt": null,
+    "reviewedAt": null,
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-25T12:00:00+02:00",
+    "updatedAt": "2026-10-25T12:00:00+02:00",
+    "version": 1
+  },
+  {
+    "id": "exp-004",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-003",
+    "driverId": "drv-001",
+    "vehicleId": "veh-001",
+    "category": "fuel",
+    "amount": {
+      "amountMinor": 1869000,
+      "currency": "MZN"
+    },
+    "transactionDate": "2026-10-21T06:10:00+02:00",
+    "supplier": "Bomba Dondo Norte",
+    "description": "Abastecimento gasóleo",
+    "odometerKm": 411925,
+    "fuel": {
+      "litres": 210,
+      "pricePerLitre": {
+        "amountMinor": 8900,
+        "currency": "MZN"
+      },
+      "station": "Bomba Dondo Norte"
+    },
+    "receipt": {
+      "id": "att-exp-004",
+      "kind": "receipt",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 240000,
+      "createdAt": "2026-10-21T06:12:00+02:00",
+      "storage": "remote",
+      "path": null
+    },
+    "status": "approved",
+    "rejectionReason": null,
+    "submittedAt": "2026-10-21T06:10:00+02:00",
+    "reviewedAt": "2026-10-21T18:10:00+02:00",
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-21T06:10:00+02:00",
+    "updatedAt": "2026-10-21T06:10:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-005",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-003",
+    "driverId": "drv-001",
+    "vehicleId": "veh-001",
+    "category": "loading",
+    "amount": {
+      "amountMinor": 180000,
+      "currency": "MZN"
+    },
+    "transactionDate": "2026-10-21T06:50:00+02:00",
+    "supplier": "Cooperativa de Carregadores do Dondo",
+    "description": "Carregamento de 600 sacos",
+    "odometerKm": null,
+    "fuel": null,
+    "receipt": {
+      "id": "att-exp-005",
+      "kind": "receipt",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 240000,
+      "createdAt": "2026-10-21T06:55:00+02:00",
+      "storage": "remote",
+      "path": null
+    },
+    "status": "approved",
+    "rejectionReason": null,
+    "submittedAt": "2026-10-21T06:50:00+02:00",
+    "reviewedAt": "2026-10-21T18:50:00+02:00",
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-21T06:50:00+02:00",
+    "updatedAt": "2026-10-21T06:50:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-006",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-003",
+    "driverId": "drv-001",
+    "vehicleId": "veh-001",
+    "category": "tolls",
+    "amount": {
+      "amountMinor": 25000,
+      "currency": "MZN"
+    },
+    "transactionDate": "2026-10-21T07:40:00+02:00",
+    "supplier": "Portagem de Dondo",
+    "description": "Portagem EN6",
+    "odometerKm": null,
+    "fuel": null,
+    "receipt": null,
+    "status": "approved",
+    "rejectionReason": null,
+    "submittedAt": "2026-10-21T07:40:00+02:00",
+    "reviewedAt": "2026-10-21T18:40:00+02:00",
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-21T07:40:00+02:00",
+    "updatedAt": "2026-10-21T07:40:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-007",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-004",
+    "driverId": "drv-001",
+    "vehicleId": "veh-001",
+    "category": "fuel",
+    "amount": {
+      "amountMinor": 4484000,
+      "currency": "MZN"
+    },
+    "transactionDate": "2026-10-16T05:50:00+02:00",
+    "supplier": "Posto Manga Sul",
+    "description": "Abastecimento antes da partida",
+    "odometerKm": 410880,
+    "fuel": {
+      "litres": 380,
+      "pricePerLitre": {
+        "amountMinor": 11800,
+        "currency": "MZN"
+      },
+      "station": "Posto Manga Sul"
+    },
+    "receipt": {
+      "id": "att-exp-007",
+      "kind": "receipt",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 240000,
+      "createdAt": "2026-10-16T05:52:00+02:00",
+      "storage": "remote",
+      "path": null
+    },
+    "status": "approved",
+    "rejectionReason": null,
+    "submittedAt": "2026-10-16T05:50:00+02:00",
+    "reviewedAt": "2026-10-16T18:50:00+02:00",
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-16T05:50:00+02:00",
+    "updatedAt": "2026-10-16T05:50:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-008",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-004",
+    "driverId": "drv-001",
+    "vehicleId": "veh-001",
+    "category": "accommodation",
+    "amount": {
+      "amountMinor": 350000,
+      "currency": "MZN"
+    },
+    "transactionDate": "2026-10-16T21:00:00+02:00",
+    "supplier": "Pensão Rio dos Bons Sinais",
+    "description": "Pernoita em Quelimane",
+    "odometerKm": null,
+    "fuel": null,
+    "receipt": {
+      "id": "att-exp-008",
+      "kind": "receipt",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 240000,
+      "createdAt": "2026-10-16T21:05:00+02:00",
+      "storage": "remote",
+      "path": null
+    },
+    "status": "rejected",
+    "rejectionReason": "Recibo ilegível. Por favor fotografe novamente o recibo original.",
+    "submittedAt": "2026-10-16T21:00:00+02:00",
+    "reviewedAt": "2026-10-16T18:00:00+02:00",
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-16T21:00:00+02:00",
+    "updatedAt": "2026-10-16T21:00:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-009",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-004",
+    "driverId": "drv-001",
+    "vehicleId": "veh-001",
+    "category": "parking",
+    "amount": {
+      "amountMinor": 30000,
+      "currency": "MZN"
+    },
+    "transactionDate": "2026-10-16T20:30:00+02:00",
+    "supplier": "Parque de camiões de Quelimane",
+    "description": "Estacionamento nocturno",
+    "odometerKm": null,
+    "fuel": null,
+    "receipt": null,
+    "status": "underReview",
+    "rejectionReason": null,
+    "submittedAt": "2026-10-16T20:30:00+02:00",
+    "reviewedAt": null,
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-16T20:30:00+02:00",
+    "updatedAt": "2026-10-16T20:30:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-010",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-007",
+    "driverId": "drv-001",
+    "vehicleId": "veh-003",
+    "category": "fuel",
+    "amount": {
+      "amountMinor": 24300,
+      "currency": "USD"
+    },
+    "transactionDate": "2026-10-07T16:00:00+02:00",
+    "supplier": "Fuel station Mutare",
+    "description": "Abastecimento no Zimbabué",
+    "odometerKm": 655770,
+    "fuel": {
+      "litres": 150,
+      "pricePerLitre": {
+        "amountMinor": 162,
+        "currency": "USD"
+      },
+      "station": "Fuel station Mutare"
+    },
+    "receipt": {
+      "id": "att-exp-010",
+      "kind": "receipt",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 240000,
+      "createdAt": "2026-10-07T16:02:00+02:00",
+      "storage": "remote",
+      "path": null
+    },
+    "status": "approved",
+    "rejectionReason": null,
+    "submittedAt": "2026-10-07T16:00:00+02:00",
+    "reviewedAt": "2026-10-07T18:00:00+02:00",
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-07T16:00:00+02:00",
+    "updatedAt": "2026-10-07T16:00:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-011",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-007",
+    "driverId": "drv-001",
+    "vehicleId": "veh-003",
+    "category": "tolls",
+    "amount": {
+      "amountMinor": 1000,
+      "currency": "USD"
+    },
+    "transactionDate": "2026-10-07T15:45:00+02:00",
+    "supplier": "Portagem rodoviária (ZW)",
+    "description": "Portagem Forbes–Mutare",
+    "odometerKm": null,
+    "fuel": null,
+    "receipt": {
+      "id": "att-exp-011",
+      "kind": "receipt",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 240000,
+      "createdAt": "2026-10-07T15:46:00+02:00",
+      "storage": "remote",
+      "path": null
+    },
+    "status": "approved",
+    "rejectionReason": null,
+    "submittedAt": "2026-10-07T15:45:00+02:00",
+    "reviewedAt": "2026-10-07T18:45:00+02:00",
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-07T15:45:00+02:00",
+    "updatedAt": "2026-10-07T15:45:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-012",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-007",
+    "driverId": "drv-001",
+    "vehicleId": "veh-003",
+    "category": "repairs",
+    "amount": {
+      "amountMinor": 2500,
+      "currency": "USD"
+    },
+    "transactionDate": "2026-10-07T10:40:00+02:00",
+    "supplier": "Borracharia Vanduzi",
+    "description": "Reparação de furo — pneu do reboque",
+    "odometerKm": null,
+    "fuel": null,
+    "receipt": {
+      "id": "att-exp-012",
+      "kind": "receipt",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 240000,
+      "createdAt": "2026-10-07T10:45:00+02:00",
+      "storage": "remote",
+      "path": null
+    },
+    "status": "approved",
+    "rejectionReason": null,
+    "submittedAt": "2026-10-07T10:40:00+02:00",
+    "reviewedAt": "2026-10-07T18:40:00+02:00",
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-07T10:40:00+02:00",
+    "updatedAt": "2026-10-07T10:40:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-014",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-009",
+    "driverId": "drv-002",
+    "vehicleId": "veh-002",
+    "category": "fuel",
+    "amount": {
+      "amountMinor": 2225000,
+      "currency": "MZN"
+    },
+    "transactionDate": "2026-10-20T06:20:00+02:00",
+    "supplier": "Posto Munhava",
+    "description": "Abastecimento gasóleo",
+    "odometerKm": 267692,
+    "fuel": {
+      "litres": 250,
+      "pricePerLitre": {
+        "amountMinor": 8900,
+        "currency": "MZN"
+      },
+      "station": "Posto Munhava"
+    },
+    "receipt": {
+      "id": "att-exp-014",
+      "kind": "receipt",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 240000,
+      "createdAt": "2026-10-20T06:22:00+02:00",
+      "storage": "remote",
+      "path": null
+    },
+    "status": "approved",
+    "rejectionReason": null,
+    "submittedAt": "2026-10-20T06:20:00+02:00",
+    "reviewedAt": "2026-10-20T18:20:00+02:00",
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-20T06:20:00+02:00",
+    "updatedAt": "2026-10-20T06:20:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-015",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-009",
+    "driverId": "drv-002",
+    "vehicleId": "veh-002",
+    "category": "allowance",
+    "amount": {
+      "amountMinor": 125000,
+      "currency": "MZN"
+    },
+    "transactionDate": "2026-10-20T12:30:00+02:00",
+    "supplier": "Transportes Pungwe",
+    "description": "Subsídio de refeição",
+    "odometerKm": null,
+    "fuel": null,
+    "receipt": null,
+    "status": "approved",
+    "rejectionReason": null,
+    "submittedAt": "2026-10-20T12:30:00+02:00",
+    "reviewedAt": "2026-10-20T18:30:00+02:00",
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-20T12:30:00+02:00",
+    "updatedAt": "2026-10-20T12:30:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-016",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-010",
+    "driverId": "drv-002",
+    "vehicleId": "veh-002",
+    "category": "loading",
+    "amount": {
+      "amountMinor": 200000,
+      "currency": "MZN"
+    },
+    "transactionDate": "2026-10-17T06:10:00+02:00",
+    "supplier": "Carregadores Manga",
+    "description": "Carregamento de paletes",
+    "odometerKm": null,
+    "fuel": null,
+    "receipt": null,
+    "status": "rejected",
+    "rejectionReason": "Carregamento incluído no contrato do cliente — despesa não reembolsável.",
+    "submittedAt": "2026-10-17T06:10:00+02:00",
+    "reviewedAt": "2026-10-17T18:10:00+02:00",
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-17T06:10:00+02:00",
+    "updatedAt": "2026-10-17T06:10:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-017",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-010",
+    "driverId": "drv-002",
+    "vehicleId": "veh-002",
+    "category": "tolls",
+    "amount": {
+      "amountMinor": 25000,
+      "currency": "MZN"
+    },
+    "transactionDate": "2026-10-17T07:10:00+02:00",
+    "supplier": "Portagem de Dondo",
+    "description": "Portagem EN6",
+    "odometerKm": null,
+    "fuel": null,
+    "receipt": null,
+    "status": "submitted",
+    "rejectionReason": null,
+    "submittedAt": "2026-10-17T07:10:00+02:00",
+    "reviewedAt": null,
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-17T07:10:00+02:00",
+    "updatedAt": "2026-10-17T07:10:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-018",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-008",
+    "driverId": "drv-002",
+    "vehicleId": "veh-002",
+    "category": "parking",
+    "amount": {
+      "amountMinor": 15000,
+      "currency": "MZN"
+    },
+    "transactionDate": "2026-10-25T06:05:00+02:00",
+    "supplier": "Parque da Serração de Dondo",
+    "description": "Estacionamento durante carregamento",
+    "odometerKm": null,
+    "fuel": null,
+    "receipt": null,
+    "status": "submitted",
+    "rejectionReason": null,
+    "submittedAt": "2026-10-25T06:05:00+02:00",
+    "reviewedAt": null,
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-25T06:05:00+02:00",
+    "updatedAt": "2026-10-25T06:05:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-019",
+    "organizationId": "org-lumbo",
+    "tripId": "trp-011",
+    "driverId": "drv-003",
+    "vehicleId": "veh-004",
+    "category": "fuel",
+    "amount": {
+      "amountMinor": 2492000,
+      "currency": "MZN"
+    },
+    "transactionDate": "2026-10-22T06:30:00+02:00",
+    "supplier": "Bomba do Porto de Nacala",
+    "description": "Abastecimento gasóleo",
+    "odometerKm": 300962,
+    "fuel": {
+      "litres": 280,
+      "pricePerLitre": {
+        "amountMinor": 8900,
+        "currency": "MZN"
+      },
+      "station": "Bomba do Porto de Nacala"
+    },
+    "receipt": {
+      "id": "att-exp-019",
+      "kind": "receipt",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 240000,
+      "createdAt": "2026-10-22T06:33:00+02:00",
+      "storage": "remote",
+      "path": null
+    },
+    "status": "approved",
+    "rejectionReason": null,
+    "submittedAt": "2026-10-22T06:30:00+02:00",
+    "reviewedAt": "2026-10-22T18:30:00+02:00",
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-22T06:30:00+02:00",
+    "updatedAt": "2026-10-22T06:30:00+02:00",
+    "version": 2
+  },
+  {
+    "id": "exp-020",
+    "organizationId": "org-lumbo",
+    "tripId": "trp-012",
+    "driverId": "drv-003",
+    "vehicleId": "veh-004",
+    "category": "fuel",
+    "amount": {
+      "amountMinor": 2640000,
+      "currency": "MZN"
+    },
+    "transactionDate": "2026-10-25T08:55:00+02:00",
+    "supplier": "Bomba de Nampula — EN8",
+    "description": "Abastecimento gasóleo",
+    "odometerKm": null,
+    "fuel": {
+      "litres": 300,
+      "pricePerLitre": {
+        "amountMinor": 8800,
+        "currency": "MZN"
+      },
+      "station": "Bomba de Nampula — EN8"
+    },
+    "receipt": {
+      "id": "att-exp-020",
+      "kind": "receipt",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 240000,
+      "createdAt": "2026-10-25T08:57:00+02:00",
+      "storage": "remote",
+      "path": null
+    },
+    "status": "submitted",
+    "rejectionReason": null,
+    "submittedAt": "2026-10-25T08:55:00+02:00",
+    "reviewedAt": null,
+    "reviewIsDemo": false,
+    "createdAt": "2026-10-25T08:55:00+02:00",
+    "updatedAt": "2026-10-25T08:55:00+02:00",
+    "version": 2
+  }
+]

@@ -1,0 +1,11 @@
+<div class="toasts" aria-live="polite" aria-atomic="false">
+  @for (toast of toasts.toasts(); track toast.id) {
+    <div class="toast" [class]="'toast toast--' + toast.tone" role="status">
+      <app-icon [name]="icons[toast.tone]" [size]="18" />
+      <span class="toast__text">{{ toast.messageKey | translate: toast.params }}</span>
+      <button type="button" class="icon-btn toast__close" [attr.aria-label]="'common.actions.dismiss' | translate" (click)="toasts.dismiss(toast.id)">
+        <app-icon name="close" [size]="16" />
+      </button>
+    </div>
+  }
+</div>

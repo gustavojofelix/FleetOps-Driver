@@ -1,0 +1,1210 @@
+[
+  {
+    "trailerId": "trl-001",
+    "resumeStatus": null,
+    "actualDeparture": "2026-10-25T05:42:00+02:00",
+    "actualArrival": null,
+    "completedAt": null,
+    "instructions": [
+      "Apresentar a guia de transporte na portaria do armazém em Moatize.",
+      "Selos dos contentores devem estar intactos na entrega — fotografar antes de abrir.",
+      "Contacto no destino: receção do armazém (turno da tarde)."
+    ],
+    "requiredDocumentTypes": [
+      "drivingLicence",
+      "vehicleRegistration",
+      "insurance",
+      "roadworthiness",
+      "cargoManifest"
+    ],
+    "requiresPreTripInspection": true,
+    "crossBorder": false,
+    "plannedDistanceKm": 590,
+    "budget": {
+      "fuel": {
+        "amountMinor": 3800000,
+        "currency": "MZN"
+      },
+      "tolls": {
+        "amountMinor": 150000,
+        "currency": "MZN"
+      },
+      "allowances": {
+        "amountMinor": 250000,
+        "currency": "MZN"
+      }
+    },
+    "startOdometerKm": 412380,
+    "endOdometerKm": null,
+    "declineRequest": null,
+    "inspectionOverride": null,
+    "cancellationReason": null,
+    "id": "trp-001",
+    "organizationId": "org-pungwe",
+    "reference": "FO-2026-0412",
+    "driverId": "drv-001",
+    "vehicleId": "veh-001",
+    "customerName": "Mineração Zambeze, Lda.",
+    "status": "inTransit",
+    "cargo": {
+      "description": "Peças sobressalentes para equipamento mineiro (2 × contentor 20 pés)",
+      "weightKg": 21400,
+      "hazardous": false,
+      "containerNumbers": [
+        "MSKU 482193-0",
+        "TGHU 771205-4"
+      ],
+      "sealNumbers": [
+        "SL-889120",
+        "SL-889121"
+      ],
+      "lines": [
+        {
+          "id": "cl-001-1",
+          "description": "Contentor MSKU 482193-0 — peças de transmissão",
+          "unit": "contentor",
+          "quantity": 1
+        },
+        {
+          "id": "cl-001-2",
+          "description": "Contentor TGHU 771205-4 — filtros e rolamentos",
+          "unit": "contentor",
+          "quantity": 1
+        }
+      ]
+    },
+    "stops": [
+      {
+        "id": "stp-001-1",
+        "sequence": 1,
+        "type": "pickup",
+        "name": "Porto da Beira — Terminal de Contentores",
+        "city": "Beira",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-25T05:30:00+02:00",
+        "actualArrival": "2026-10-25T05:10:00+02:00",
+        "actualDeparture": "2026-10-25T05:42:00+02:00",
+        "status": "departed"
+      },
+      {
+        "id": "stp-001-2",
+        "sequence": 2,
+        "type": "fuel",
+        "name": "Bomba de combustível de Inchope",
+        "city": "Inchope",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-25T08:15:00+02:00",
+        "actualArrival": "2026-10-25T08:31:00+02:00",
+        "actualDeparture": "2026-10-25T09:02:00+02:00",
+        "status": "departed"
+      },
+      {
+        "id": "stp-001-3",
+        "sequence": 3,
+        "type": "rest",
+        "name": "Paragem de descanso de Catandica",
+        "city": "Catandica",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-25T11:30:00+02:00",
+        "actualArrival": null,
+        "actualDeparture": null,
+        "status": "pending"
+      },
+      {
+        "id": "stp-001-4",
+        "sequence": 4,
+        "type": "delivery",
+        "name": "Armazém Mineração Zambeze — Moatize",
+        "city": "Tete",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-25T17:30:00+02:00",
+        "actualArrival": null,
+        "actualDeparture": null,
+        "status": "pending"
+      }
+    ],
+    "plannedDeparture": "2026-10-25T05:30:00+02:00",
+    "plannedArrival": "2026-10-25T17:30:00+02:00",
+    "createdAt": "2026-10-23T14:10:00+02:00",
+    "updatedAt": "2026-10-25T09:02:00+02:00",
+    "version": 7
+  },
+  {
+    "trailerId": "trl-001",
+    "resumeStatus": null,
+    "actualDeparture": null,
+    "actualArrival": null,
+    "completedAt": null,
+    "instructions": [
+      "Desembaraço aduaneiro tratado pelo despachante em Machipanda — levar cópia da factura comercial.",
+      "Proibido pernoitar na zona fronteiriça."
+    ],
+    "requiredDocumentTypes": [
+      "drivingLicence",
+      "vehicleRegistration",
+      "insurance",
+      "roadworthiness",
+      "crossBorderPermit",
+      "cargoManifest"
+    ],
+    "requiresPreTripInspection": true,
+    "crossBorder": true,
+    "plannedDistanceKm": 560,
+    "budget": {
+      "fuel": {
+        "amountMinor": 3400000,
+        "currency": "MZN"
+      },
+      "tolls": {
+        "amountMinor": 3000,
+        "currency": "USD"
+      },
+      "allowances": {
+        "amountMinor": 350000,
+        "currency": "MZN"
+      }
+    },
+    "startOdometerKm": null,
+    "endOdometerKm": null,
+    "declineRequest": null,
+    "inspectionOverride": null,
+    "cancellationReason": null,
+    "id": "trp-002",
+    "organizationId": "org-pungwe",
+    "reference": "FO-2026-0418",
+    "driverId": "drv-001",
+    "vehicleId": "veh-001",
+    "customerName": "Agro Manica Comercial",
+    "status": "assigned",
+    "cargo": {
+      "description": "Fertilizante NPK em sacos de 50 kg",
+      "weightKg": 30000,
+      "hazardous": false,
+      "containerNumbers": [],
+      "sealNumbers": [],
+      "lines": [
+        {
+          "id": "cl-002-1",
+          "description": "Sacos de fertilizante NPK 12-24-12 (50 kg)",
+          "unit": "saco",
+          "quantity": 600
+        }
+      ]
+    },
+    "stops": [
+      {
+        "id": "stp-002-1",
+        "sequence": 1,
+        "type": "pickup",
+        "name": "Armazém Munhava",
+        "city": "Beira",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-27T06:00:00+02:00",
+        "actualArrival": null,
+        "actualDeparture": null,
+        "status": "pending"
+      },
+      {
+        "id": "stp-002-2",
+        "sequence": 2,
+        "type": "border",
+        "name": "Fronteira de Machipanda / Forbes",
+        "city": "Machipanda",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-27T13:00:00+02:00",
+        "actualArrival": null,
+        "actualDeparture": null,
+        "status": "pending"
+      },
+      {
+        "id": "stp-002-3",
+        "sequence": 3,
+        "type": "delivery",
+        "name": "Agro Manica — Armazém de Msasa",
+        "city": "Harare",
+        "countryCode": "ZW",
+        "plannedArrival": "2026-10-27T19:00:00+02:00",
+        "actualArrival": null,
+        "actualDeparture": null,
+        "status": "pending"
+      }
+    ],
+    "plannedDeparture": "2026-10-27T06:00:00+02:00",
+    "plannedArrival": "2026-10-27T19:00:00+02:00",
+    "createdAt": "2026-10-24T16:45:00+02:00",
+    "updatedAt": "2026-10-24T16:45:00+02:00",
+    "version": 1
+  },
+  {
+    "trailerId": "trl-002",
+    "resumeStatus": null,
+    "actualDeparture": "2026-10-21T07:20:00+02:00",
+    "actualArrival": "2026-10-21T11:48:00+02:00",
+    "completedAt": "2026-10-21T13:55:00+02:00",
+    "instructions": [],
+    "requiredDocumentTypes": [
+      "drivingLicence",
+      "vehicleRegistration",
+      "insurance",
+      "roadworthiness"
+    ],
+    "requiresPreTripInspection": true,
+    "crossBorder": false,
+    "plannedDistanceKm": 175,
+    "budget": {
+      "fuel": {
+        "amountMinor": 1600000,
+        "currency": "MZN"
+      },
+      "tolls": {
+        "amountMinor": 50000,
+        "currency": "MZN"
+      },
+      "allowances": {
+        "amountMinor": 125000,
+        "currency": "MZN"
+      }
+    },
+    "startOdometerKm": 411920,
+    "endOdometerKm": 412108,
+    "declineRequest": null,
+    "inspectionOverride": null,
+    "cancellationReason": null,
+    "id": "trp-003",
+    "organizationId": "org-pungwe",
+    "reference": "FO-2026-0399",
+    "driverId": "drv-001",
+    "vehicleId": "veh-001",
+    "customerName": "Cimentos do Centro, S.A.",
+    "status": "completed",
+    "cargo": {
+      "description": "Cimento Portland em sacos de 50 kg",
+      "weightKg": 30000,
+      "hazardous": false,
+      "containerNumbers": [],
+      "sealNumbers": [],
+      "lines": [
+        {
+          "id": "cl-003-1",
+          "description": "Sacos de cimento 42,5N (50 kg)",
+          "unit": "saco",
+          "quantity": 600
+        }
+      ]
+    },
+    "stops": [
+      {
+        "id": "stp-003-1",
+        "sequence": 1,
+        "type": "pickup",
+        "name": "Fábrica de Cimento — Dondo",
+        "city": "Dondo",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-21T06:00:00+02:00",
+        "actualArrival": "2026-10-21T05:50:00+02:00",
+        "actualDeparture": "2026-10-21T07:20:00+02:00",
+        "status": "departed"
+      },
+      {
+        "id": "stp-003-2",
+        "sequence": 2,
+        "type": "delivery",
+        "name": "Depósito Cimentos do Centro — Chimoio",
+        "city": "Chimoio",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-21T11:30:00+02:00",
+        "actualArrival": "2026-10-21T11:48:00+02:00",
+        "actualDeparture": "2026-10-21T13:40:00+02:00",
+        "status": "departed"
+      }
+    ],
+    "plannedDeparture": "2026-10-21T06:00:00+02:00",
+    "plannedArrival": "2026-10-21T11:30:00+02:00",
+    "createdAt": "2026-10-19T10:00:00+02:00",
+    "updatedAt": "2026-10-21T13:55:00+02:00",
+    "version": 9
+  },
+  {
+    "trailerId": "trl-003",
+    "resumeStatus": null,
+    "actualDeparture": "2026-10-16T06:30:00+02:00",
+    "actualArrival": "2026-10-16T17:40:00+02:00",
+    "completedAt": "2026-10-16T19:20:00+02:00",
+    "instructions": [],
+    "requiredDocumentTypes": [
+      "drivingLicence",
+      "vehicleRegistration",
+      "insurance",
+      "roadworthiness"
+    ],
+    "requiresPreTripInspection": true,
+    "crossBorder": false,
+    "plannedDistanceKm": 470,
+    "budget": {
+      "fuel": {
+        "amountMinor": 3000000,
+        "currency": "MZN"
+      },
+      "tolls": {
+        "amountMinor": 100000,
+        "currency": "MZN"
+      },
+      "allowances": {
+        "amountMinor": 250000,
+        "currency": "MZN"
+      }
+    },
+    "startOdometerKm": 410870,
+    "endOdometerKm": 411360,
+    "declineRequest": null,
+    "inspectionOverride": null,
+    "cancellationReason": null,
+    "id": "trp-004",
+    "organizationId": "org-pungwe",
+    "reference": "FO-2026-0385",
+    "driverId": "drv-001",
+    "vehicleId": "veh-001",
+    "customerName": "Zambézia Retalho, Lda.",
+    "status": "completed",
+    "cargo": {
+      "description": "Bens alimentares paletizados (arroz e óleo)",
+      "weightKg": 26500,
+      "hazardous": false,
+      "containerNumbers": [],
+      "sealNumbers": [
+        "SL-870044"
+      ],
+      "lines": [
+        {
+          "id": "cl-004-1",
+          "description": "Paletes de arroz (25 kg × 40)",
+          "unit": "palete",
+          "quantity": 18
+        },
+        {
+          "id": "cl-004-2",
+          "description": "Paletes de óleo alimentar (caixas 12 × 1 L)",
+          "unit": "palete",
+          "quantity": 8
+        }
+      ]
+    },
+    "stops": [
+      {
+        "id": "stp-004-1",
+        "sequence": 1,
+        "type": "pickup",
+        "name": "Centro de Distribuição Manga",
+        "city": "Beira",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-16T05:00:00+02:00",
+        "actualArrival": "2026-10-16T04:45:00+02:00",
+        "actualDeparture": "2026-10-16T06:30:00+02:00",
+        "status": "departed"
+      },
+      {
+        "id": "stp-004-2",
+        "sequence": 2,
+        "type": "rest",
+        "name": "Caia — travessia do Zambeze",
+        "city": "Caia",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-16T11:00:00+02:00",
+        "actualArrival": "2026-10-16T11:20:00+02:00",
+        "actualDeparture": "2026-10-16T12:05:00+02:00",
+        "status": "departed"
+      },
+      {
+        "id": "stp-004-3",
+        "sequence": 3,
+        "type": "delivery",
+        "name": "Armazém Zambézia Retalho",
+        "city": "Quelimane",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-16T17:00:00+02:00",
+        "actualArrival": "2026-10-16T17:40:00+02:00",
+        "actualDeparture": "2026-10-16T19:10:00+02:00",
+        "status": "departed"
+      }
+    ],
+    "plannedDeparture": "2026-10-16T05:00:00+02:00",
+    "plannedArrival": "2026-10-16T17:00:00+02:00",
+    "createdAt": "2026-10-14T09:30:00+02:00",
+    "updatedAt": "2026-10-16T19:20:00+02:00",
+    "version": 10
+  },
+  {
+    "trailerId": "trl-001",
+    "resumeStatus": null,
+    "actualDeparture": null,
+    "actualArrival": null,
+    "completedAt": null,
+    "instructions": [],
+    "requiredDocumentTypes": [
+      "drivingLicence",
+      "vehicleRegistration",
+      "insurance",
+      "roadworthiness"
+    ],
+    "requiresPreTripInspection": true,
+    "crossBorder": false,
+    "plannedDistanceKm": 590,
+    "budget": {
+      "fuel": null,
+      "tolls": null,
+      "allowances": null
+    },
+    "startOdometerKm": null,
+    "endOdometerKm": null,
+    "declineRequest": null,
+    "inspectionOverride": null,
+    "cancellationReason": "Cliente adiou o levantamento do contentor no porto.",
+    "id": "trp-005",
+    "organizationId": "org-pungwe",
+    "reference": "FO-2026-0371",
+    "driverId": "drv-001",
+    "vehicleId": "veh-001",
+    "customerName": "Mineração Zambeze, Lda.",
+    "status": "cancelled",
+    "cargo": {
+      "description": "Contentor 40 pés — equipamento de perfuração",
+      "weightKg": 24000,
+      "hazardous": false,
+      "containerNumbers": [
+        "CMAU 330918-2"
+      ],
+      "sealNumbers": [],
+      "lines": [
+        {
+          "id": "cl-005-1",
+          "description": "Contentor CMAU 330918-2",
+          "unit": "contentor",
+          "quantity": 1
+        }
+      ]
+    },
+    "stops": [
+      {
+        "id": "stp-005-1",
+        "sequence": 1,
+        "type": "pickup",
+        "name": "Porto da Beira — Terminal de Contentores",
+        "city": "Beira",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-13T06:00:00+02:00",
+        "actualArrival": null,
+        "actualDeparture": null,
+        "status": "pending"
+      },
+      {
+        "id": "stp-005-2",
+        "sequence": 2,
+        "type": "delivery",
+        "name": "Armazém Mineração Zambeze — Moatize",
+        "city": "Tete",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-13T18:00:00+02:00",
+        "actualArrival": null,
+        "actualDeparture": null,
+        "status": "pending"
+      }
+    ],
+    "plannedDeparture": "2026-10-13T06:00:00+02:00",
+    "plannedArrival": "2026-10-13T18:00:00+02:00",
+    "createdAt": "2026-10-10T11:00:00+02:00",
+    "updatedAt": "2026-10-12T15:30:00+02:00",
+    "version": 3
+  },
+  {
+    "trailerId": "trl-003",
+    "resumeStatus": null,
+    "actualDeparture": null,
+    "actualArrival": null,
+    "completedAt": null,
+    "instructions": [
+      "Carga de exportação: os documentos de exportação seguem em envelope selado.",
+      "Portagens na África do Sul pagas em ZAR — guardar todos os recibos."
+    ],
+    "requiredDocumentTypes": [
+      "drivingLicence",
+      "vehicleRegistration",
+      "insurance",
+      "roadworthiness",
+      "crossBorderPermit",
+      "cargoManifest"
+    ],
+    "requiresPreTripInspection": true,
+    "crossBorder": true,
+    "plannedDistanceKm": 1580,
+    "budget": {
+      "fuel": {
+        "amountMinor": 9200000,
+        "currency": "MZN"
+      },
+      "tolls": {
+        "amountMinor": 240000,
+        "currency": "ZAR"
+      },
+      "allowances": {
+        "amountMinor": 750000,
+        "currency": "MZN"
+      }
+    },
+    "startOdometerKm": null,
+    "endOdometerKm": null,
+    "declineRequest": null,
+    "inspectionOverride": null,
+    "cancellationReason": null,
+    "id": "trp-006",
+    "organizationId": "org-pungwe",
+    "reference": "FO-2026-0420",
+    "driverId": "drv-001",
+    "vehicleId": "veh-001",
+    "customerName": "Distribuidora Austral (Pty) Ltd",
+    "status": "accepted",
+    "cargo": {
+      "description": "Castanha de caju processada em caixas",
+      "weightKg": 18000,
+      "hazardous": false,
+      "containerNumbers": [],
+      "sealNumbers": [],
+      "lines": [
+        {
+          "id": "cl-006-1",
+          "description": "Caixas de castanha de caju (10 kg)",
+          "unit": "caixa",
+          "quantity": 1800
+        }
+      ]
+    },
+    "stops": [
+      {
+        "id": "stp-006-1",
+        "sequence": 1,
+        "type": "pickup",
+        "name": "Armazém Munhava",
+        "city": "Beira",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-30T04:30:00+02:00",
+        "actualArrival": null,
+        "actualDeparture": null,
+        "status": "pending"
+      },
+      {
+        "id": "stp-006-2",
+        "sequence": 2,
+        "type": "rest",
+        "name": "Paragem de Vilanculos",
+        "city": "Vilanculos",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-30T13:00:00+02:00",
+        "actualArrival": null,
+        "actualDeparture": null,
+        "status": "pending"
+      },
+      {
+        "id": "stp-006-3",
+        "sequence": 3,
+        "type": "rest",
+        "name": "Parque de camiões da Machava",
+        "city": "Maputo",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-31T10:00:00+02:00",
+        "actualArrival": null,
+        "actualDeparture": null,
+        "status": "pending"
+      },
+      {
+        "id": "stp-006-4",
+        "sequence": 4,
+        "type": "border",
+        "name": "Fronteira de Ressano Garcia / Lebombo",
+        "city": "Ressano Garcia",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-31T14:00:00+02:00",
+        "actualArrival": null,
+        "actualDeparture": null,
+        "status": "pending"
+      },
+      {
+        "id": "stp-006-5",
+        "sequence": 5,
+        "type": "delivery",
+        "name": "Distribuidora Austral — City Deep",
+        "city": "Johannesburg",
+        "countryCode": "ZA",
+        "plannedArrival": "2026-11-01T09:00:00+02:00",
+        "actualArrival": null,
+        "actualDeparture": null,
+        "status": "pending"
+      }
+    ],
+    "plannedDeparture": "2026-10-30T04:30:00+02:00",
+    "plannedArrival": "2026-11-01T09:00:00+02:00",
+    "createdAt": "2026-10-22T08:20:00+02:00",
+    "updatedAt": "2026-10-24T18:05:00+02:00",
+    "version": 3
+  },
+  {
+    "trailerId": "trl-002",
+    "resumeStatus": null,
+    "actualDeparture": "2026-10-07T06:45:00+02:00",
+    "actualArrival": "2026-10-07T16:55:00+02:00",
+    "completedAt": "2026-10-07T18:20:00+02:00",
+    "instructions": [],
+    "requiredDocumentTypes": [
+      "drivingLicence",
+      "vehicleRegistration",
+      "insurance",
+      "roadworthiness",
+      "crossBorderPermit",
+      "cargoManifest"
+    ],
+    "requiresPreTripInspection": true,
+    "crossBorder": true,
+    "plannedDistanceKm": 300,
+    "budget": {
+      "fuel": {
+        "amountMinor": 2100000,
+        "currency": "MZN"
+      },
+      "tolls": {
+        "amountMinor": 2000,
+        "currency": "USD"
+      },
+      "allowances": {
+        "amountMinor": 250000,
+        "currency": "MZN"
+      }
+    },
+    "startOdometerKm": 655480,
+    "endOdometerKm": 655782,
+    "declineRequest": null,
+    "inspectionOverride": null,
+    "cancellationReason": null,
+    "id": "trp-007",
+    "organizationId": "org-pungwe",
+    "reference": "FO-2026-0360",
+    "driverId": "drv-001",
+    "vehicleId": "veh-003",
+    "customerName": "Mutare Hardware (Pvt) Ltd",
+    "status": "completed",
+    "cargo": {
+      "description": "Varão de aço para construção",
+      "weightKg": 28000,
+      "hazardous": false,
+      "containerNumbers": [],
+      "sealNumbers": [],
+      "lines": [
+        {
+          "id": "cl-007-1",
+          "description": "Feixes de varão de aço 12 mm",
+          "unit": "feixe",
+          "quantity": 56
+        }
+      ]
+    },
+    "stops": [
+      {
+        "id": "stp-007-1",
+        "sequence": 1,
+        "type": "pickup",
+        "name": "Armazém Munhava",
+        "city": "Beira",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-07T05:30:00+02:00",
+        "actualArrival": "2026-10-07T05:20:00+02:00",
+        "actualDeparture": "2026-10-07T06:45:00+02:00",
+        "status": "departed"
+      },
+      {
+        "id": "stp-007-2",
+        "sequence": 2,
+        "type": "border",
+        "name": "Fronteira de Machipanda / Forbes",
+        "city": "Machipanda",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-07T11:30:00+02:00",
+        "actualArrival": "2026-10-07T11:50:00+02:00",
+        "actualDeparture": "2026-10-07T15:20:00+02:00",
+        "status": "departed"
+      },
+      {
+        "id": "stp-007-3",
+        "sequence": 3,
+        "type": "delivery",
+        "name": "Mutare Hardware — Sakubva",
+        "city": "Mutare",
+        "countryCode": "ZW",
+        "plannedArrival": "2026-10-07T16:30:00+02:00",
+        "actualArrival": "2026-10-07T16:55:00+02:00",
+        "actualDeparture": "2026-10-07T18:10:00+02:00",
+        "status": "departed"
+      }
+    ],
+    "plannedDeparture": "2026-10-07T05:30:00+02:00",
+    "plannedArrival": "2026-10-07T16:30:00+02:00",
+    "createdAt": "2026-10-05T13:00:00+02:00",
+    "updatedAt": "2026-10-07T18:20:00+02:00",
+    "version": 11
+  },
+  {
+    "trailerId": "trl-002",
+    "resumeStatus": null,
+    "actualDeparture": null,
+    "actualArrival": null,
+    "completedAt": null,
+    "instructions": [
+      "Carga deve ser amarrada com cintas em cada fardo."
+    ],
+    "requiredDocumentTypes": [
+      "drivingLicence",
+      "vehicleRegistration",
+      "insurance",
+      "roadworthiness"
+    ],
+    "requiresPreTripInspection": true,
+    "crossBorder": false,
+    "plannedDistanceKm": 175,
+    "budget": {
+      "fuel": {
+        "amountMinor": 1550000,
+        "currency": "MZN"
+      },
+      "tolls": {
+        "amountMinor": 50000,
+        "currency": "MZN"
+      },
+      "allowances": {
+        "amountMinor": 125000,
+        "currency": "MZN"
+      }
+    },
+    "startOdometerKm": null,
+    "endOdometerKm": null,
+    "declineRequest": null,
+    "inspectionOverride": null,
+    "cancellationReason": null,
+    "id": "trp-008",
+    "organizationId": "org-pungwe",
+    "reference": "FO-2026-0416",
+    "driverId": "drv-002",
+    "vehicleId": "veh-002",
+    "customerName": "Madeiras de Manica, Lda.",
+    "status": "inspectionRequired",
+    "cargo": {
+      "description": "Madeira serrada (eucalipto)",
+      "weightKg": 27000,
+      "hazardous": false,
+      "containerNumbers": [],
+      "sealNumbers": [],
+      "lines": [
+        {
+          "id": "cl-008-1",
+          "description": "Fardos de madeira serrada",
+          "unit": "fardo",
+          "quantity": 40
+        }
+      ]
+    },
+    "stops": [
+      {
+        "id": "stp-008-1",
+        "sequence": 1,
+        "type": "pickup",
+        "name": "Serração de Dondo",
+        "city": "Dondo",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-25T07:00:00+02:00",
+        "actualArrival": null,
+        "actualDeparture": null,
+        "status": "pending"
+      },
+      {
+        "id": "stp-008-2",
+        "sequence": 2,
+        "type": "delivery",
+        "name": "Estaleiro Madeiras de Manica",
+        "city": "Chimoio",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-25T12:30:00+02:00",
+        "actualArrival": null,
+        "actualDeparture": null,
+        "status": "pending"
+      }
+    ],
+    "plannedDeparture": "2026-10-25T07:00:00+02:00",
+    "plannedArrival": "2026-10-25T12:30:00+02:00",
+    "createdAt": "2026-10-23T17:00:00+02:00",
+    "updatedAt": "2026-10-25T06:40:00+02:00",
+    "version": 4
+  },
+  {
+    "trailerId": "trl-002",
+    "resumeStatus": null,
+    "actualDeparture": "2026-10-20T07:05:00+02:00",
+    "actualArrival": "2026-10-20T12:10:00+02:00",
+    "completedAt": "2026-10-20T13:40:00+02:00",
+    "instructions": [],
+    "requiredDocumentTypes": [
+      "drivingLicence",
+      "vehicleRegistration",
+      "insurance",
+      "roadworthiness"
+    ],
+    "requiresPreTripInspection": true,
+    "crossBorder": false,
+    "plannedDistanceKm": 200,
+    "budget": {
+      "fuel": {
+        "amountMinor": 1700000,
+        "currency": "MZN"
+      },
+      "tolls": {
+        "amountMinor": 50000,
+        "currency": "MZN"
+      },
+      "allowances": {
+        "amountMinor": 125000,
+        "currency": "MZN"
+      }
+    },
+    "startOdometerKm": 267690,
+    "endOdometerKm": 267895,
+    "declineRequest": null,
+    "inspectionOverride": null,
+    "cancellationReason": null,
+    "id": "trp-009",
+    "organizationId": "org-pungwe",
+    "reference": "FO-2026-0402",
+    "driverId": "drv-002",
+    "vehicleId": "veh-002",
+    "customerName": "Cimentos do Centro, S.A.",
+    "status": "completed",
+    "cargo": {
+      "description": "Varão e rede electrossoldada",
+      "weightKg": 24500,
+      "hazardous": false,
+      "containerNumbers": [],
+      "sealNumbers": [],
+      "lines": [
+        {
+          "id": "cl-009-1",
+          "description": "Rolos de rede electrossoldada",
+          "unit": "rolo",
+          "quantity": 120
+        }
+      ]
+    },
+    "stops": [
+      {
+        "id": "stp-009-1",
+        "sequence": 1,
+        "type": "pickup",
+        "name": "Armazém Munhava",
+        "city": "Beira",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-20T06:00:00+02:00",
+        "actualArrival": "2026-10-20T05:55:00+02:00",
+        "actualDeparture": "2026-10-20T07:05:00+02:00",
+        "status": "departed"
+      },
+      {
+        "id": "stp-009-2",
+        "sequence": 2,
+        "type": "delivery",
+        "name": "Depósito Cimentos do Centro — Chimoio",
+        "city": "Chimoio",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-20T12:00:00+02:00",
+        "actualArrival": "2026-10-20T12:10:00+02:00",
+        "actualDeparture": "2026-10-20T13:30:00+02:00",
+        "status": "departed"
+      }
+    ],
+    "plannedDeparture": "2026-10-20T06:00:00+02:00",
+    "plannedArrival": "2026-10-20T12:00:00+02:00",
+    "createdAt": "2026-10-18T15:00:00+02:00",
+    "updatedAt": "2026-10-20T13:40:00+02:00",
+    "version": 8
+  },
+  {
+    "trailerId": "trl-003",
+    "resumeStatus": null,
+    "actualDeparture": "2026-10-17T06:40:00+02:00",
+    "actualArrival": "2026-10-17T11:20:00+02:00",
+    "completedAt": null,
+    "instructions": [],
+    "requiredDocumentTypes": [
+      "drivingLicence",
+      "vehicleRegistration",
+      "insurance",
+      "roadworthiness"
+    ],
+    "requiresPreTripInspection": true,
+    "crossBorder": false,
+    "plannedDistanceKm": 200,
+    "budget": {
+      "fuel": {
+        "amountMinor": 1650000,
+        "currency": "MZN"
+      },
+      "tolls": {
+        "amountMinor": 50000,
+        "currency": "MZN"
+      },
+      "allowances": {
+        "amountMinor": 125000,
+        "currency": "MZN"
+      }
+    },
+    "startOdometerKm": 267350,
+    "endOdometerKm": null,
+    "declineRequest": null,
+    "inspectionOverride": null,
+    "cancellationReason": "Entrega falhada: armazém do cliente encerrado. Carga devolvida ao centro de distribuição por ordem do despacho.",
+    "id": "trp-010",
+    "organizationId": "org-pungwe",
+    "reference": "FO-2026-0394",
+    "driverId": "drv-002",
+    "vehicleId": "veh-002",
+    "customerName": "Supermercados Chimoio Sul",
+    "status": "cancelled",
+    "cargo": {
+      "description": "Bebidas engarrafadas paletizadas",
+      "weightKg": 22000,
+      "hazardous": false,
+      "containerNumbers": [],
+      "sealNumbers": [],
+      "lines": [
+        {
+          "id": "cl-010-1",
+          "description": "Paletes de água mineral (6 × 1,5 L)",
+          "unit": "palete",
+          "quantity": 22
+        }
+      ]
+    },
+    "stops": [
+      {
+        "id": "stp-010-1",
+        "sequence": 1,
+        "type": "pickup",
+        "name": "Centro de Distribuição Manga",
+        "city": "Beira",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-17T05:30:00+02:00",
+        "actualArrival": "2026-10-17T05:25:00+02:00",
+        "actualDeparture": "2026-10-17T06:40:00+02:00",
+        "status": "departed"
+      },
+      {
+        "id": "stp-010-2",
+        "sequence": 2,
+        "type": "delivery",
+        "name": "Supermercados Chimoio Sul — Armazém",
+        "city": "Chimoio",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-17T11:00:00+02:00",
+        "actualArrival": "2026-10-17T11:20:00+02:00",
+        "actualDeparture": null,
+        "status": "arrived"
+      }
+    ],
+    "plannedDeparture": "2026-10-17T05:30:00+02:00",
+    "plannedArrival": "2026-10-17T11:00:00+02:00",
+    "createdAt": "2026-10-15T10:00:00+02:00",
+    "updatedAt": "2026-10-17T16:00:00+02:00",
+    "version": 7
+  },
+  {
+    "trailerId": "trl-004",
+    "resumeStatus": null,
+    "actualDeparture": "2026-10-22T07:30:00+02:00",
+    "actualArrival": "2026-10-22T10:55:00+02:00",
+    "completedAt": "2026-10-22T13:10:00+02:00",
+    "instructions": [],
+    "requiredDocumentTypes": [
+      "drivingLicence",
+      "vehicleRegistration",
+      "insurance",
+      "roadworthiness"
+    ],
+    "requiresPreTripInspection": true,
+    "crossBorder": false,
+    "plannedDistanceKm": 200,
+    "budget": {
+      "fuel": {
+        "amountMinor": 1600000,
+        "currency": "MZN"
+      },
+      "tolls": null,
+      "allowances": {
+        "amountMinor": 125000,
+        "currency": "MZN"
+      }
+    },
+    "startOdometerKm": 300960,
+    "endOdometerKm": 301170,
+    "declineRequest": null,
+    "inspectionOverride": null,
+    "cancellationReason": null,
+    "id": "trp-011",
+    "organizationId": "org-lumbo",
+    "reference": "LL-2026-0187",
+    "driverId": "drv-003",
+    "vehicleId": "veh-004",
+    "customerName": "Nampula Grossista, Lda.",
+    "status": "completed",
+    "cargo": {
+      "description": "Açúcar em sacos de 25 kg",
+      "weightKg": 25000,
+      "hazardous": false,
+      "containerNumbers": [],
+      "sealNumbers": [],
+      "lines": [
+        {
+          "id": "cl-011-1",
+          "description": "Sacos de açúcar castanho (25 kg)",
+          "unit": "saco",
+          "quantity": 1000
+        }
+      ]
+    },
+    "stops": [
+      {
+        "id": "stp-011-1",
+        "sequence": 1,
+        "type": "pickup",
+        "name": "Porto de Nacala — Armazém 3",
+        "city": "Nacala",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-22T06:00:00+02:00",
+        "actualArrival": "2026-10-22T05:50:00+02:00",
+        "actualDeparture": "2026-10-22T07:30:00+02:00",
+        "status": "departed"
+      },
+      {
+        "id": "stp-011-2",
+        "sequence": 2,
+        "type": "delivery",
+        "name": "Nampula Grossista — Armazém Central",
+        "city": "Nampula",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-22T11:00:00+02:00",
+        "actualArrival": "2026-10-22T10:55:00+02:00",
+        "actualDeparture": "2026-10-22T13:00:00+02:00",
+        "status": "departed"
+      }
+    ],
+    "plannedDeparture": "2026-10-22T06:00:00+02:00",
+    "plannedArrival": "2026-10-22T11:00:00+02:00",
+    "createdAt": "2026-10-20T09:00:00+02:00",
+    "updatedAt": "2026-10-22T13:10:00+02:00",
+    "version": 8
+  },
+  {
+    "trailerId": "trl-004",
+    "resumeStatus": "inTransit",
+    "actualDeparture": "2026-10-25T05:35:00+02:00",
+    "actualArrival": null,
+    "completedAt": null,
+    "instructions": [],
+    "requiredDocumentTypes": [
+      "drivingLicence",
+      "vehicleRegistration",
+      "insurance",
+      "roadworthiness"
+    ],
+    "requiresPreTripInspection": true,
+    "crossBorder": false,
+    "plannedDistanceKm": 520,
+    "budget": {
+      "fuel": {
+        "amountMinor": 3600000,
+        "currency": "MZN"
+      },
+      "tolls": null,
+      "allowances": {
+        "amountMinor": 250000,
+        "currency": "MZN"
+      }
+    },
+    "startOdometerKm": 301170,
+    "endOdometerKm": null,
+    "declineRequest": null,
+    "inspectionOverride": null,
+    "cancellationReason": null,
+    "id": "trp-012",
+    "organizationId": "org-lumbo",
+    "reference": "LL-2026-0193",
+    "driverId": "drv-003",
+    "vehicleId": "veh-004",
+    "customerName": "Niassa Agro-Comércio",
+    "status": "delayed",
+    "cargo": {
+      "description": "Material de construção diverso",
+      "weightKg": 23000,
+      "hazardous": false,
+      "containerNumbers": [],
+      "sealNumbers": [],
+      "lines": [
+        {
+          "id": "cl-012-1",
+          "description": "Chapas de zinco (fardos)",
+          "unit": "fardo",
+          "quantity": 30
+        },
+        {
+          "id": "cl-012-2",
+          "description": "Sacos de cimento (50 kg)",
+          "unit": "saco",
+          "quantity": 200
+        }
+      ]
+    },
+    "stops": [
+      {
+        "id": "stp-012-1",
+        "sequence": 1,
+        "type": "pickup",
+        "name": "Porto de Nacala — Armazém 1",
+        "city": "Nacala",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-25T04:30:00+02:00",
+        "actualArrival": "2026-10-25T04:20:00+02:00",
+        "actualDeparture": "2026-10-25T05:35:00+02:00",
+        "status": "departed"
+      },
+      {
+        "id": "stp-012-2",
+        "sequence": 2,
+        "type": "fuel",
+        "name": "Bomba de Nampula — EN8",
+        "city": "Nampula",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-25T08:30:00+02:00",
+        "actualArrival": "2026-10-25T08:40:00+02:00",
+        "actualDeparture": "2026-10-25T09:05:00+02:00",
+        "status": "departed"
+      },
+      {
+        "id": "stp-012-3",
+        "sequence": 3,
+        "type": "delivery",
+        "name": "Niassa Agro-Comércio — Cuamba",
+        "city": "Cuamba",
+        "countryCode": "MZ",
+        "plannedArrival": "2026-10-25T16:00:00+02:00",
+        "actualArrival": null,
+        "actualDeparture": null,
+        "status": "pending"
+      }
+    ],
+    "plannedDeparture": "2026-10-25T04:30:00+02:00",
+    "plannedArrival": "2026-10-25T16:00:00+02:00",
+    "createdAt": "2026-10-23T12:00:00+02:00",
+    "updatedAt": "2026-10-25T10:15:00+02:00",
+    "version": 6
+  }
+]

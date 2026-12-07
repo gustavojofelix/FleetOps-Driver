@@ -1,0 +1,7 @@
+<a class="chip" [class]="'chip chip--' + view().tone" routerLink="/sync" [attr.aria-label]="ariaLabel()">
+  <span class="chip__icon" [class.spin]="view().spin"><app-icon [name]="view().icon" [size]="16" /></span>
+  <span class="chip__label">{{ view().key | translate }}</span>
+  @if (pending() > 0) {
+    <span class="chip__count">{{ pending() }}</span>
+  }
+</a>

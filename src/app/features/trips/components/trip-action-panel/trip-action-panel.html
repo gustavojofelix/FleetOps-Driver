@@ -1,0 +1,114 @@
+<section class="card panel" aria-labelledby="panel-title">
+  <h2 id="panel-title" class="eyebrow">{{ 'trips.actions.title' | translate }}</h2>
+
+  @if (trip().declineRequest; as request) {
+    <p class="banner banner--warning">
+      <app-icon name="hourglass" [size]="18" />
+      <span>{{ 'trips.decline.pending' | translate }}</span>
+    </p>
+  }
+
+  @if (failedDelivery()) {
+    <p class="banner banner--warning">
+      <app-icon name="warning" [size]="18" />
+      <span>{{ 'trips.blocked.awaitingDispatchAfterFailedDelivery' | translate }}</span>
+    </p>
+  }
+
+  @if (trip().inspectionOverride; as override) {
+    <p class="banner banner--warning">
+      <app-icon name="shieldAlert" [size]="18" />
+      <span>{{ 'inspection.override.active' | translate: { supervisor: override.supervisorName } }}</span>
+    </p>
+  }
+
+  <!-- Intermediate stop actions while on the road -->
+  @if (nextStop(); as stop) {
+    <div class="panel__stop">
+      <p class="text-sm"><span class="text-muted">{{ 'trips.stops.next' | translate }}</span><br /><span class="text-strong">{{ stop.name }}</span></p>
+      <div class="row row--wrap">
+        @if (stop.status === 'pending') {
+          <button type="button" class="btn btn--secondary btn--sm" [disabled]="busy() !== null" (click)="stopAction(stop, 'arrive')">
+            <app-icon name="mapPin" [size]="16" /> {{ 'trips.stops.arrive' | translate }}
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" [disabled]="busy() !== null" (click)="stopAction(stop, 'skip')">
+            {{ 'trips.stops.skip' | translate }}
+          </button>
+        } @else {
+          <button type="button" class="btn btn--secondary btn--sm" [disabled]="busy() !== null" (click)="stopAction(stop, 'depart')">
+            <app-icon name="play" [size]="16" /> {{ 'trips.stops.depart' | translate }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (trip().status === 'delivered') {
+    <div class="field">
+      <label class="field__label" for="end-odometer">{{ 'trips.complete.endOdometer' | translate }}</label>
+      <input id="end-odometer" class="input" type="number" inputmode="numeric" min="0" step="1" (input)="onOdometerInput($event)" [attr.aria-describedby]="'end-odometer-hint'" />
+      <p id="end-odometer-hint" class="field__hint">
+        @if (trip().startOdometerKm !== null) {
+          {{ 'trips.complete.startWas' | translate: { km: (trip().startOdometerKm | appNumber) } }}
+        } @else {
+          {{ 'trips.complete.endOdometerHint' | translate }}
+        }
+      </p>
+    </div>
+  }
+
+  @if (primary(); as action) {
+    <app-primary-action-button
+      [labelKey]="action.labelKey"
+      [icon]="action.icon"
+      [tone]="action.tone"
+      [busy]="busy() === action.id"
+      [disabled]="action.blockedBy !== null || (busy() !== null && busy() !== action.id)"
+      (pressed)="run(action)"
+    />
+    @if (action.blockedBy; as reason) {
+      <p class="panel__blocked text-sm" role="status"><app-icon name="lock" [size]="14" /> {{ blockKey(reason) | translate }}</p>
+    }
+  } @else {
+    <p class="text-sm text-muted">{{ 'trips.actions.none' | translate }}</p>
+  }
+
+  @if (secondary().length) {
+    <div class="panel__secondary">
+      @for (action of secondary(); track action.id) {
+        <button type="button" class="btn btn--secondary" [disabled]="action.blockedBy !== null || busy() !== null" (click)="run(action)">
+          <app-icon [name]="action.icon" [size]="18" /> {{ action.labelKey | translate }}
+        </button>
+        @if (action.blockedBy; as reason) {
+          <p class="panel__blocked text-sm"><app-icon name="lock" [size]="14" /> {{ blockKey(reason) | translate }}</p>
+        }
+      }
+    </div>
+  }
+
+  <!-- Demo-only supervisor override after a safety-critical failure -->
+  @if (showOverride()) {
+    <details class="override">
+      <summary class="override__summary">{{ 'inspection.override.open' | translate }}</summary>
+      <div class="stack override__body">
+        <p class="banner banner--warning"><app-icon name="warning" [size]="16" /> <span>{{ 'inspection.override.demoWarning' | translate }}</span></p>
+        <div class="field">
+          <label class="field__label" for="override-supervisor">{{ 'inspection.override.supervisor' | translate }}</label>
+          <input id="override-supervisor" class="input" type="text" [ngModel]="overrideSupervisor()" (ngModelChange)="overrideSupervisor.set($event)" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="override-reason">{{ 'inspection.override.reason' | translate }}</label>
+          <textarea id="override-reason" class="textarea" [ngModel]="overrideReason()" (ngModelChange)="overrideReason.set($event)"></textarea>
+          <p class="field__hint">{{ 'inspection.override.reasonHint' | translate }}</p>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" [ngModel]="overrideAttested()" (ngModelChange)="overrideAttested.set($event)" />
+          <span class="text-sm">{{ 'inspection.override.attest' | translate }}</span>
+        </label>
+        <button type="button" class="btn btn--danger" [disabled]="!canSubmitOverride() || busy() !== null" (click)="submitOverride()">
+          {{ 'inspection.override.submit' | translate }}
+        </button>
+      </div>
+    </details>
+  }
+</section>

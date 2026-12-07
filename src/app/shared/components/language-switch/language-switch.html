@@ -1,0 +1,14 @@
+<div class="segmented switch" role="group" [attr.aria-label]="'settings.language.label' | translate">
+  @for (language of languages; track language) {
+    <button
+      type="button"
+      class="segmented__option"
+      [attr.aria-pressed]="i18n.language() === language"
+      [attr.lang]="language"
+      [attr.aria-label]="labels[language] | translate"
+      (click)="select(language)"
+    >
+      {{ short[language] }}
+    </button>
+  }
+</div>

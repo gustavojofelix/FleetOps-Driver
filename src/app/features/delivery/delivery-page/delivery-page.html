@@ -1,0 +1,134 @@
+<div class="page page--with-action-bar stack stack--lg">
+  @if (loading()) {
+    <app-loading-state [rows]="3" />
+  } @else if (!trip()) {
+    <app-empty-state icon="route" titleKey="trips.details.notFound" />
+  } @else if (trip()!.status !== 'arrived') {
+    <app-empty-state icon="package" titleKey="delivery.notAvailable" messageKey="delivery.notAvailableHint" />
+  } @else if (trip(); as trip) {
+    <section class="card">
+      <p class="text-mono text-strong">{{ trip.reference }}</p>
+      <p class="text-sm text-muted">{{ trip.stops[trip.stops.length - 1].name }} · {{ trip.customerName }}</p>
+    </section>
+
+    <!-- Outcome -->
+    <fieldset class="fieldset">
+      <legend class="field__label">{{ 'delivery.outcome' | translate }}</legend>
+      <div class="segmented" role="radiogroup">
+        @for (option of outcomes; track option.value) {
+          <button type="button" role="radio" class="segmented__option" [attr.aria-checked]="outcome() === option.value" (click)="setOutcome(option.value)">
+            {{ option.labelKey | translate }}
+          </button>
+        }
+      </div>
+    </fieldset>
+
+    <!-- Quantities -->
+    @if (!isFailed()) {
+      <section class="stack" aria-labelledby="lines-title">
+        <h2 id="lines-title" class="section-title">{{ 'delivery.quantities' | translate }}</h2>
+        @for (line of lines(); track line.cargoLineId; let i = $index) {
+          <div class="card line">
+            <p class="text-strong">{{ line.description }}</p>
+            <p class="text-xs text-muted">{{ 'delivery.expected' | translate: { quantity: line.expectedQuantity, unit: line.unit } }}</p>
+            <div class="grid-2">
+              <div class="field">
+                <label class="field__label" [for]="'delivered-' + i">{{ 'delivery.delivered' | translate }}</label>
+                <input class="input" type="number" inputmode="numeric" min="0" [max]="line.expectedQuantity" step="1" [id]="'delivered-' + i" [value]="line.deliveredQuantity" (input)="updateLine(i, 'deliveredQuantity', $event)" [attr.aria-invalid]="issue('quantityInvalid', line.cargoLineId)" />
+              </div>
+              <div class="field">
+                <label class="field__label" [for]="'damaged-' + i">{{ 'delivery.damaged' | translate }}</label>
+                <input class="input" type="number" inputmode="numeric" min="0" step="1" [id]="'damaged-' + i" [value]="line.damagedQuantity" (input)="updateLine(i, 'damagedQuantity', $event)" [attr.aria-invalid]="issue('quantityInvalid', line.cargoLineId)" />
+              </div>
+            </div>
+            @if (shortfallOf(line) > 0 || line.damagedQuantity > 0) {
+              <p class="text-sm text-warning">{{ 'delivery.gap' | translate: { missing: shortfallOf(line), damaged: line.damagedQuantity, unit: line.unit } }}</p>
+              <div class="field">
+                <label class="field__label" [for]="'remarks-' + i">{{ 'delivery.remarks' | translate }}</label>
+                <input class="input" type="text" [id]="'remarks-' + i" [value]="line.remarks" (input)="updateLine(i, 'remarks', $event)" [attr.aria-invalid]="issue('shortfallExplanationRequired', line.cargoLineId)" />
+              </div>
+            }
+            @if (issue('quantityInvalid', line.cargoLineId)) {
+              <p class="field__error">{{ 'delivery.issues.quantityInvalid' | translate }}</p>
+            }
+          </div>
+        }
+      </section>
+
+      <div class="field">
+        <label class="field__label" for="receiver-name">{{ 'delivery.receiverName' | translate }}</label>
+        <input id="receiver-name" class="input" type="text" autocomplete="off" [value]="receiverName()" (input)="setText('receiverName', $event)" [attr.aria-invalid]="issue('receiverRequired')" />
+        @if (issue('receiverRequired')) {
+          <p class="field__error">{{ 'delivery.issues.receiverRequired' | translate }}</p>
+        }
+      </div>
+      <div class="field">
+        <label class="field__label" for="receiver-role">{{ 'delivery.receiverRole' | translate }} <span class="text-muted">({{ 'common.optional' | translate }})</span></label>
+        <input id="receiver-role" class="input" type="text" autocomplete="off" [value]="receiverRole()" (input)="setText('receiverRole', $event)" />
+      </div>
+    } @else {
+      <div class="field">
+        <label class="field__label" for="failure-reason">{{ 'delivery.failureReason' | translate }}</label>
+        <select id="failure-reason" class="select" (change)="setFailureReason($event)" [attr.aria-invalid]="issue('failureReasonRequired')">
+          <option value="">{{ 'common.choose' | translate }}</option>
+          @for (reason of failureReasons; track reason) {
+            <option [value]="reason" [selected]="failureReason() === reason">{{ reasonKey(reason) | translate }}</option>
+          }
+        </select>
+        @if (issue('failureReasonRequired')) {
+          <p class="field__error">{{ 'delivery.issues.failureReasonRequired' | translate }}</p>
+        }
+      </div>
+    }
+
+    <div class="field">
+      <label class="field__label" for="delivery-notes">
+        {{ 'delivery.notes' | translate }}
+        @if (!isFailed()) {
+          <span class="text-muted">({{ 'common.optional' | translate }})</span>
+        }
+      </label>
+      <textarea id="delivery-notes" class="textarea" [value]="notes()" (input)="setText('notes', $event)" [attr.aria-invalid]="issue('failureNotesRequired')"></textarea>
+      @if (issue('failureNotesRequired')) {
+        <p class="field__error">{{ 'delivery.issues.failureNotesRequired' | translate }}</p>
+      }
+    </div>
+
+    @if (!isFailed()) {
+      <div class="field">
+        <span class="field__label" id="signature-label">{{ 'delivery.signature' | translate }}</span>
+        <app-signature-capture [(signature)]="signature" [invalid]="issue('signatureRequired')" describedBy="signature-label" />
+        @if (issue('signatureRequired')) {
+          <p class="field__error">{{ 'delivery.issues.signatureRequired' | translate }}</p>
+        }
+      </div>
+    }
+
+    <div class="field">
+      <span class="field__label">{{ 'delivery.photos' | translate }} <span class="text-muted">({{ 'common.optional' | translate }})</span></span>
+      <app-photo-attachment [(photos)]="photos" [max]="4" />
+    </div>
+
+    <app-location-evidence-field [(description)]="locationNote" fieldId="delivery-location" />
+
+    @if (attempted() && issues().length) {
+      <ul class="list stack stack--sm" role="alert">
+        @for (problem of issues(); track $index) {
+          <li class="field__error">{{ issueKey(problem) | translate }}</li>
+        }
+      </ul>
+    }
+
+    <p class="banner banner--info"><app-icon name="database" [size]="16" /> <span>{{ 'delivery.localEvidence' | translate }}</span></p>
+
+    <div class="action-bar">
+      <app-primary-action-button
+        [labelKey]="isFailed() ? 'delivery.recordFailure' : 'delivery.confirm'"
+        [tone]="isFailed() ? 'danger' : 'success'"
+        icon="package"
+        [busy]="busy()"
+        (pressed)="submit()"
+      />
+    </div>
+  }
+</div>

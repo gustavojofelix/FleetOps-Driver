@@ -1,0 +1,143 @@
+[
+  {
+    "id": "inc-001",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-004",
+    "vehicleId": "veh-001",
+    "driverId": "drv-001",
+    "type": "cargoDamage",
+    "severity": "medium",
+    "description": "Durante a descarga em Quelimane foi encontrada uma palete de óleo alimentar com caixas esmagadas.",
+    "immediateAction": "Palete separada, fotografada e devolvida ao camião. Cliente e despacho informados.",
+    "occurredAt": "2026-10-16T18:45:00+02:00",
+    "location": {
+      "source": "manual",
+      "description": "Armazém Zambézia Retalho, Quelimane"
+    },
+    "photos": [],
+    "status": "resolved",
+    "source": "driver",
+    "inspectionId": null,
+    "assistantUsed": false,
+    "createdAt": "2026-10-16T18:45:00+02:00",
+    "updatedAt": "2026-10-16T18:45:00+02:00",
+    "version": 1
+  },
+  {
+    "id": "inc-002",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-007",
+    "vehicleId": "veh-003",
+    "driverId": "drv-001",
+    "type": "breakdown",
+    "severity": "low",
+    "description": "Furo no pneu traseiro direito do reboque, cerca de 20 km antes de Machipanda.",
+    "immediateAction": "Camião parado em local seguro com triângulos. Pneu reparado em Vanduzi.",
+    "occurredAt": "2026-10-07T10:10:00+02:00",
+    "location": {
+      "source": "manual",
+      "description": "EN6, perto de Vanduzi"
+    },
+    "photos": [],
+    "status": "resolved",
+    "source": "driver",
+    "inspectionId": null,
+    "assistantUsed": false,
+    "createdAt": "2026-10-07T10:10:00+02:00",
+    "updatedAt": "2026-10-07T10:10:00+02:00",
+    "version": 1
+  },
+  {
+    "id": "inc-003",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-008",
+    "vehicleId": "veh-002",
+    "driverId": "drv-002",
+    "type": "safetyIssue",
+    "severity": "high",
+    "description": "Falha crítica na inspecção pré-viagem: travões. Pedal de travão esponjoso; ruído metálico no eixo traseiro.",
+    "immediateAction": "Veículo imobilizado no parque da serração. Aguarda avaliação da oficina.",
+    "occurredAt": "2026-10-25T06:40:00+02:00",
+    "location": {
+      "source": "none"
+    },
+    "photos": [],
+    "status": "open",
+    "source": "inspection",
+    "inspectionId": "insp-005",
+    "assistantUsed": false,
+    "createdAt": "2026-10-25T06:40:00+02:00",
+    "updatedAt": "2026-10-25T06:40:00+02:00",
+    "version": 1
+  },
+  {
+    "id": "inc-004",
+    "organizationId": "org-pungwe",
+    "tripId": "trp-010",
+    "vehicleId": "veh-002",
+    "driverId": "drv-002",
+    "type": "other",
+    "severity": "low",
+    "description": "Armazém do cliente encerrado à chegada; não foi possível entregar.",
+    "immediateAction": "Despacho contactado; aguardou instruções no local.",
+    "occurredAt": "2026-10-17T11:40:00+02:00",
+    "location": {
+      "source": "none"
+    },
+    "photos": [],
+    "status": "resolved",
+    "source": "driver",
+    "inspectionId": null,
+    "assistantUsed": false,
+    "createdAt": "2026-10-17T11:40:00+02:00",
+    "updatedAt": "2026-10-17T11:40:00+02:00",
+    "version": 1
+  },
+  {
+    "id": "inc-005",
+    "organizationId": "org-lumbo",
+    "tripId": "trp-012",
+    "vehicleId": "veh-004",
+    "driverId": "drv-003",
+    "type": "roadObstruction",
+    "severity": "medium",
+    "description": "Camião avariado bloqueia a ponte perto de Ribáuè. Polícia de trânsito no local a controlar a passagem.",
+    "immediateAction": "Parado em fila em local seguro. Despacho informado.",
+    "occurredAt": "2026-10-25T10:10:00+02:00",
+    "location": {
+      "source": "manual",
+      "description": "EN8, ponte perto de Ribáuè"
+    },
+    "photos": [],
+    "status": "acknowledged",
+    "source": "driver",
+    "inspectionId": null,
+    "assistantUsed": false,
+    "createdAt": "2026-10-25T10:10:00+02:00",
+    "updatedAt": "2026-10-25T10:10:00+02:00",
+    "version": 1
+  },
+  {
+    "id": "inc-006",
+    "organizationId": "org-pungwe",
+    "tripId": null,
+    "vehicleId": "veh-001",
+    "driverId": "drv-001",
+    "type": "theft",
+    "severity": "medium",
+    "description": "Suspeita de tentativa de retirar combustível do tanque durante a noite no parque de Munhava. Tampa do tanque forçada.",
+    "immediateAction": "Segurança do parque informada. Nível de combustível verificado — sem perda aparente.",
+    "occurredAt": "2026-10-12T22:30:00+02:00",
+    "location": {
+      "source": "none"
+    },
+    "photos": [],
+    "status": "acknowledged",
+    "source": "driver",
+    "inspectionId": null,
+    "assistantUsed": false,
+    "createdAt": "2026-10-12T22:30:00+02:00",
+    "updatedAt": "2026-10-12T22:30:00+02:00",
+    "version": 1
+  }
+]

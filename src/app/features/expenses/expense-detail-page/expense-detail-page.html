@@ -1,0 +1,106 @@
+<div class="page stack stack--lg">
+  @if (loading()) {
+    <app-loading-state [rows]="2" />
+  } @else if (expense(); as expense) {
+    <section class="card summary">
+      <div class="row row--between row--wrap">
+        <span class="eyebrow">{{ categoryKey(expense) | translate }}</span>
+        <app-sync-state-badge entityType="expense" [entityId]="expense.id" [localOnly]="expense.status === 'draft'" />
+      </div>
+      <p class="summary__amount">{{ expense.amount | money }}</p>
+      <p class="text-muted">{{ expense.supplier }}</p>
+
+      <dl class="kv">
+        <dt>{{ 'expenses.fields.transactionDate' | translate }}</dt>
+        <dd>{{ expense.transactionDate | appDate: 'dateTime' }}</dd>
+        <dt>{{ 'expenses.fields.trip' | translate }}</dt>
+        <dd>
+          @if (trip(); as t) {
+            <a [routerLink]="['/trips', t.id]" class="text-mono">{{ t.reference }}</a>
+          } @else {
+            {{ 'expenses.fields.noTrip' | translate }}
+          }
+        </dd>
+        <dt>{{ 'expenses.fields.vehicle' | translate }}</dt>
+        <dd>{{ context.registrationOf(expense.vehicleId) ?? '—' }}</dd>
+        <dt>{{ 'expenses.fields.odometer' | translate }}</dt>
+        <dd>{{ expense.odometerKm !== null ? (expense.odometerKm | appNumber) + ' km' : ('expenses.detail.notRecorded' | translate) }}</dd>
+        @if (expense.fuel; as fuel) {
+          <dt>{{ 'expenses.fuel.litres' | translate }}</dt>
+          <dd>{{ fuel.litres | appNumber: 2 }} L</dd>
+          <dt>{{ 'expenses.fuel.pricePerLitre' | translate }}</dt>
+          <dd>{{ fuel.pricePerLitre | money }}</dd>
+          <dt>{{ 'expenses.fuel.station' | translate }}</dt>
+          <dd>{{ fuel.station }}</dd>
+        }
+        @if (expense.description) {
+          <dt>{{ 'expenses.fields.description' | translate }}</dt>
+          <dd>{{ expense.description }}</dd>
+        }
+      </dl>
+    </section>
+
+    @if (expense.status === 'rejected' && expense.rejectionReason) {
+      <p class="banner banner--danger">
+        <app-icon name="alert" [size]="18" />
+        <span><span class="banner__title">{{ 'expenses.detail.rejectionReason' | translate }}</span><br />{{ expense.rejectionReason }}</span>
+      </p>
+    }
+
+    <section class="card">
+      <h3 class="card__title">{{ 'expenses.detail.statusTitle' | translate }}</h3>
+      <app-status-timeline [items]="timeline()" />
+      @if (expense.reviewIsDemo) {
+        <p class="demo-label">{{ 'expenses.demoReview.decisionWasDemo' | translate }}</p>
+      }
+    </section>
+
+    <section class="card">
+      <h3 class="card__title">{{ 'expenses.fields.receipt' | translate }}</h3>
+      @if (receiptList().length) {
+        <app-photo-attachment [photos]="receiptList()" [disabled]="true" [max]="1" />
+      } @else {
+        <p class="text-sm text-muted">{{ 'expenses.noReceipt' | translate }}</p>
+      }
+    </section>
+
+    @if (hints(); as insight) {
+      <app-ai-insight-card [insight]="insight" titleKey="ai.anomaly.title" />
+    }
+
+    <div class="stack">
+      @if (editable()) {
+        @if (expense.status === 'draft') {
+          <button type="button" class="btn btn--success btn--lg" [disabled]="busy()" (click)="submit(expense)">{{ 'expenses.submit' | translate }}</button>
+        }
+        <a class="btn btn--secondary" [routerLink]="['/expenses', expense.id, 'edit']">
+          <app-icon name="pen" [size]="18" /> {{ (expense.status === 'rejected' ? 'expenses.detail.correctAndResubmit' : 'common.actions.edit') | translate }}
+        </a>
+        @if (expense.status === 'draft' && !expense.submittedAt) {
+          <button type="button" class="btn btn--danger-outline" [disabled]="busy()" (click)="remove(expense)">
+            <app-icon name="trash" [size]="18" /> {{ 'common.actions.delete' | translate }}
+          </button>
+        }
+      } @else {
+        <p class="text-sm text-muted row"><app-icon name="lock" [size]="14" /> {{ 'expenses.detail.lockedInReview' | translate }}</p>
+      }
+    </div>
+
+    @if (demoMode && (expense.status === 'submitted' || expense.status === 'underReview')) {
+      <section class="card demo" aria-labelledby="demo-review-title">
+        <h3 id="demo-review-title" class="demo-label">{{ 'expenses.demoReview.title' | translate }}</h3>
+        <p class="text-sm text-muted">{{ 'expenses.demoReview.explain' | translate }}</p>
+        <div class="row row--wrap">
+          @if (expense.status === 'submitted') {
+            <button type="button" class="btn btn--secondary btn--sm" [disabled]="busy()" (click)="simulate(expense, 'underReview')">{{ 'expenses.demoReview.startReview' | translate }}</button>
+          } @else {
+            <button type="button" class="btn btn--secondary btn--sm" [disabled]="busy()" (click)="simulate(expense, 'approved')">{{ 'expenses.demoReview.approve' | translate }}</button>
+            <button type="button" class="btn btn--danger-outline btn--sm" [disabled]="busy()" (click)="simulate(expense, 'rejected')">{{ 'expenses.demoReview.reject' | translate }}</button>
+          }
+        </div>
+      </section>
+    }
+  } @else {
+    <app-empty-state icon="receipt" titleKey="expenses.detail.notFound" />
+  }
+</div>

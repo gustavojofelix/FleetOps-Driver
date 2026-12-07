@@ -1,0 +1,141 @@
+<div class="page stack stack--lg">
+  <section class="greeting">
+    <p class="eyebrow">{{ now() | appDate: 'weekday' }}</p>
+    <h2 class="greeting__title">{{ greetingKey() | translate: { name: context.firstName() } }}</h2>
+    <p class="row text-sm" [class.text-success]="connectivity.online()" [class.text-warning]="!connectivity.online()">
+      <app-icon [name]="connectivity.online() ? 'wifi' : 'wifiOff'" [size]="16" />
+      {{ (connectivity.online() ? 'home.connection.online' : 'home.connection.offline') | translate }}
+    </p>
+  </section>
+
+  @if (!trips.loaded()) {
+    <app-loading-state [rows]="2" />
+  } @else if (trips.error()) {
+    <app-error-state (retry)="retry()" />
+  } @else {
+    <!-- Current or next trip -->
+    @if (focusTrip(); as trip) {
+      <section class="card current" aria-labelledby="current-trip-title">
+        <div class="row row--between row--wrap">
+          <h2 id="current-trip-title" class="eyebrow">{{ (activeTrip() ? 'home.currentTrip' : 'home.nextTrip') | translate }}</h2>
+          <app-trip-status-badge [status]="trip.status" />
+        </div>
+
+        <div class="current__route">
+          <span class="text-mono text-muted text-sm">{{ trip.reference }}</span>
+          <p class="current__cities">{{ trip.stops[0].city }} <app-icon name="arrowRight" [size]="18" /> {{ trip.stops[trip.stops.length - 1].city }}</p>
+          <p class="text-sm text-muted">{{ trip.customerName }}</p>
+        </div>
+
+        @if (progress(); as p) {
+          <div class="current__progress">
+            <div class="row row--between text-sm">
+              <span>{{ 'home.progress' | translate: { done: p.done, total: p.total } }}</span>
+              <span class="text-muted">{{ p.percent }}%</span>
+            </div>
+            <div class="progress" role="progressbar" [attr.aria-valuenow]="p.percent" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'home.progressLabel' | translate">
+              <div class="progress__bar" [style.width.%]="p.percent"></div>
+            </div>
+            @if (p.nextStop; as stop) {
+              <dl class="kv">
+                <dt>{{ 'home.nextStop' | translate }}</dt>
+                <dd>{{ stop.name }}</dd>
+                <dt>{{ 'home.plannedArrival' | translate }}</dt>
+                <dd>{{ stop.plannedArrival ? (stop.plannedArrival | appDate: 'dateTimeShort') : ('common.notPlanned' | translate) }}</dd>
+              </dl>
+            }
+          </div>
+        }
+
+        @if (!activeTrip()) {
+          <p class="text-sm">{{ 'home.departsAt' | translate: { time: (trip.plannedDeparture | appDate: 'dateTimeShort') } }}</p>
+        }
+
+        <div class="current__vehicle text-sm">
+          <span class="row"><app-icon name="truck" [size]="16" /> {{ context.registrationOf(trip.vehicleId) ?? '—' }}</span>
+          @if (context.trailer(); as trailer) {
+            @if (trip.trailerId === trailer.id) {
+              <span class="row"><app-icon name="container" [size]="16" /> {{ trailer.registration }}</span>
+            }
+          }
+        </div>
+
+        <app-primary-action-button [labelKey]="activeTrip() ? 'home.openActiveTrip' : 'home.openNextTrip'" icon="route" tone="primary" (pressed)="openTrip(trip)" />
+      </section>
+    } @else {
+      <section class="card">
+        <app-empty-state icon="truck" titleKey="home.noTrips.title" messageKey="home.noTrips.message" actionKey="home.noTrips.action" (action)="router.navigateByUrl('/trips')" />
+      </section>
+    }
+
+    <!-- Alerts that need action -->
+    <section class="stack" aria-labelledby="alerts-title">
+      <h2 id="alerts-title" class="section-title">{{ 'home.alerts.title' | translate }}</h2>
+
+      @if (safetyBlocked() && focusTrip(); as trip) {
+        <a class="banner banner--danger alert-link" [routerLink]="['/trips', trip.id]">
+          <app-icon name="shieldAlert" [size]="20" />
+          <span><span class="banner__title">{{ 'home.alerts.safetyTitle' | translate }}</span><br />{{ 'home.alerts.safetyBody' | translate }}</span>
+        </a>
+      } @else if (needsInspection() && focusTrip(); as trip) {
+        <a class="banner banner--warning alert-link" [routerLink]="['/trips', trip.id, 'inspection']">
+          <app-icon name="inspection" [size]="20" />
+          <span><span class="banner__title">{{ 'home.alerts.inspectionTitle' | translate }}</span><br />{{ 'home.alerts.inspectionBody' | translate: { reference: trip.reference } }}</span>
+        </a>
+      }
+
+      @for (incident of openSafetyIncidents(); track incident.id) {
+        <a class="banner banner--danger alert-link" [routerLink]="['/incidents', incident.id]">
+          <app-icon name="siren" [size]="20" />
+          <span>{{ 'home.alerts.openIncident' | translate }}</span>
+        </a>
+      }
+
+      @if (expenses.awaitingSubmission().length > 0) {
+        <a class="banner banner--info alert-link" routerLink="/expenses">
+          <app-icon name="receipt" [size]="20" />
+          <span>{{ 'home.alerts.pendingExpenses' | translate: { count: expenses.awaitingSubmission().length } }}</span>
+        </a>
+      }
+
+      @if (queue.pendingCount() > 0 || queue.attentionCount() > 0) {
+        <a class="banner alert-link" [class.banner--danger]="queue.attentionCount() > 0" [class.banner--info]="queue.attentionCount() === 0" routerLink="/sync">
+          <app-icon [name]="queue.attentionCount() > 0 ? 'alert' : 'cloudUpload'" [size]="20" />
+          <span>
+            @if (queue.attentionCount() > 0) {
+              {{ 'home.alerts.syncAttention' | translate: { count: queue.attentionCount() } }}
+            } @else {
+              {{ 'home.alerts.pendingSync' | translate: { count: queue.pendingCount() } }}
+            }
+          </span>
+        </a>
+      }
+
+      @for (view of topDocumentAlerts(); track view.record.id) {
+        <app-document-expiry-card [view]="view" [compact]="true" />
+      }
+      @if (documents.alerts().length > topDocumentAlerts().length) {
+        <a class="btn btn--ghost" routerLink="/documents">{{ 'home.alerts.moreDocuments' | translate: { count: documents.alerts().length - topDocumentAlerts().length } }}</a>
+      }
+
+      @if (!safetyBlocked() && !needsInspection() && openSafetyIncidents().length === 0 && expenses.awaitingSubmission().length === 0 && queue.pendingCount() === 0 && queue.attentionCount() === 0 && documents.alerts().length === 0) {
+        <p class="row text-sm text-muted"><app-icon name="check" [size]="16" /> {{ 'home.alerts.none' | translate }}</p>
+      }
+    </section>
+
+    <!-- Quick actions -->
+    <section aria-labelledby="quick-title">
+      <h2 id="quick-title" class="section-title">{{ 'home.quick.title' | translate }}</h2>
+      <div class="quick">
+        @for (action of quickActions(); track action.labelKey) {
+          <a class="card card--interactive quick__item" [routerLink]="action.link" [queryParams]="action.query">
+            <app-icon [name]="action.icon" [size]="22" />
+            <span>{{ action.labelKey | translate }}</span>
+          </a>
+        }
+      </div>
+    </section>
+
+    <app-emergency-contact-card />
+  }
+</div>

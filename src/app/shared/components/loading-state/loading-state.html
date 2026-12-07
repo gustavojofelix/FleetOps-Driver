@@ -1,0 +1,10 @@
+<div class="loading" role="status" aria-busy="true">
+  <span class="sr-only">{{ 'common.loading' | translate }}</span>
+  @for (row of placeholders(); track row) {
+    <div class="skeleton" aria-hidden="true">
+      <div class="skeleton__line skeleton__line--short"></div>
+      <div class="skeleton__line"></div>
+      <div class="skeleton__line skeleton__line--mid"></div>
+    </div>
+  }
+</div>

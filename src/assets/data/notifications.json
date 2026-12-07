@@ -1,0 +1,183 @@
+[
+  {
+    "id": "ntf-001",
+    "organizationId": "org-pungwe",
+    "driverId": "drv-001",
+    "type": "tripAssigned",
+    "titleKey": "notifications.types.tripAssigned.title",
+    "bodyKey": "notifications.types.tripAssigned.body",
+    "params": {
+      "reference": "FO-2026-0418",
+      "destination": "Harare"
+    },
+    "createdAt": "2026-10-24T16:46:00+02:00",
+    "readAt": null,
+    "priority": "high",
+    "entity": {
+      "type": "trip",
+      "id": "trp-002"
+    }
+  },
+  {
+    "id": "ntf-002",
+    "organizationId": "org-pungwe",
+    "driverId": "drv-001",
+    "type": "tripScheduleChanged",
+    "titleKey": "notifications.types.tripScheduleChanged.title",
+    "bodyKey": "notifications.types.tripScheduleChanged.body",
+    "params": {
+      "reference": "FO-2026-0420"
+    },
+    "createdAt": "2026-10-24T18:05:00+02:00",
+    "readAt": null,
+    "priority": "normal",
+    "entity": {
+      "type": "trip",
+      "id": "trp-006"
+    }
+  },
+  {
+    "id": "ntf-003",
+    "organizationId": "org-pungwe",
+    "driverId": "drv-001",
+    "type": "expenseRejected",
+    "titleKey": "notifications.types.expenseRejected.title",
+    "bodyKey": "notifications.types.expenseRejected.body",
+    "params": {
+      "supplier": "Pensão Rio dos Bons Sinais"
+    },
+    "createdAt": "2026-10-17T09:15:00+02:00",
+    "readAt": null,
+    "priority": "normal",
+    "entity": {
+      "type": "expense",
+      "id": "exp-008"
+    }
+  },
+  {
+    "id": "ntf-004",
+    "organizationId": "org-pungwe",
+    "driverId": "drv-001",
+    "type": "expenseApproved",
+    "titleKey": "notifications.types.expenseApproved.title",
+    "bodyKey": "notifications.types.expenseApproved.body",
+    "params": {
+      "supplier": "Fuel station Mutare"
+    },
+    "createdAt": "2026-10-08T10:00:00+02:00",
+    "readAt": "2026-10-08T12:30:00+02:00",
+    "priority": "low",
+    "entity": {
+      "type": "expense",
+      "id": "exp-010"
+    }
+  },
+  {
+    "id": "ntf-005",
+    "organizationId": "org-pungwe",
+    "driverId": "drv-001",
+    "type": "documentExpiring",
+    "titleKey": "notifications.types.documentExpiring.title",
+    "bodyKey": "notifications.types.documentExpiring.body",
+    "params": {
+      "document": "APL-COM-2025-77812"
+    },
+    "createdAt": "2026-10-22T08:00:00+02:00",
+    "readAt": null,
+    "priority": "high",
+    "entity": {
+      "type": "document",
+      "id": "doc-005"
+    }
+  },
+  {
+    "id": "ntf-006",
+    "organizationId": "org-pungwe",
+    "driverId": "drv-001",
+    "type": "inspectionRequired",
+    "titleKey": "notifications.types.inspectionRequired.title",
+    "bodyKey": "notifications.types.inspectionRequired.body",
+    "params": {
+      "reference": "FO-2026-0418"
+    },
+    "createdAt": "2026-10-24T16:47:00+02:00",
+    "readAt": null,
+    "priority": "normal",
+    "entity": {
+      "type": "trip",
+      "id": "trp-002"
+    }
+  },
+  {
+    "id": "ntf-007",
+    "organizationId": "org-pungwe",
+    "driverId": "drv-001",
+    "type": "incidentFollowUp",
+    "titleKey": "notifications.types.incidentFollowUp.title",
+    "bodyKey": "notifications.types.incidentFollowUp.body",
+    "params": {
+      "reference": "Munhava"
+    },
+    "createdAt": "2026-10-13T08:10:00+02:00",
+    "readAt": "2026-10-13T09:00:00+02:00",
+    "priority": "normal",
+    "entity": {
+      "type": "incident",
+      "id": "inc-006"
+    }
+  },
+  {
+    "id": "ntf-008",
+    "organizationId": "org-pungwe",
+    "driverId": "drv-001",
+    "type": "deliveryEvidenceRequired",
+    "titleKey": "notifications.types.deliveryEvidenceRequired.title",
+    "bodyKey": "notifications.types.deliveryEvidenceRequired.body",
+    "params": {
+      "reference": "FO-2026-0385"
+    },
+    "createdAt": "2026-10-17T08:30:00+02:00",
+    "readAt": "2026-10-17T10:00:00+02:00",
+    "priority": "normal",
+    "entity": {
+      "type": "trip",
+      "id": "trp-004"
+    }
+  },
+  {
+    "id": "ntf-009",
+    "organizationId": "org-pungwe",
+    "driverId": "drv-002",
+    "type": "inspectionRequired",
+    "titleKey": "notifications.types.inspectionRequired.title",
+    "bodyKey": "notifications.types.inspectionRequired.body",
+    "params": {
+      "reference": "FO-2026-0416"
+    },
+    "createdAt": "2026-10-25T06:45:00+02:00",
+    "readAt": null,
+    "priority": "high",
+    "entity": {
+      "type": "trip",
+      "id": "trp-008"
+    }
+  },
+  {
+    "id": "ntf-010",
+    "organizationId": "org-lumbo",
+    "driverId": "drv-003",
+    "type": "incidentFollowUp",
+    "titleKey": "notifications.types.incidentFollowUp.title",
+    "bodyKey": "notifications.types.incidentFollowUp.body",
+    "params": {
+      "reference": "LL-2026-0193"
+    },
+    "createdAt": "2026-10-25T10:40:00+02:00",
+    "readAt": null,
+    "priority": "normal",
+    "entity": {
+      "type": "incident",
+      "id": "inc-005"
+    }
+  }
+]

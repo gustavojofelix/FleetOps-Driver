@@ -1,0 +1,97 @@
+// Colour tokens. Components must use these variables, never raw colours.
+// `data-theme` on <html> is set by ThemeService ('light' | 'dark'); 'system' resolves to one of them.
+
+@mixin light-palette {
+  color-scheme: light;
+  --color-primary: #13294b;
+  --color-primary-strong: #0b1a33;
+  --color-on-primary: #ffffff;
+  --color-secondary: #0f7a6e;
+  --color-on-secondary: #ffffff;
+  --color-accent-soft: #e3f2ef;
+
+  --color-bg: #f3f5f8;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #eaeef3;
+  --color-surface-inverse: #13294b;
+
+  --color-text: #142033;
+  --color-text-muted: #546275;
+  --color-text-subtle: #6b7889;
+  --color-text-inverse: #f4f7fb;
+  --color-border: #d6dde6;
+  --color-divider: #e4e9ef;
+  --color-focus: #1d63d6;
+
+  --color-success: #0e7a52;
+  --color-success-soft: #e2f4ec;
+  --color-info: #1f5fbf;
+  --color-info-soft: #e5eefb;
+  --color-warning: #8a5a00;
+  --color-warning-strong: #c27c00;
+  --color-warning-soft: #fdf1d8;
+  --color-danger: #b42318;
+  --color-danger-soft: #fde7e5;
+  --color-neutral-soft: #edf0f4;
+
+  --color-overlay: rgb(10 18 32 / 48%);
+  --shadow-sm: 0 1px 2px rgb(16 32 56 / 8%);
+  --shadow-md: 0 2px 8px rgb(16 32 56 / 10%);
+  --shadow-lg: 0 8px 24px rgb(16 32 56 / 16%);
+}
+
+@mixin dark-palette {
+  color-scheme: dark;
+  --color-primary: #8db4ff;
+  --color-primary-strong: #b5ceff;
+  --color-on-primary: #0b1526;
+  --color-secondary: #3cc7b4;
+  --color-on-secondary: #04201c;
+  --color-accent-soft: #11302d;
+
+  --color-bg: #0d1520;
+  --color-surface: #151f2c;
+  --color-surface-raised: #1b2736;
+  --color-surface-sunken: #0a111a;
+  --color-surface-inverse: #e6edf6;
+
+  --color-text: #e6edf6;
+  --color-text-muted: #a3b1c2;
+  --color-text-subtle: #8796a8;
+  --color-text-inverse: #0d1520;
+  --color-border: #2a394b;
+  --color-divider: #223042;
+  --color-focus: #8db4ff;
+
+  --color-success: #4fd08f;
+  --color-success-soft: #12301f;
+  --color-info: #8db4ff;
+  --color-info-soft: #172843;
+  --color-warning: #f4c15a;
+  --color-warning-strong: #f4c15a;
+  --color-warning-soft: #332710;
+  --color-danger: #ff8a7f;
+  --color-danger-soft: #3a1714;
+  --color-neutral-soft: #1f2a38;
+
+  --color-overlay: rgb(0 0 0 / 60%);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-md: 0 2px 8px rgb(0 0 0 / 45%);
+  --shadow-lg: 0 8px 24px rgb(0 0 0 / 55%);
+}
+
+:root {
+  @include light-palette;
+}
+
+:root[data-theme='dark'] {
+  @include dark-palette;
+}
+
+// Before ThemeService runs (no data-theme yet) honour the OS preference.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    @include dark-palette;
+  }
+}

@@ -1,0 +1,53 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.summary__route {
+  font-size: var(--text-xl);
+}
+
+.briefing-link {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+
+  > app-icon:first-child {
+    color: var(--color-secondary);
+  }
+}
+
+.route-note {
+  margin-top: calc(-1 * var(--space-2));
+}
+
+.cargo-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-divider);
+
+  li {
+    gap: var(--space-3);
+  }
+}
+
+.instructions {
+  margin: 0;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.doc-row {
+  min-height: 40px;
+  border-bottom: 1px solid var(--color-divider);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}

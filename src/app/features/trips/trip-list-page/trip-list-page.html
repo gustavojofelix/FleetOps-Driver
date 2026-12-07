@@ -1,0 +1,43 @@
+<div class="page stack">
+  <div class="search">
+    <app-icon name="search" [size]="18" />
+    <label class="sr-only" for="trip-search">{{ 'trips.search.label' | translate }}</label>
+    <input
+      id="trip-search"
+      class="input search__input"
+      type="search"
+      [value]="query()"
+      (input)="onSearch($event)"
+      [placeholder]="'trips.search.placeholder' | translate"
+      autocomplete="off"
+    />
+  </div>
+
+  <div class="segmented" role="tablist" [attr.aria-label]="'trips.filters.label' | translate">
+    @for (filter of filters; track filter.value) {
+      <button
+        type="button"
+        role="tab"
+        class="segmented__option"
+        [attr.aria-selected]="selected() === filter.value"
+        (click)="selected.set(filter.value)"
+      >
+        {{ filter.labelKey | translate }} ({{ counts()[filter.value] }})
+      </button>
+    }
+  </div>
+
+  <div role="tabpanel" class="stack" aria-live="polite">
+    @if (!store.loaded()) {
+      <app-loading-state />
+    } @else if (store.error()) {
+      <app-error-state (retry)="retry()" />
+    } @else {
+      @for (trip of visible(); track trip.id) {
+        <app-trip-card [trip]="trip" />
+      } @empty {
+        <app-empty-state icon="route" [titleKey]="emptyKey()" />
+      }
+    }
+  </div>
+</div>

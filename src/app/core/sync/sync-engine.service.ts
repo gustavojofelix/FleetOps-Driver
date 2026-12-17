@@ -3,6 +3,7 @@ import { App } from '@capacitor/app';
 import { PluginListenerHandle } from '@capacitor/core';
 import { errorMessage } from '../../shared/utils/errors';
 import { SessionStore } from '../auth/session-store';
+import { ExpenseService } from '../domain/expense.service';
 import { APP_CONFIG } from '../config/app-config';
 import { SyncOperation } from '../models/sync-operation';
 import { Clock } from '../services/clock';
@@ -32,6 +33,7 @@ export class SyncEngine {
   private readonly config = inject(APP_CONFIG).sync;
   private readonly notifications = inject(NotificationCenter);
   private readonly trips = inject(TripStore);
+  private readonly expenses = inject(ExpenseService);
 
   private running: Promise<void> | null = null;
   /** Work may have been added after the running pass took its list: one more pass follows. */
@@ -133,7 +135,7 @@ export class SyncEngine {
     }
   }
 
-  /** The driver has read why the server refused a trip step; dispatch's version is already shown. */
+  /** The driver has read why the server refused something; the office's version is already shown. */
   async dismiss(operationId: string): Promise<void> {
     const op = this.queue.operations().find((candidate) => candidate.id === operationId);
     if (op?.status === 'conflict' || op?.status === 'rejected') {
@@ -146,11 +148,14 @@ export class SyncEngine {
     try {
       const blockedEntities = new Set<string>();
       let tripRefused = false;
+      let expenseSettled = false;
       const driverId = this.sessions.session()?.driverId;
       const now = this.clock.now().getTime();
       const candidates = this.queue
         .operations()
-        .filter((op) => op.status === 'pending' || (op.status === 'failed' && op.error?.retryable && op.nextAttemptAt !== null));
+        .filter((op) => op.status === 'pending' || (op.status === 'failed' && op.error?.retryable && op.nextAttemptAt !== null))
+        // Dispatch follows the trip live; a receipt photo on a weak signal must not hold it up.
+        .sort((a, b) => Number(b.entityType === 'trip') - Number(a.entityType === 'trip'));
 
       for (const op of candidates) {
         const entityKey = `${op.entityType}:${op.entityId}`;
@@ -167,6 +172,7 @@ export class SyncEngine {
         }
         const { status } = await this.sendOne(op);
         const refused = status === 'conflict' || status === 'rejected';
+        expenseSettled ||= op.entityType === 'expense' && (refused || status === 'synced');
         if (refused && op.operationType === 'transition') {
           tripRefused = true;
         } else if (status !== 'synced') {
@@ -176,6 +182,10 @@ export class SyncEngine {
       if (tripRefused) {
         // The phone shows a step that did not happen: take the trip as dispatch has it.
         await this.trips.load({ force: true });
+      }
+      if (expenseSettled) {
+        // As the office has it now; what was refused goes back to the driver's drafts.
+        await this.expenses.load({ force: true }).catch(() => undefined);
       }
       this.lastCompletedAt.set(this.clock.nowIso());
       await this.queue.prune();

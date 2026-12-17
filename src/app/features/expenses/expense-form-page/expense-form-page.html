@@ -12,7 +12,7 @@
       <label class="field__label" for="exp-category">{{ 'expenses.fields.category' | translate }}</label>
       <select id="exp-category" class="select" formControlName="category" [attr.aria-invalid]="!!error('category')" aria-describedby="exp-category-error">
         <option [ngValue]="null" disabled>{{ 'common.choose' | translate }}</option>
-        @for (category of categories; track category) {
+        @for (category of categories(); track category) {
           <option [ngValue]="category">{{ categoryKey(category) | translate }}</option>
         }
       </select>
@@ -54,6 +54,13 @@
           <label class="field__label" for="exp-station">{{ 'expenses.fuel.station' | translate }}</label>
           <input id="exp-station" class="input" type="text" formControlName="station" autocomplete="off" />
         </div>
+        <label class="checkbox-row">
+          <input type="checkbox" formControlName="fullTank" />
+          <span>
+            <span class="text-strong">{{ 'expenses.fuel.fullTank' | translate }}</span><br />
+            <span class="text-sm text-muted">{{ 'expenses.fuel.fullTankHint' | translate }}</span>
+          </span>
+        </label>
         @if (suggestedTotal(); as total) {
           <button type="button" class="btn btn--ghost btn--sm" (click)="applySuggestedTotal()">{{ 'expenses.fuel.useCalculated' | translate: { total: (total | money) } }}</button>
         }
@@ -127,7 +134,7 @@
       </ul>
     }
 
-    <p class="text-xs text-muted">{{ 'expenses.form.reviewNote' | translate }}</p>
+    <p class="text-xs text-muted">{{ (isFuel() && fuelIsFinal ? 'expenses.form.fuelNote' : 'expenses.form.reviewNote') | translate }}</p>
 
     <div class="action-bar">
       <button type="button" class="btn btn--secondary btn--lg" [disabled]="busy() !== null" (click)="save(false)">{{ 'expenses.form.saveDraft' | translate }}</button>

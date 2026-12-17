@@ -46,7 +46,13 @@ export class ExpenseFormPage implements OnInit, HasUnsavedChanges {
   readonly tripId = input<string | undefined>();
   readonly category = input<string | undefined>();
 
-  protected readonly categories = EXPENSE_CATEGORIES;
+  /** With the backend, fuel counts as soon as it is sent: the office corrects it, not the driver. */
+  protected readonly fuelIsFinal = !this.config.demoMode;
+  /** Fuel and other expenses are kept apart: one already sent cannot turn into the other. */
+  protected readonly categories = computed<readonly ExpenseCategory[]>(() => {
+    const sent = this.existing()?.submittedAt ? this.existing() : null;
+    return sent ? EXPENSE_CATEGORIES.filter((category) => (category === 'fuel') === (sent.category === 'fuel')) : EXPENSE_CATEGORIES;
+  });
   protected readonly currencies = CURRENCY_CODES;
   protected readonly existing = signal<Expense | null>(null);
   protected readonly notEditable = signal(false);
@@ -67,6 +73,7 @@ export class ExpenseFormPage implements OnInit, HasUnsavedChanges {
     litres: [null as number | null],
     pricePerLitre: [null as number | null],
     station: [''],
+    fullTank: [true],
   });
 
   private readonly value = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
@@ -125,9 +132,14 @@ export class ExpenseFormPage implements OnInit, HasUnsavedChanges {
       this.toast.show('expenses.form.fixErrors', 'warning');
       return;
     }
+    const input = this.toDraftInput();
+    if (submit && input.category === 'fuel' && !input.vehicleId) {
+      this.toast.show('expenses.form.fuelNeedsTrip', 'warning');
+      return;
+    }
     this.busy.set(submit ? 'submit' : 'draft');
     try {
-      const draft = await this.expenses.saveDraft(this.toDraftInput(), this.existing());
+      const draft = await this.expenses.saveDraft(input, this.existing());
       const result = submit ? await this.expenses.submit(draft) : draft;
       this.saved = true;
       this.toast.show(submit ? 'expenses.toasts.submitted' : 'expenses.toasts.draftSaved', 'success');
@@ -164,13 +176,14 @@ export class ExpenseFormPage implements OnInit, HasUnsavedChanges {
         litres: expense.fuel?.litres ?? null,
         pricePerLitre: expense.fuel ? toMajorUnits(expense.fuel.pricePerLitre.amountMinor) : null,
         station: expense.fuel?.station ?? '',
+        fullTank: expense.fuel?.fullTank ?? true,
       });
       return;
     }
 
     const category = (EXPENSE_CATEGORIES as readonly string[]).includes(this.category() ?? '') ? (this.category() as ExpenseCategory) : null;
     const tripId = this.tripId() ?? this.tripStore.activeTrip()?.id ?? null;
-    this.form.reset({ category, tripId, currency: defaultCurrency, transactionDate: now, amount: null, supplier: '', description: '', odometerKm: null, litres: null, pricePerLitre: null, station: '' });
+    this.form.reset({ category, tripId, currency: defaultCurrency, transactionDate: now, amount: null, supplier: '', description: '', odometerKm: null, litres: null, pricePerLitre: null, station: '', fullTank: true });
   }
 
   private toInput() {
@@ -199,6 +212,7 @@ export class ExpenseFormPage implements OnInit, HasUnsavedChanges {
       tripId: v.tripId ?? null,
       vehicleId,
       station: v.station ?? '',
+      fullTank: v.fullTank ?? true,
       receipt: receipt ? ({ ...receipt, kind: 'receipt' } as ExpenseAttachment) : null,
     };
   }

@@ -6,6 +6,9 @@ import {
   BackendError,
   BackendFailure,
   DriverBackend,
+  RemoteExpense,
+  RemoteExpenseAnswer,
+  RemoteExpenseSubmission,
   RemoteOperation,
   RemoteOperationAnswer,
   RemoteProfile,
@@ -18,6 +21,9 @@ const loginStorage = {
   setItem: (key: string, value: string): Promise<void> => Preferences.set({ key, value }),
   removeItem: (key: string): Promise<void> => Preferences.remove({ key }),
 };
+
+const BUCKET = 'files';
+const FILE_URL_SECONDS = 10 * 60;
 
 interface RpcError {
   code?: string;
@@ -85,6 +91,43 @@ export class SupabaseDriverBackend extends DriverBackend {
     return this.rpc<RemoteOperationAnswer>('driver_apply_operation', { p_operation: operation });
   }
 
+  async expenses(): Promise<RemoteExpense[]> {
+    return (await this.rpc<RemoteExpense[] | null>('driver_expenses')) ?? [];
+  }
+
+  submitExpense(expense: RemoteExpenseSubmission): Promise<RemoteExpenseAnswer> {
+    return this.rpc<RemoteExpenseAnswer>('driver_submit_expense', { p_expense: expense });
+  }
+
+  confirmReceipt(expenseId: string, fileName: string): Promise<RemoteOperationAnswer> {
+    return this.rpc<RemoteOperationAnswer>('driver_confirm_receipt', {
+      p_id: expenseId,
+      p_file_name: fileName,
+    });
+  }
+
+  async uploadFile(path: string, file: Blob): Promise<void> {
+    const client = await this.client();
+    const { error } = await client.storage
+      .from(BUCKET)
+      .upload(path, file, { contentType: file.type || 'image/jpeg' })
+      .catch(() => ({ error: new Error('unavailable') }));
+    if (error && !isAlreadyStored(error)) {
+      // Whatever the reason, the record is safe with the office and the photo on the phone.
+      throw new BackendError('unavailable');
+    }
+  }
+
+  async fileUrl(path: string): Promise<string | null> {
+    try {
+      const client = await this.client();
+      const { data } = await client.storage.from(BUCKET).createSignedUrl(path, FILE_URL_SECONDS);
+      return data?.signedUrl ?? null;
+    } catch {
+      return null;
+    }
+  }
+
   private async rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
     const client = await this.client();
     let answer: { data: unknown; error: RpcError | null; status: number };
@@ -135,6 +178,11 @@ export function rpcFailure(error: RpcError, status: number): BackendFailure {
     return 'rejected';
   }
   return 'unavailable';
+}
+
+/** The upload arrived before, but its answer did not. Storage says so with a 409 in the body. */
+export function isAlreadyStored(error: { message?: string; statusCode?: unknown }): boolean {
+  return String(error.statusCode) === '409' || /already exists/i.test(error.message ?? '');
 }
 
 function isRetryable(error: { name?: string; status?: number }): boolean {

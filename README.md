@@ -14,7 +14,8 @@ Angular 21 (standalone, signals, zoneless) + Capacitor 8 for Android (iOS-ready)
 - **Sign-in.** A manager gives access on the driver's page of the web application ("Driver app access") and hands over the phone number and a 6-digit PIN. On the first sign-in the driver must choose their own PIN. Forgotten PIN: the manager resets it.
 - **Profile and trips.** Read from `driver_profile()` and `driver_trips()`, copied into IndexedDB so they stay readable offline, and refreshed on sign-in, when the app returns to the foreground, when the connection returns, and once a minute.
 - **Trip steps are recorded**: accept or report unable to accept, vehicle ready, departure, delay, resume, arrival, delivery and completion with the final odometer. They work without coverage and are sent in order through `driver_apply_operation()`. Dispatch has the last word: a step that no longer fits the trip is refused, explained to the driver, and the trip is shown as dispatch has it.
-- **Not recorded yet:** progress stop by stop, inspections, expenses, proof of delivery, incidents, documents, notifications and GPS sharing. Their screens are closed by the `features` flags (`BACKEND_FEATURES` in [app-config.ts](src/app/core/config/app-config.ts)) until the backend has an endpoint for each (see [docs/supabase-migration.md](docs/supabase-migration.md)).
+- **Expenses, fuel and receipts are recorded**, also without coverage. The office approves or rejects expenses in the web application; the driver sees the reason of a rejection, corrects the expense and submits it again. Fuel is not approved: it counts as soon as it arrives and only the office can change it. Drafts and unsent expenses, with their photos, survive a sign-out.
+- **Not recorded yet:** progress stop by stop, inspections, proof of delivery, incidents, documents, notifications and GPS sharing. Their screens are closed by the `features` flags (`BACKEND_FEATURES` in [app-config.ts](src/app/core/config/app-config.ts)) until the backend has an endpoint for each (see [docs/supabase-migration.md](docs/supabase-migration.md)).
 
 The backend settings are in [src/environments/backend.ts](src/environments/backend.ts). `driverLoginDomain` must match `DRIVER_LOGIN_DOMAIN` of the `driver-access` edge function. The backend itself (migration `driver_access` and the edge function) lives in the web project and must be deployed before anyone can sign in.
 
@@ -68,6 +69,7 @@ Everything below is available in the demo build; the backend build shows the hom
   - A clearly labelled **demo-only** supervisor override shows the workflow.
 - **Expenses and fuel.** Categories, MZN / USD / ZAR (never converted), receipt photo, validation.
   - Status flow: draft → submitted → under review → approved / rejected. A demo-only review simulator lets you see the whole flow.
+  - With the backend, the office decides and fuel goes from submitted to recorded.
   - Fuel log with a consumption figure that is explicitly an estimate, and only shown when there is enough data.
 - **Proof of delivery.** Full, partial or failed delivery, per-line quantities (delivered / damaged / missing), receiver, signature pad (empty signatures are never accepted), photos and location evidence.
 - **Incidents.** Type, severity, description, immediate action, photos and location.
@@ -118,7 +120,7 @@ Go to **Profile → Settings → Demo tools → Reset demo data**. A confirmatio
 
 ## Known limitations
 
-- The backend build records trip steps only. Where a trip is along its route is not known to the backend, so stops in between stay pending until the trip arrives.
+- The backend build records trip steps, expenses and fuel only. Where a trip is along its route is not known to the backend, so stops in between stay pending until the trip arrives.
 - In the demo build, authentication, sync and expense approval are **simulated locally**. There are no push notifications in either build.
 - Location sharing is foreground only. Background tracking is intentionally not implemented.
 - Routes are shown as planned stops. There is no map, turn-by-turn navigation, live ETA or traffic data.

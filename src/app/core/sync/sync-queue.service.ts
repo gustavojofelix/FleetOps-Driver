@@ -154,6 +154,15 @@ export class SyncQueueService {
     this.operations.update((list) => list.filter((op) => op.id !== operationId));
   }
 
+  /** What the server did not accept of a record and is still waiting for the driver. */
+  refusalOf(entityType: EntityType, entityId: string): SyncOperation | null {
+    return (
+      this.operations().find(
+        (op) => op.entityType === entityType && op.entityId === entityId && (op.status === 'rejected' || op.status === 'conflict'),
+      ) ?? null
+    );
+  }
+
   /** Returns `null` when the record has no queued history (seeded/synchronised data). */
   stateFor(entityType: EntityType, entityId: string): RecordSyncState | null {
     const ops = this.operations().filter((op) => op.entityType === entityType && op.entityId === entityId);

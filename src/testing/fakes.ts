@@ -102,7 +102,16 @@ export class MemoryAttachmentStore extends AttachmentStore {
     return this.files.has(ref.id) ? `blob:test/${ref.id}` : null;
   }
 
+  async read(ref: AttachmentRef): Promise<Blob | null> {
+    return this.files.get(ref.id) ?? null;
+  }
+
   async remove(ref: AttachmentRef): Promise<void> {
     this.files.delete(ref.id);
+  }
+
+  async keepOnly(refs: readonly AttachmentRef[]): Promise<void> {
+    const kept = new Set(refs.map((ref) => ref.id));
+    [...this.files.keys()].filter((id) => !kept.has(id)).forEach((id) => this.files.delete(id));
   }
 }

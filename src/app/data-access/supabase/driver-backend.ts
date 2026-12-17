@@ -1,3 +1,5 @@
+import { RemoteFiles } from '../../core/storage/attachment-store';
+
 /** What `driver_profile()` and `driver_trips()` of the FleetOps MZ backend answer. */
 export interface RemoteVehicle {
   id: string;
@@ -131,6 +133,63 @@ export interface RemoteOperationAnswer {
   code?: string;
 }
 
+/** An expense or fuel record of the driver, as `driver_expenses()` answers it. */
+export interface RemoteExpense {
+  id: string;
+  reference: string;
+  /** The app's categories; the office may have chosen one the app does not have. */
+  category: string;
+  amount: number;
+  currency: string;
+  paidAt: string;
+  supplier: string;
+  description: string;
+  odometerKm: number | null;
+  tripId: string | null;
+  vehicleId: string | null;
+  /** Fuel is not approved: it is `recorded` at once. */
+  status: 'pending' | 'approved' | 'rejected' | 'recorded';
+  rejectionReason?: string | null;
+  reviewedAt?: string | null;
+  submittedAt: string;
+  receiptFileName: string | null;
+  /** Fuel only. */
+  litres?: number;
+  pricePerLitre?: number;
+  fullTank?: boolean;
+  station?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** What `driver_submit_expense()` takes: a new expense, or the correction of one. */
+export interface RemoteExpenseSubmission {
+  /** Recognises a submission sent twice. */
+  operationId: string;
+  id: string;
+  category: string;
+  amount: number;
+  currency: string;
+  paidAt: string;
+  submittedAt: string | null;
+  supplier: string;
+  description: string;
+  tripId: string | null;
+  vehicleId: string | null;
+  odometerKm: number | null;
+  /** The receipt it should have. One not stored yet is uploaded after the record. */
+  receiptFileName: string | null;
+  litres?: number;
+  pricePerLitre?: number;
+  fullTank?: boolean;
+  station?: string;
+}
+
+export interface RemoteExpenseAnswer extends RemoteOperationAnswer {
+  /** The receipt the office already has. */
+  receiptFileName?: string | null;
+}
+
 export type BackendFailure =
   /** No connection, a timeout, or the server is failing: what is on the device stays in use. */
   | 'unavailable'
@@ -153,7 +212,7 @@ export class BackendError extends Error {
  * The few things the Driver app asks of the backend. Failures are raised as `BackendError`.
  * Kept narrow so the repositories can be tested without a network.
  */
-export abstract class DriverBackend {
+export abstract class DriverBackend extends RemoteFiles {
   /** Resolves to whether the driver must choose a new PIN. */
   abstract signIn(email: string, pin: string): Promise<{ mustChangePin: boolean }>;
   abstract signOut(): Promise<void>;
@@ -163,4 +222,10 @@ export abstract class DriverBackend {
   abstract profile(): Promise<RemoteProfile>;
   abstract trips(): Promise<RemoteTrip[]>;
   abstract applyOperation(operation: RemoteOperation): Promise<RemoteOperationAnswer>;
+  abstract expenses(): Promise<RemoteExpense[]>;
+  abstract submitExpense(expense: RemoteExpenseSubmission): Promise<RemoteExpenseAnswer>;
+  /** Stores a file. One already stored under the same name counts as done. */
+  abstract uploadFile(path: string, file: Blob): Promise<void>;
+  /** Tells the office the receipt of an expense has arrived. */
+  abstract confirmReceipt(expenseId: string, fileName: string): Promise<RemoteOperationAnswer>;
 }

@@ -14,6 +14,7 @@ import { DialogService } from '../../../core/services/dialog.service';
 import { DriverContextService } from '../../../core/services/driver-context.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { TripStore } from '../../../core/services/trip-store.service';
+import { SyncQueueService } from '../../../core/sync/sync-queue.service';
 import { AiInsightCard } from '../../../shared/components/ai-insight-card/ai-insight-card';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { Icon } from '../../../shared/components/icon/icon';
@@ -22,14 +23,15 @@ import { PhotoAttachment } from '../../../shared/components/photo-attachment/pho
 import { StatusTimeline, TimelineItem } from '../../../shared/components/status-timeline/status-timeline';
 import { SyncStateBadge } from '../../../shared/components/sync-state-badge/sync-state-badge';
 import { AppDatePipe, AppNumberPipe, MoneyPipe } from '../../../shared/pipes/format.pipes';
-import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
+import { TranslateDynamicPipe, TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { newId } from '../../../shared/utils/id';
+import { syncProblemKey } from '../../../shared/utils/sync-problem';
 
 const FLOW: readonly ExpenseStatus[] = ['draft', 'submitted', 'underReview'];
 
 @Component({
   selector: 'app-expense-detail-page',
-  imports: [RouterLink, Icon, SyncStateBadge, StatusTimeline, PhotoAttachment, AiInsightCard, EmptyState, LoadingState, TranslatePipe, MoneyPipe, AppDatePipe, AppNumberPipe],
+  imports: [RouterLink, Icon, SyncStateBadge, StatusTimeline, PhotoAttachment, AiInsightCard, EmptyState, LoadingState, TranslatePipe, TranslateDynamicPipe, MoneyPipe, AppDatePipe, AppNumberPipe],
   templateUrl: './expense-detail-page.html',
   styleUrl: './expense-detail-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +45,7 @@ export class ExpenseDetailPage {
   private readonly i18n = inject(TranslationService);
   private readonly format = inject(LocaleFormatService);
   private readonly clock = inject(Clock);
+  private readonly queue = inject(SyncQueueService);
   protected readonly context = inject(DriverContextService);
   protected readonly ai = inject(AiAssistantService);
   protected readonly demoMode = inject(APP_CONFIG).demoMode;
@@ -57,6 +60,11 @@ export class ExpenseDetailPage {
   protected readonly trip = computed(() => {
     const tripId = this.expense()?.tripId;
     return tripId ? this.trips.byId(tripId) : null;
+  });
+  /** Why the server did not accept it; the expense is a draft again. */
+  protected readonly refusalKey = computed(() => {
+    const refusal = this.expense()?.status === 'draft' ? this.queue.refusalOf('expense', this.expenseId()) : null;
+    return refusal && !this.demoMode ? syncProblemKey(this.i18n, refusal.error?.code ?? '') : null;
   });
   protected readonly editable = computed(() => {
     const expense = this.expense();
@@ -81,7 +89,10 @@ export class ExpenseDetailPage {
       }
       return ['underReview', 'approved', 'rejected'].includes(expense.status);
     };
-    const items: TimelineItem[] = FLOW.map((status) => ({
+    // The office has no separate "under review" step, and fuel needs no decision at all.
+    const flow = this.demoMode ? FLOW : FLOW.filter((status) => status !== 'underReview');
+    const recordsFuel = !this.demoMode && expense.category === 'fuel';
+    const items: TimelineItem[] = flow.map((status) => ({
       id: status,
       icon: status === 'draft' ? 'pen' : status === 'submitted' ? 'cloudUpload' : 'hourglass',
       title: this.i18n.t(this.statusKey(status)),
@@ -89,6 +100,18 @@ export class ExpenseDetailPage {
       state: expense.status === status ? 'current' : reached(status) ? 'done' : 'pending',
       stateLabel: this.i18n.t(reached(status) ? 'common.state.done' : 'common.state.pending'),
     }));
+    if (recordsFuel) {
+      const recorded = expense.status === 'recorded';
+      items.push({
+        id: 'recorded',
+        icon: 'check',
+        title: this.i18n.t('expenses.status.recorded'),
+        meta: null,
+        state: recorded ? 'done' : 'pending',
+        stateLabel: this.i18n.t(recorded ? 'common.state.done' : 'common.state.pending'),
+      });
+      return items;
+    }
     const decision: ExpenseStatus = expense.status === 'rejected' ? 'rejected' : 'approved';
     items.push({
       id: 'decision',

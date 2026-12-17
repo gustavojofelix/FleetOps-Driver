@@ -19,7 +19,7 @@ const FILTER_STATUSES: Record<ExpenseFilter, readonly ExpenseStatus[] | null> = 
   all: null,
   toSubmit: ['draft', 'rejected'],
   inReview: ['submitted', 'underReview'],
-  decided: ['approved'],
+  decided: ['approved', 'recorded'],
 };
 
 const FILTERS: readonly { value: ExpenseFilter; labelKey: TranslationKey }[] = [

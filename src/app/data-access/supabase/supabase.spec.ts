@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BACKEND_FEATURES } from '../../core/config/app-config';
+import { ExpenseDraftInput, ExpenseService } from '../../core/domain/expense.service';
 import { TripAction } from '../../core/domain/trip-state-machine';
 import { TripActionInput, TripWorkflowService } from '../../core/domain/trip-workflow.service';
 import { DialogService } from '../../core/services/dialog.service';
@@ -12,7 +13,10 @@ import { AppSessionService } from '../../core/services/app-session.service';
 import { ConnectivityService } from '../../core/services/connectivity.service';
 import { DriverContextService } from '../../core/services/driver-context.service';
 import { TripStore } from '../../core/services/trip-store.service';
+import { AttachmentStore } from '../../core/storage/attachment-store';
 import { LocalDatabase } from '../../core/storage/local-database';
+import { ExpenseDetailPage } from '../../features/expenses/expense-detail-page/expense-detail-page';
+import { MemoryAttachmentStore } from '../../../testing/fakes';
 import { fixedClock, provideTestEnvironment, useTranslations } from '../../../testing/test-providers';
 import { SyncCenterPage } from '../../features/sync/sync-center-page/sync-center-page';
 import { TripDetailsPage } from '../../features/trips/trip-details-page/trip-details-page';
@@ -20,6 +24,9 @@ import { provideSupabaseDataAccess } from '../providers';
 import {
   BackendError,
   DriverBackend,
+  RemoteExpense,
+  RemoteExpenseAnswer,
+  RemoteExpenseSubmission,
   RemoteOperation,
   RemoteOperationAnswer,
   RemoteProfile,
@@ -27,8 +34,8 @@ import {
   RemoteVehicle,
 } from './driver-backend';
 import { isValidPin, loginAlias, loginPhone } from './login-alias';
-import { mapTrip, mapTripStatus } from './remote-mapping';
-import { rpcFailure } from './supabase-driver-backend';
+import { mapExpense, mapTrip, mapTripStatus } from './remote-mapping';
+import { isAlreadyStored, rpcFailure } from './supabase-driver-backend';
 
 const DOMAIN = 'drivers.fleetops.app';
 const VEHICLE: RemoteVehicle = {
@@ -167,7 +174,71 @@ class FakeBackend extends DriverBackend {
 
   async applyOperation(operation: RemoteOperation): Promise<RemoteOperationAnswer> {
     this.operations.push(operation);
+    this.calls.push(`trip:${operation.action}`);
     return answer(this.operationAnswers.shift() ?? { result: 'accepted' });
+  }
+
+  /** What the office has, by id. */
+  readonly office = new Map<string, RemoteExpense>();
+  readonly submissions: RemoteExpenseSubmission[] = [];
+  readonly files = new Map<string, Blob>();
+  readonly calls: string[] = [];
+  expenseAnswers: (RemoteExpenseAnswer | BackendError)[] = [];
+  uploadFailures = 0;
+  private readonly applied = new Set<string>();
+
+  async expenses(): Promise<RemoteExpense[]> {
+    answer(this.profileAnswer);
+    return [...this.office.values()].map((expense) => ({ ...expense }));
+  }
+
+  async submitExpense(sent: RemoteExpenseSubmission): Promise<RemoteExpenseAnswer> {
+    this.submissions.push(sent);
+    this.calls.push(`expense:${sent.supplier}`);
+    const scripted = this.expenseAnswers.shift();
+    if (scripted) {
+      return answer(scripted);
+    }
+    const stored = this.office.get(sent.id);
+    if (this.applied.has(sent.operationId)) {
+      return { result: 'duplicate', receiptFileName: stored?.receiptFileName };
+    }
+    this.applied.add(sent.operationId);
+    const receiptFileName =
+      stored?.receiptFileName === sent.receiptFileName ? sent.receiptFileName : null;
+    this.office.set(sent.id, {
+      ...sent,
+      reference: 'DSP-00001',
+      status: sent.category === 'fuel' ? 'recorded' : 'pending',
+      submittedAt: sent.submittedAt!,
+      receiptFileName,
+      createdAt: sent.submittedAt!,
+      updatedAt: sent.submittedAt!,
+    });
+    return { result: 'accepted', receiptFileName };
+  }
+
+  async uploadFile(path: string, file: Blob): Promise<void> {
+    this.calls.push('upload');
+    if (this.uploadFailures > 0) {
+      this.uploadFailures -= 1;
+      throw new BackendError('unavailable');
+    }
+    this.files.set(path, file);
+  }
+
+  async confirmReceipt(expenseId: string, fileName: string): Promise<RemoteOperationAnswer> {
+    this.calls.push('confirm');
+    const stored = this.office.get(expenseId);
+    if (!stored || ![...this.files.keys()].some((path) => path.endsWith(`${expenseId}/${fileName}`))) {
+      return { result: 'retryable', code: 'receiptMissing' };
+    }
+    stored.receiptFileName = fileName;
+    return { result: 'accepted' };
+  }
+
+  async fileUrl(path: string): Promise<string | null> {
+    return this.files.has(path) ? `https://files.test/${path}` : null;
   }
 }
 
@@ -301,6 +372,55 @@ describe('trips of the backend', () => {
       owner,
     );
     expect(planned.stops.map((stop) => stop.status)).toEqual(['pending', 'pending']);
+  });
+});
+
+describe('expenses of the backend', () => {
+  const owner = { driverId: 'drv-1', organizationId: 'org-1' };
+  const id = '3f2c8a52-7b1d-4c1e-9a53-0f4a5b6c7d8e';
+  const remote: RemoteExpense = {
+    id,
+    reference: 'DSP-00007',
+    category: 'tolls',
+    amount: 250.5,
+    currency: 'MZN',
+    paidAt: '2026-10-24T10:00:00+02:00',
+    supplier: 'TRAC',
+    description: '',
+    odometerKm: null,
+    tripId: null,
+    vehicleId: null,
+    status: 'pending',
+    submittedAt: '2026-10-24T10:05:00+02:00',
+    receiptFileName: 'receipt-att-1.jpg',
+    createdAt: '2026-10-24T10:05:00+02:00',
+    updatedAt: '2026-10-24T10:05:00+02:00',
+  };
+
+  it('shows them in the terms of the app', () => {
+    expect(mapExpense(remote, owner)).toMatchObject({
+      id: `exp-${id}`,
+      status: 'submitted',
+      amount: { amountMinor: 25_050, currency: 'MZN' },
+      vehicleId: '',
+      receipt: { storage: 'remote', path: `org-1/expenses/${id}/receipt-att-1.jpg` },
+    });
+    expect(mapExpense({ ...remote, category: 'border_fees' }, owner).category).toBe('other');
+    expect(
+      mapExpense(
+        { ...remote, category: 'fuel', status: 'recorded', litres: 300, pricePerLitre: 86.25 },
+        owner,
+      ),
+    ).toMatchObject({
+      status: 'recorded',
+      fuel: { litres: 300, pricePerLitre: { amountMinor: 8_625 }, station: 'TRAC' },
+      receipt: { path: `org-1/fuel/${id}/receipt-att-1.jpg` },
+    });
+  });
+
+  it('knows a photo that had arrived before', () => {
+    expect(isAlreadyStored({ message: 'The resource already exists', statusCode: '409' })).toBe(true);
+    expect(isAlreadyStored({ message: 'new row violates row-level security policy' })).toBe(false);
   });
 });
 
@@ -449,6 +569,233 @@ describe('driver app on the backend', () => {
     expect(await TestBed.inject(LocalDatabase).getAll('drivers')).toEqual([]);
   });
 
+  describe('expenses and fuel', () => {
+    const expenses = () => TestBed.inject(ExpenseService);
+    const queue = () => TestBed.inject(SyncQueueService);
+    const photos = () => TestBed.inject(AttachmentStore) as MemoryAttachmentStore;
+    const online = (value: boolean) =>
+      TestBed.inject(ConnectivityService).deviceOnline.set(value);
+    const sync = () => TestBed.inject(SyncEngine).syncNow({ manual: true });
+    const refresh = () => {
+      later();
+      return expenses().load();
+    };
+    const photo = async () =>
+      ({
+        ...(await photos().save(new Blob(['jpeg'], { type: 'image/jpeg' }), 'receipt')),
+        kind: 'receipt',
+      }) as const;
+    const toll = (patch: Partial<ExpenseDraftInput> = {}): ExpenseDraftInput => ({
+      category: 'tolls',
+      amount: 250.5,
+      currency: 'MZN',
+      transactionDate: '2026-10-25T09:00:00+02:00',
+      supplier: 'TRAC',
+      description: '',
+      odometerKm: null,
+      litres: null,
+      pricePerLitre: null,
+      hasReceipt: false,
+      tripId: 'trip-1',
+      vehicleId: 'veh-1',
+      station: '',
+      receipt: null,
+      ...patch,
+    });
+    const record = async (patch: Partial<ExpenseDraftInput> = {}) =>
+      expenses().submit(await expenses().saveDraft(toll(patch), null));
+    const only = () => expenses().expenses()[0];
+    const office = () => [...backend.office.values()][0];
+
+    beforeEach(async () => {
+      useTranslations('en');
+      online(true);
+      await signIn();
+      // What the app does by itself is part of what is tested: let the start-up settle first.
+      await sync();
+    });
+
+    it('records without coverage and sends the record, the photo and the confirmation', async () => {
+      online(false);
+      const receipt = await photo();
+      const recorded = await record({ receipt });
+      expect(backend.submissions).toEqual([]);
+      expect(queue().stateFor('expense', recorded.id)).toBe('pending');
+
+      online(true);
+      await sync();
+      expect(backend.calls.slice(-3)).toEqual(['expense:TRAC', 'upload', 'confirm']);
+      const id = recorded.id.replace('exp-', '');
+      expect(backend.submissions[0]).toMatchObject({ id, amount: 250.5, tripId: 'trip-1' });
+      expect([...backend.files.keys()]).toEqual([`org-1/expenses/${id}/receipt-${receipt.id}.jpg`]);
+      expect(queue().stateFor('expense', recorded.id)).toBe('synced');
+      // The photo taken on this phone is still the one shown.
+      expect(only()).toMatchObject({ status: 'submitted', receipt: { storage: 'indexeddb' } });
+    });
+
+    it('starts again after a failed upload, without a second expense', async () => {
+      backend.uploadFailures = 1;
+      online(false);
+      const recorded = await record({ receipt: await photo() });
+      online(true);
+      await sync();
+      expect(queue().stateFor('expense', recorded.id)).toBe('pending');
+      expect(only().status).toBe('submitted');
+      await sync();
+      expect(backend.submissions.map((sent) => sent.operationId)).toHaveLength(2);
+      expect(new Set(backend.submissions.map((sent) => sent.operationId)).size).toBe(1);
+      expect(backend.office.size).toBe(1);
+      expect(office().receiptFileName).toMatch(/^receipt-/);
+      expect(queue().stateFor('expense', recorded.id)).toBe('synced');
+    });
+
+    it('lets a step of the trip go before a photo', async () => {
+      online(false);
+      await record({ receipt: await photo() });
+      await TestBed.inject(TripWorkflowService).perform('trip-1', 'arrive');
+      online(true);
+      await sync();
+      expect(backend.calls[0]).toBe('trip:arrive');
+    });
+
+    it('shows why the office rejected it and sends the correction of the same expense', async () => {
+      online(false);
+      await record({ receipt: await photo() });
+      online(true);
+      await sync();
+      Object.assign(office(), { status: 'rejected', rejectionReason: 'Wrong amount' });
+      await refresh();
+      expect(only()).toMatchObject({ status: 'rejected', rejectionReason: 'Wrong amount' });
+
+      const draft = await expenses().saveDraft(
+        toll({ amount: 205, receipt: only().receipt }),
+        only(),
+      );
+      await refresh();
+      expect(only().amount.amountMinor).toBe(20_500); // the draft survives a refresh
+      await expenses().submit(draft);
+      await sync();
+      expect(backend.office.size).toBe(1);
+      expect(office()).toMatchObject({ status: 'pending', amount: 205 });
+      // The office already has that photo.
+      expect(backend.calls.filter((call) => call === 'upload')).toHaveLength(1);
+    });
+
+    it('returns a refused expense to the drafts, says why, and forgets it once corrected', async () => {
+      backend.expenseAnswers = [{ result: 'rejected', code: 'expenseTripNotYours' }];
+      const recorded = await record();
+      await vi.waitFor(() => expect(only().status).toBe('draft'));
+      expect(only().submittedAt).toBeNull();
+      await refresh();
+      expect(only().id).toBe(recorded.id);
+
+      const page = TestBed.createComponent(ExpenseDetailPage);
+      page.componentRef.setInput('expenseId', recorded.id);
+      await page.whenStable();
+      expect(page.nativeElement.textContent).toContain('The trip chosen is not one of yours');
+
+      const center = TestBed.createComponent(SyncCenterPage);
+      await center.whenStable();
+      expect(center.nativeElement.textContent).toContain('back in your drafts');
+      expect(center.nativeElement.textContent).not.toContain('Try again');
+
+      await expenses().submit(await expenses().saveDraft(toll({ tripId: null }), only()));
+      await sync();
+      expect(queue().refusalOf('expense', recorded.id)).toBeNull();
+      expect(office()).toMatchObject({ status: 'pending', tripId: null });
+    });
+
+    it('shows the version of the office when it was already approved, or deleted', async () => {
+      await record();
+      await vi.waitFor(() => expect(backend.office.size).toBe(1));
+      await sync();
+      Object.assign(office(), { status: 'rejected', rejectionReason: 'x' });
+      await refresh();
+      const draft = await expenses().saveDraft(toll({ amount: 999 }), only());
+      Object.assign(office(), { status: 'approved', rejectionReason: null });
+      backend.expenseAnswers = [{ result: 'conflict', code: 'expenseClosed' }];
+      await expenses().submit(draft);
+      await sync();
+      expect(only()).toMatchObject({ status: 'approved', amount: { amountMinor: 25_050 } });
+      expect(queue().refusalOf('expense', draft.id)?.error?.code).toBe('expenseClosed');
+
+      backend.office.clear();
+      await refresh();
+      expect(expenses().expenses()).toEqual([]);
+    });
+
+    it('treats fuel as recorded, not as waiting for approval', async () => {
+      await record({
+        category: 'fuel',
+        amount: 25_875,
+        litres: 300,
+        pricePerLitre: 86.25,
+        odometerKm: 120_500,
+        supplier: 'Petromoc',
+        station: 'Petromoc Dondo',
+        fullTank: false,
+      });
+      await sync();
+      expect(backend.submissions[0]).toMatchObject({
+        category: 'fuel',
+        litres: 300,
+        pricePerLitre: 86.25,
+        fullTank: false,
+        station: 'Petromoc Dondo',
+      });
+      expect(only()).toMatchObject({ status: 'recorded', fuel: { fullTank: false } });
+      const page = TestBed.createComponent(ExpenseDetailPage);
+      page.componentRef.setInput('expenseId', only().id);
+      await page.whenStable();
+      expect(page.nativeElement.textContent).toContain('The office has this record');
+      expect(page.nativeElement.textContent).not.toContain('Under review');
+    });
+
+    it('keeps drafts and unsent expenses with their photos through a sign-out', async () => {
+      await record({ supplier: 'Sent', receipt: await photo() });
+      await sync();
+      online(false);
+      await expenses().saveDraft(toll({ supplier: 'Draft', receipt: await photo() }), null);
+      await record({ supplier: 'Unsent', receipt: await photo() });
+      await TestBed.inject(AppSessionService).signOut();
+      expect(photos().files.size).toBe(2);
+
+      // Another driver on the same phone sees and sends nothing of it.
+      online(true);
+      const sent = backend.submissions.length;
+      const theirs = new Map(backend.office);
+      backend.office.clear();
+      backend.profileAnswer = { ...PROFILE, driver: { ...PROFILE.driver, id: 'drv-2' } };
+      later();
+      await signIn();
+      await sync();
+      expect(expenses().expenses()).toEqual([]);
+      expect(backend.submissions).toHaveLength(sent);
+      await TestBed.inject(AppSessionService).signOut();
+
+      backend.profileAnswer = PROFILE;
+      theirs.forEach((expense, id) => backend.office.set(id, expense));
+      later();
+      await signIn();
+      await sync();
+      expect(expenses().expenses().map((e) => [e.supplier, e.status]).sort()).toEqual([
+        ['Draft', 'draft'],
+        ['Sent', 'submitted'],
+        ['Unsent', 'submitted'],
+      ]);
+      expect([...backend.office.values()].every((e) => e.receiptFileName)).toBe(true);
+    });
+
+    it('leaves no expense or photo behind once access is taken away', async () => {
+      await expenses().saveDraft(toll({ receipt: await photo() }), null);
+      backend.profileAnswer = new BackendError('noDriverAccess');
+      later();
+      await TestBed.inject(DriverContextService).load();
+      expect(await TestBed.inject(LocalDatabase).getAll('expenses')).toEqual([]);
+      expect(photos().files.size).toBe(0);
+    });
+  });
+
   describe('trip steps', () => {
     const planned = () => remoteTrip({ status: 'planned', actualDeparture: null });
     const store = () => TestBed.inject(TripStore);
@@ -587,7 +934,7 @@ describe('driver app on the backend', () => {
 
       await shows('Accept trip');
       expect(text()).toContain('cannot be recorded in the app yet');
-      expect(text()).not.toContain('Trip expenses');
+      expect(text()).toContain('Trip expenses');
       expect(text()).not.toContain('Pre-trip inspection');
 
       // Dispatch records the departure while the page is open.

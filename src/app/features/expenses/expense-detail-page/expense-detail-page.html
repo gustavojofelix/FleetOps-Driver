@@ -30,6 +30,8 @@
           <dd>{{ fuel.litres | appNumber: 2 }} L</dd>
           <dt>{{ 'expenses.fuel.pricePerLitre' | translate }}</dt>
           <dd>{{ fuel.pricePerLitre | money }}</dd>
+          <dt>{{ 'expenses.fuel.fullTank' | translate }}</dt>
+          <dd>{{ (fuel.fullTank === false ? 'common.no' : 'common.yes') | translate }}</dd>
           <dt>{{ 'expenses.fuel.station' | translate }}</dt>
           <dd>{{ fuel.station }}</dd>
         }
@@ -39,6 +41,13 @@
         }
       </dl>
     </section>
+
+    @if (refusalKey(); as key) {
+      <p class="banner banner--danger">
+        <app-icon name="alert" [size]="18" />
+        <span><span class="banner__title">{{ 'expenses.notAccepted' | translate }}</span><br />{{ key | translateDynamic }}</span>
+      </p>
+    }
 
     @if (expense.status === 'rejected' && expense.rejectionReason) {
       <p class="banner banner--danger">
@@ -81,7 +90,9 @@
             <app-icon name="trash" [size]="18" /> {{ 'common.actions.delete' | translate }}
           </button>
         }
-      } @else {
+      } @else if (expense.status === 'recorded') {
+        <p class="text-sm text-muted row"><app-icon name="lock" [size]="14" /> {{ 'expenses.detail.recordedHint' | translate }}</p>
+      } @else if (expense.status !== 'approved') {
         <p class="text-sm text-muted row"><app-icon name="lock" [size]="14" /> {{ 'expenses.detail.lockedInReview' | translate }}</p>
       }
     </div>

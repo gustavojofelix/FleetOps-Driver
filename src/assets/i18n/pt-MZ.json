@@ -37,7 +37,9 @@
       "message": "Tem alterações que ainda não foram guardadas. Se sair agora, serão perdidas.",
       "discard": "Descartar alterações",
       "keepEditing": "Continuar a editar"
-    }
+    },
+    "yes": "Sim",
+    "no": "Não"
   },
   "demo": {
     "banner": "Modo demonstração · dados locais · sem ligação a servidor"
@@ -239,7 +241,7 @@
       "noExpenses": "Sem despesas registadas nesta viagem.",
       "events": "Registo da viagem",
       "noEvents": "Ainda sem eventos registados.",
-      "partial": "As despesas, os incidentes e os documentos de entrega ainda não podem ser registados na aplicação — continue a comunicá-los ao despacho como habitualmente.",
+      "partial": "Os incidentes e os documentos de entrega ainda não podem ser registados na aplicação — continue a comunicá-los ao despacho como habitualmente.",
       "refused": "Uma etapa não foi aceite"
     },
     "trailerTypes": {
@@ -537,14 +539,15 @@
       "submitted": "Submetida",
       "underReview": "Em revisão",
       "approved": "Aprovada",
-      "rejected": "Rejeitada"
+      "rejected": "Rejeitada",
+      "recorded": "Registada"
     },
     "filters": {
       "label": "Filtrar despesas",
       "all": "Todas",
       "toSubmit": "Por submeter",
       "inReview": "Em revisão",
-      "approved": "Aprovadas"
+      "approved": "Fechadas"
     },
     "summary": {
       "title": "Resumo",
@@ -576,7 +579,9 @@
       "litres": "Litros",
       "pricePerLitre": "Preço por litro",
       "station": "Bomba de combustível",
-      "useCalculated": "Usar litros × preço: {{total}}"
+      "useCalculated": "Usar litros × preço: {{total}}",
+      "fullTank": "Atestei o depósito",
+      "fullTankHint": "Desmarque se encheu só uma parte: serve para calcular o consumo."
     },
     "errors": {
       "required": "Campo obrigatório.",
@@ -599,7 +604,9 @@
       "fixErrors": "Corrija os campos assinalados.",
       "reviewNote": "As despesas submetidas são revistas pelo escritório. Os motoristas não podem aprovar despesas.",
       "notEditable": "Esta despesa já não pode ser editada",
-      "notEditableHint": "Está em revisão ou já foi decidida."
+      "notEditableHint": "Está em revisão ou já foi decidida.",
+      "fuelNote": "O combustível conta logo que é enviado e depois já não pode ser alterado aqui. Verifique os valores antes de submeter.",
+      "fuelNeedsTrip": "Escolha a viagem: não tem viatura atribuída e a aplicação não sabe qual foi abastecida."
     },
     "detail": {
       "title": "Despesa",
@@ -609,7 +616,8 @@
       "rejectionReason": "Motivo da rejeição",
       "notRecorded": "Não registado",
       "lockedInReview": "Bloqueada enquanto o escritório a revê.",
-      "correctAndResubmit": "Corrigir e submeter novamente"
+      "correctAndResubmit": "Corrigir e submeter novamente",
+      "recordedHint": "O escritório já tem este registo. Se algo estiver errado, ligue ao escritório."
     },
     "delete": {
       "title": "Eliminar rascunho?",
@@ -628,9 +636,10 @@
     },
     "toasts": {
       "draftSaved": "Rascunho guardado neste telemóvel.",
-      "submitted": "Despesa guardada e em fila para revisão.",
+      "submitted": "Despesa guardada. É enviada ao escritório logo que haja ligação.",
       "deleted": "Rascunho eliminado."
-    }
+    },
+    "notAccepted": "Não aceite"
   },
   "fuel": {
     "title": "Registo de combustível",
@@ -1025,8 +1034,21 @@
       "unavailable": "O servidor não respondeu. A aplicação continua a tentar.",
       "loginExpired": "A sua sessão terminou. Entre novamente para enviar.",
       "noDriverAccess": "O seu acesso à aplicação foi retirado. Contacte a sua empresa.",
+      "expenseClosed": "O escritório já tinha aprovado ou registado esta despesa.",
+      "expenseRemoved": "O escritório eliminou esta despesa.",
+      "expenseTripNotYours": "A viagem escolhida não é sua. Escolha outra, ou nenhuma.",
+      "amountInvalid": "O valor ou a moeda não foram aceites.",
+      "dateInvalid": "A data tem de ser do último ano e não pode ser no futuro.",
+      "odometerInvalid": "A leitura do conta-quilómetros não foi aceite.",
+      "fuelInvalid": "Os litros ou o preço por litro não foram aceites.",
+      "fuelNeedsVehicle": "Escolha a viagem: o escritório não sabe que viatura foi abastecida.",
+      "categoryInvalid": "A categoria não foi aceite.",
+      "categoryLocked": "Não é possível trocar combustível por outra despesa. Crie um novo registo.",
+      "receiptMissing": "O recibo ainda não chegou. A aplicação continua a tentar.",
       "other": "O servidor não aceitou este registo."
-    }
+    },
+    "expenseRefusedExplain": "A despesa voltou aos seus rascunhos. Corrija-a e submeta novamente.",
+    "expenseClosedExplain": "Vale a versão do escritório, que já está à vista. Ligue ao escritório se estiver errada."
   },
   "gps": {
     "title": "Localização",
@@ -1103,7 +1125,8 @@
     "errors": {
       "permissionDenied": "A permissão da câmara foi recusada.",
       "unavailable": "Não há câmara disponível neste dispositivo.",
-      "failed": "Não foi possível guardar a foto."
+      "failed": "Não foi possível guardar a foto.",
+      "tooLarge": "A foto é demasiado grande (mais de 10 MB)."
     }
   },
   "signature": {

@@ -18,6 +18,7 @@ export interface ExpenseDraftInput extends ExpenseInput {
   vehicleId: string;
   station: string;
   receipt: ExpenseAttachment | null;
+  fullTank?: boolean;
 }
 
 export interface CategoryTotal {
@@ -52,9 +53,38 @@ export class ExpenseService {
       .sort((a, b) => b.count - a.count);
   });
 
-  async load(): Promise<void> {
-    this.expenses.set(await this.repository.listMine());
+  /** `force` asks the backend even if the expenses were read a moment ago. */
+  async load(options: { force?: boolean } = {}): Promise<void> {
+    await this.repository.refresh(options.force ?? false);
+    this.expenses.set(await this.reopenRefused(await this.repository.listMine()));
     this.loaded.set(true);
+  }
+
+  /** What the server refused never reached the office: it is a draft again, for the driver to correct. */
+  private async reopenRefused(expenses: Expense[]): Promise<Expense[]> {
+    const result: Expense[] = [];
+    for (const expense of expenses) {
+      const refusal = expense.status === 'submitted' ? this.queue.refusalOf('expense', expense.id) : null;
+      if (refusal?.status !== 'rejected') {
+        result.push(expense);
+        continue;
+      }
+      const submittedAt = refusal.operationType === 'create' ? null : expense.submittedAt;
+      result.push(
+        await this.repository
+          .save({ ...expense, status: 'draft', submittedAt }, expense.version)
+          // Another read did it at the same time.
+          .catch(async () => (await this.repository.getById(expense.id)) ?? expense),
+      );
+    }
+    return result;
+  }
+
+  private async forgetRefusal(expenseId: string): Promise<void> {
+    const refusal = this.queue.refusalOf('expense', expenseId);
+    if (refusal) {
+      await this.queue.discard(refusal.id);
+    }
   }
 
   async getById(id: string): Promise<Expense | null> {
@@ -91,7 +121,7 @@ export class ExpenseService {
       odometerKm: input.odometerKm,
       fuel:
         input.category === 'fuel'
-          ? { litres: input.litres!, pricePerLitre: { amountMinor: toMinorUnits(input.pricePerLitre!), currency }, station: input.station.trim() || input.supplier.trim() }
+          ? { litres: input.litres!, pricePerLitre: { amountMinor: toMinorUnits(input.pricePerLitre!), currency }, station: input.station.trim() || input.supplier.trim(), fullTank: input.fullTank ?? true }
           : null,
       receipt: input.receipt,
       // Editing a rejected expense turns it back into a draft until resubmitted.
@@ -115,6 +145,7 @@ export class ExpenseService {
     }
     const now = this.clock.nowIso();
     const wasSentBefore = expense.submittedAt !== null;
+    await this.forgetRefusal(expense.id);
     const saved = await this.repository.save({ ...expense, status: 'submitted', submittedAt: now, updatedAt: now }, expense.version);
     await this.queue.enqueue({
       entityType: 'expense',
@@ -132,6 +163,7 @@ export class ExpenseService {
       throw new DomainRuleError(['expenseNotDeletable']);
     }
     await this.repository.deleteDraft(expense.id);
+    await this.forgetRefusal(expense.id);
     this.expenses.update((list) => list.filter((e) => e.id !== expense.id));
   }
 

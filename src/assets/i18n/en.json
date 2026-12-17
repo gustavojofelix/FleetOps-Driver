@@ -37,7 +37,9 @@
       "message": "You have changes that have not been saved. If you leave now they will be lost.",
       "discard": "Discard changes",
       "keepEditing": "Keep editing"
-    }
+    },
+    "yes": "Yes",
+    "no": "No"
   },
   "demo": {
     "banner": "Demo mode · local data · not connected to a server"
@@ -239,7 +241,7 @@
       "noExpenses": "No expenses recorded for this trip.",
       "events": "Trip log",
       "noEvents": "No events recorded yet.",
-      "partial": "Expenses, incidents and delivery documents cannot be recorded in the app yet — keep reporting them to dispatch as usual.",
+      "partial": "Incidents and delivery documents cannot be recorded in the app yet — keep reporting them to dispatch as usual.",
       "refused": "A step was not accepted"
     },
     "trailerTypes": {
@@ -537,14 +539,15 @@
       "submitted": "Submitted",
       "underReview": "Under review",
       "approved": "Approved",
-      "rejected": "Rejected"
+      "rejected": "Rejected",
+      "recorded": "Recorded"
     },
     "filters": {
       "label": "Filter expenses",
       "all": "All",
       "toSubmit": "To submit",
       "inReview": "In review",
-      "approved": "Approved"
+      "approved": "Closed"
     },
     "summary": {
       "title": "Summary",
@@ -576,7 +579,9 @@
       "litres": "Litres",
       "pricePerLitre": "Price per litre",
       "station": "Fuel station",
-      "useCalculated": "Use litres × price: {{total}}"
+      "useCalculated": "Use litres × price: {{total}}",
+      "fullTank": "Filled the tank",
+      "fullTankHint": "Untick it if only part of the tank was filled: it is used to work out consumption."
     },
     "errors": {
       "required": "This field is required.",
@@ -599,7 +604,9 @@
       "fixErrors": "Please correct the highlighted fields.",
       "reviewNote": "Submitted expenses are reviewed by the office. Drivers cannot approve expenses.",
       "notEditable": "This expense can no longer be edited",
-      "notEditableHint": "It is under review or already decided."
+      "notEditableHint": "It is under review or already decided.",
+      "fuelNote": "Fuel counts as soon as it is sent and cannot be changed here afterwards. Check the values before submitting.",
+      "fuelNeedsTrip": "Choose the trip: no vehicle is assigned to you, so the app does not know which one was filled."
     },
     "detail": {
       "title": "Expense",
@@ -609,7 +616,8 @@
       "rejectionReason": "Reason for rejection",
       "notRecorded": "Not recorded",
       "lockedInReview": "Locked while the office reviews it.",
-      "correctAndResubmit": "Correct and resubmit"
+      "correctAndResubmit": "Correct and resubmit",
+      "recordedHint": "The office has this record. If something is wrong, call the office."
     },
     "delete": {
       "title": "Delete draft?",
@@ -628,9 +636,10 @@
     },
     "toasts": {
       "draftSaved": "Draft saved on this phone.",
-      "submitted": "Expense saved and queued for review.",
+      "submitted": "Expense saved. It is sent to the office as soon as there is a connection.",
       "deleted": "Draft deleted."
-    }
+    },
+    "notAccepted": "Not accepted"
   },
   "fuel": {
     "title": "Fuel log",
@@ -1025,8 +1034,21 @@
       "unavailable": "No answer from the server. The app keeps trying.",
       "loginExpired": "Your session has ended. Sign in again to send this.",
       "noDriverAccess": "Your access to the app was removed. Contact your company.",
+      "expenseClosed": "The office had already approved or recorded this expense.",
+      "expenseRemoved": "The office deleted this expense.",
+      "expenseTripNotYours": "The trip chosen is not one of yours. Choose another, or none.",
+      "amountInvalid": "The amount or currency was not accepted.",
+      "dateInvalid": "The date must be within the last year and not in the future.",
+      "odometerInvalid": "The odometer reading was not accepted.",
+      "fuelInvalid": "The litres or the price per litre were not accepted.",
+      "fuelNeedsVehicle": "Choose the trip: the office does not know which vehicle was filled.",
+      "categoryInvalid": "The category was not accepted.",
+      "categoryLocked": "Fuel and other expenses cannot be swapped. Create a new record.",
+      "receiptMissing": "The receipt has not arrived yet. The app keeps trying.",
       "other": "The server did not accept this."
-    }
+    },
+    "expenseRefusedExplain": "The expense is back in your drafts. Correct it and submit it again.",
+    "expenseClosedExplain": "The office's version is the one that counts and is already shown. Call the office if it is wrong."
   },
   "gps": {
     "title": "Location",
@@ -1103,7 +1125,8 @@
     "errors": {
       "permissionDenied": "Camera permission was denied.",
       "unavailable": "No camera available on this device.",
-      "failed": "The photo could not be saved."
+      "failed": "The photo could not be saved.",
+      "tooLarge": "The photo is too large (more than 10 MB)."
     }
   },
   "signature": {

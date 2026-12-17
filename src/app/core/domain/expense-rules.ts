@@ -124,6 +124,7 @@ export const EXPENSE_STATUS_FLOW: Readonly<Record<ExpenseStatus, readonly Expens
   underReview: ['approved', 'rejected'],
   approved: [],
   rejected: ['submitted'],
+  recorded: [],
 };
 
 export function canMoveExpense(from: ExpenseStatus, to: ExpenseStatus): boolean {

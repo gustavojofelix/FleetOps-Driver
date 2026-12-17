@@ -14,13 +14,16 @@ export const EXPENSE_CATEGORIES = [
 ] as const;
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
 
-export const EXPENSE_STATUSES = ['draft', 'submitted', 'underReview', 'approved', 'rejected'] as const;
+export const EXPENSE_STATUSES = ['draft', 'submitted', 'underReview', 'approved', 'rejected', 'recorded'] as const;
+/** `recorded`: fuel the office has. Unlike other expenses, it is not approved: it counts at once. */
 export type ExpenseStatus = (typeof EXPENSE_STATUSES)[number];
 
 export interface FuelDetails {
   litres: number;
   pricePerLitre: Money;
   station: string;
+  /** Missing on records of earlier versions. */
+  fullTank?: boolean;
 }
 
 export interface Expense extends TenantOwned, Audited {

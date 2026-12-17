@@ -73,7 +73,7 @@ export const ALL_FEATURES: FeatureFlags = {
 export const BACKEND_FEATURES: FeatureFlags = {
   stopProgress: false,
   inspections: false,
-  expenses: false,
+  expenses: true,
   proofOfDelivery: false,
   incidents: false,
   documents: false,

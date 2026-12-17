@@ -3,7 +3,7 @@ import { AiProvider } from '../core/ai/ai-provider';
 import { MockAiProvider } from '../core/ai/mock-ai-provider';
 import { CapacitorLocationService } from '../core/gps/capacitor-location.service';
 import { LocationService } from '../core/gps/location-service';
-import { AttachmentStore, DeviceAttachmentStore } from '../core/storage/attachment-store';
+import { AttachmentStore, DeviceAttachmentStore, RemoteFiles } from '../core/storage/attachment-store';
 import { KeyValueStore, PreferencesKeyValueStore } from '../core/storage/key-value-store';
 import { SyncTransport } from '../core/sync/sync-transport';
 import { MockSyncTransport } from './adapters/mock-sync-transport';
@@ -32,6 +32,7 @@ import { SupabaseDriverBackend } from './supabase/supabase-driver-backend';
 import {
   SupabaseAuthRepository,
   SupabaseDriverRepository,
+  SupabaseExpenseRepository,
   SupabaseTripRepository,
   SupabaseVehicleRepository,
 } from './supabase/supabase-repositories';
@@ -61,18 +62,19 @@ export function provideMockDataAccess(): EnvironmentProviders {
 
 /**
  * The FleetOps MZ backend: sign-in with phone number and PIN, the driver's own profile and trips,
- * and the steps the driver records on them. What the backend does not serve yet (expenses,
- * inspections, deliveries, incidents, documents, notifications) reads an empty local store; their
- * screens are closed (`features`).
+ * the steps the driver records on them, and expenses and fuel with their receipts. What the
+ * backend does not serve yet (inspections, deliveries, incidents, documents, notifications) reads
+ * an empty local store; their screens are closed (`features`).
  */
 export function provideSupabaseDataAccess(): EnvironmentProviders {
   return makeEnvironmentProviders([
     { provide: DriverBackend, useClass: SupabaseDriverBackend },
+    { provide: RemoteFiles, useExisting: DriverBackend },
     { provide: AuthRepository, useClass: SupabaseAuthRepository },
     { provide: DriverRepository, useClass: SupabaseDriverRepository },
     { provide: VehicleRepository, useClass: SupabaseVehicleRepository },
     { provide: TripRepository, useClass: SupabaseTripRepository },
-    { provide: ExpenseRepository, useClass: MockExpenseRepository },
+    { provide: ExpenseRepository, useClass: SupabaseExpenseRepository },
     { provide: InspectionRepository, useClass: MockInspectionRepository },
     { provide: DeliveryRepository, useClass: MockDeliveryRepository },
     { provide: IncidentRepository, useClass: MockIncidentRepository },

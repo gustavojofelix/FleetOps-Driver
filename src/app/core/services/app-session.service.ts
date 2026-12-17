@@ -101,7 +101,7 @@ export class AppSessionService {
         await this.router.navigateByUrl('/login');
         return;
       }
-      await this.trips.load();
+      await Promise.all([this.trips.load(), this.expenses.load()]);
       this.refreshedAt = Date.now();
     } catch {
       // What is on the screen stays; the next refresh tries again.
@@ -138,9 +138,10 @@ export class AppSessionService {
   async loadSessionData(): Promise<void> {
     try {
       await this.context.load();
+      // First: the expenses look up what the server refused.
+      await this.queue.load();
       await Promise.all([
         this.trips.load(),
-        this.queue.load(),
         this.notifications.load(),
         this.expenses.load(),
         this.documents.load(),

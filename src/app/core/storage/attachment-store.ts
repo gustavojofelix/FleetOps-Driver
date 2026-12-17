@@ -14,13 +14,27 @@ export abstract class AttachmentStore {
   abstract save(blob: Blob, kind: AttachmentKind): Promise<AttachmentRef>;
   /** Returns a displayable URL, or `null` when the bytes are not on this device. */
   abstract resolveUrl(ref: AttachmentRef): Promise<string | null>;
+  /** The file itself, to send it; `null` when the bytes are not on this device. */
+  abstract read(ref: AttachmentRef): Promise<Blob | null>;
   abstract remove(ref: AttachmentRef): Promise<void>;
+  /** Removes every file except those of the given references. */
+  abstract keepOnly(refs: readonly AttachmentRef[]): Promise<void>;
 }
+
+/** Where files already sent to the backend can be seen. Absent in the demo. */
+export abstract class RemoteFiles {
+  /** A short-lived address for a stored file, or `null` without a connection. */
+  abstract fileUrl(path: string): Promise<string | null>;
+}
+
+/** The largest file the backend stores. */
+export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 @Injectable()
 export class DeviceAttachmentStore extends AttachmentStore {
   private readonly db = inject(LocalDatabase);
   private readonly clock = inject(Clock);
+  private readonly remoteFiles = inject(RemoteFiles, { optional: true });
   private readonly objectUrls = new Map<string, string>();
 
   async save(blob: Blob, kind: AttachmentKind): Promise<AttachmentRef> {
@@ -61,7 +75,20 @@ export class DeviceAttachmentStore extends AttachmentStore {
       this.objectUrls.set(ref.id, url);
       return url;
     }
-    return null;
+    // Not remembered: the address expires. Only images can be shown as a thumbnail.
+    return ref.path && ref.mimeType.startsWith('image/') ? (this.remoteFiles?.fileUrl(ref.path) ?? null) : null;
+  }
+
+  async read(ref: AttachmentRef): Promise<Blob | null> {
+    if (ref.storage === 'filesystem' && ref.path) {
+      try {
+        const { data } = await Filesystem.readFile({ path: ref.path, directory: Directory.Data });
+        return typeof data === 'string' ? base64ToBlob(data, ref.mimeType) : data;
+      } catch {
+        return null;
+      }
+    }
+    return ref.storage === 'indexeddb' ? ((await this.db.get('attachments', ref.id))?.blob ?? null) : null;
   }
 
   async remove(ref: AttachmentRef): Promise<void> {
@@ -77,6 +104,31 @@ export class DeviceAttachmentStore extends AttachmentStore {
     }
   }
 
+  async keepOnly(refs: readonly AttachmentRef[]): Promise<void> {
+    const ids = new Set(refs.map((ref) => ref.id));
+    for (const [id, url] of this.objectUrls) {
+      if (!ids.has(id)) {
+        URL.revokeObjectURL(url);
+        this.objectUrls.delete(id);
+      }
+    }
+    for (const record of await this.db.getAll('attachments')) {
+      if (!ids.has(record.id)) {
+        await this.db.delete('attachments', record.id);
+      }
+    }
+    if (Capacitor.isNativePlatform()) {
+      const kept = new Set(refs.map((ref) => ref.path));
+      const { files } = await Filesystem.readdir({ path: 'evidence', directory: Directory.Data }).catch(() => ({ files: [] }));
+      for (const file of files) {
+        const path = `evidence/${file.name}`;
+        if (!kept.has(path)) {
+          await Filesystem.deleteFile({ path, directory: Directory.Data }).catch(() => undefined);
+        }
+      }
+    }
+  }
+
   /** Removes all native evidence files (used by demo reset). IndexedDB blobs are cleared with the database. */
   async clearNativeFiles(): Promise<void> {
     if (Capacitor.isNativePlatform()) {
@@ -85,7 +137,7 @@ export class DeviceAttachmentStore extends AttachmentStore {
   }
 }
 
-function extensionFor(mimeType: string): string {
+export function extensionFor(mimeType: string): string {
   if (mimeType === 'image/png') {
     return 'png';
   }
@@ -93,6 +145,11 @@ function extensionFor(mimeType: string): string {
     return 'webp';
   }
   return 'jpg';
+}
+
+function base64ToBlob(data: string, mimeType: string): Blob {
+  const bytes = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
+  return new Blob([bytes], { type: mimeType });
 }
 
 function blobToBase64(blob: Blob): Promise<string> {

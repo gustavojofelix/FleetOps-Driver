@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslationKey } from '../../../core/i18n/translation-key';
 import { TranslationService } from '../../../core/i18n/translation.service';
+import { Expense } from '../../../core/models/expense';
 import { SyncError, SyncOperation, SyncOperationStatus } from '../../../core/models/sync-operation';
 import { TripTransitionPayload } from '../../../core/models/trip-transition';
 import { ConnectivityService } from '../../../core/services/connectivity.service';
@@ -60,7 +61,9 @@ export class SyncCenterPage {
   }
 
   protected entityName(op: SyncOperation): string {
-    return this.transition(op)?.trip?.reference ?? this.i18n.translate(`sync.entities.${op.entityType}`);
+    const supplier = op.entityType === 'expense' ? (op.payload as Partial<Expense> | null)?.supplier : null;
+    const entity = this.i18n.translate(`sync.entities.${op.entityType}`);
+    return this.transition(op)?.trip?.reference ?? (supplier ? `${entity} · ${supplier}` : entity);
   }
 
   protected problem(error: SyncError): string {
@@ -68,9 +71,17 @@ export class SyncCenterPage {
     return this.engine.transportKind === 'mock' ? error.message : this.i18n.translate(syncProblemKey(this.i18n, error.code));
   }
 
-  /** The server's decision on a trip step is final: there is nothing to send again. */
+  /** The server's decision is final: there is nothing to send again as it is. */
   protected isFinal(op: SyncOperation): boolean {
-    return op.operationType === 'transition' && (op.status === 'conflict' || op.status === 'rejected');
+    const decided = op.operationType === 'transition' || (op.entityType === 'expense' && this.engine.transportKind === 'remote');
+    return decided && (op.status === 'conflict' || op.status === 'rejected');
+  }
+
+  protected finalKey(op: SyncOperation): TranslationKey {
+    if (op.entityType !== 'expense') {
+      return 'sync.refusedExplain';
+    }
+    return op.status === 'rejected' ? 'sync.expenseRefusedExplain' : 'sync.expenseClosedExplain';
   }
 
   protected syncNow(): void {

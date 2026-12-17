@@ -7,7 +7,7 @@ import { AttachmentStore } from '../../../core/storage/attachment-store';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { Icon } from '../icon/icon';
 
-/** Captures photos/receipts with the camera and shows thumbnails. Files stay on the device. */
+/** Captures photos/receipts with the camera and shows thumbnails, also of files already sent. */
 @Component({
   selector: 'app-photo-attachment',
   imports: [Icon, TranslatePipe],

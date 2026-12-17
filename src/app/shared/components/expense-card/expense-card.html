@@ -9,6 +9,9 @@
     <div class="row row--wrap expense__badges">
       <span [class]="'badge badge--' + statusTone()">{{ statusKey() | translate }}</span>
       <app-sync-state-badge entityType="expense" [entityId]="expense().id" [localOnly]="expense().status === 'draft'" />
+      @if (refused()) {
+        <span class="badge badge--danger">{{ 'expenses.notAccepted' | translate }}</span>
+      }
       @if (!expense().receipt) {
         <span class="badge">{{ 'expenses.noReceipt' | translate }}</span>
       }

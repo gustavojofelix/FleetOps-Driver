@@ -1,9 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { Camera, CameraErrorCode, EncodingType } from '@capacitor/camera';
 import { AttachmentKind, AttachmentRef } from '../models/attachment-ref';
-import { AttachmentStore } from '../storage/attachment-store';
+import { AttachmentStore, MAX_FILE_BYTES } from '../storage/attachment-store';
 
-export type CaptureFailure = 'cancelled' | 'permissionDenied' | 'unavailable' | 'failed';
+export type CaptureFailure = 'cancelled' | 'permissionDenied' | 'unavailable' | 'tooLarge' | 'failed';
 
 export type CaptureResult = { ok: true; attachment: AttachmentRef } | { ok: false; reason: CaptureFailure };
 
@@ -30,6 +30,9 @@ export class PhotoCaptureService {
         return { ok: false, reason: 'failed' };
       }
       const blob = await (await fetch(media.webPath)).blob();
+      if (blob.size > MAX_FILE_BYTES) {
+        return { ok: false, reason: 'tooLarge' };
+      }
       const attachment = await this.attachments.save(blob, kind);
       return { ok: true, attachment };
     } catch (error) {

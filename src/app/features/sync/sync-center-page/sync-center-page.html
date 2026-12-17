@@ -46,7 +46,7 @@
         }
         <div class="row row--wrap">
           @if (isFinal(op)) {
-            <p class="text-sm">{{ 'sync.refusedExplain' | translate }}</p>
+            <p class="text-sm">{{ finalKey(op) | translate }}</p>
             <button type="button" class="btn btn--secondary btn--sm" (click)="dismiss(op)">{{ 'sync.understood' | translate }}</button>
           } @else if (op.status === 'failed' || op.status === 'rejected') {
             <button type="button" class="btn btn--secondary btn--sm" [disabled]="!connectivity.online()" (click)="retry(op)"><app-icon name="refresh" [size]="16" /> {{ 'common.actions.retry' | translate }}</button>

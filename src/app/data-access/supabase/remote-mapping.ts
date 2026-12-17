@@ -1,4 +1,5 @@
 import { Driver } from '../../core/models/driver';
+import { Expense, EXPENSE_CATEGORIES, ExpenseCategory, ExpenseStatus } from '../../core/models/expense';
 import { CURRENCY_CODES, CurrencyCode } from '../../core/models/money';
 import { Organization } from '../../core/models/organization';
 import { Trailer, TrailerType } from '../../core/models/trailer';
@@ -6,7 +7,11 @@ import { Trip } from '../../core/models/trip';
 import { TripStatus } from '../../core/models/trip-status';
 import { TripStop, TripStopStatus } from '../../core/models/trip-stop';
 import { Vehicle, VehicleType } from '../../core/models/vehicle';
+import { extensionFor } from '../../core/storage/attachment-store';
+import { toMajorUnits, toMinorUnits } from '../../shared/utils/money';
 import {
+  RemoteExpense,
+  RemoteExpenseSubmission,
   RemoteLocation,
   RemoteProfile,
   RemoteTrailer,
@@ -265,4 +270,124 @@ function isBorderPost(name: string, borderPost: string | null): boolean {
     .split('/')
     .map((side) => side.trim().toLocaleLowerCase())
     .includes(name.trim().toLocaleLowerCase());
+}
+
+const EXPENSE_STATUS: Record<RemoteExpense['status'], ExpenseStatus> = {
+  pending: 'submitted',
+  approved: 'approved',
+  rejected: 'rejected',
+  recorded: 'recorded',
+};
+
+/** The app's ids carry a prefix; what follows is the id of the record on the server. */
+const EXPENSE_ID = /^exp-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+
+export function remoteExpenseId(id: string): string | null {
+  return EXPENSE_ID.exec(id)?.[1] ?? null;
+}
+
+export function localExpenseId(remoteId: string): string {
+  return `exp-${remoteId}`;
+}
+
+/** `{organization}/{fuel|expenses}/{record}/{file}`, as the storage policies expect it. */
+export function receiptPath(
+  expense: Pick<Expense, 'id' | 'organizationId' | 'category'>,
+  fileName: string,
+): string {
+  const folder = expense.category === 'fuel' ? 'fuel' : 'expenses';
+  return `${expense.organizationId}/${folder}/${remoteExpenseId(expense.id)}/${fileName}`;
+}
+
+/** The name a receipt has, or will have, on the server. */
+export function receiptFileName(receipt: Expense['receipt']): string | null {
+  if (!receipt) {
+    return null;
+  }
+  return receipt.storage === 'remote'
+    ? (receipt.path?.split('/').pop() ?? null)
+    : `receipt-${receipt.id}.${extensionFor(receipt.mimeType)}`;
+}
+
+/** `local` is the copy on this phone: its photo is used as long as it is the one the office has. */
+export function mapExpense(
+  remote: RemoteExpense,
+  owner: { driverId: string; organizationId: string },
+  local: Expense | null = null,
+): Expense {
+  const currency = remote.currency as CurrencyCode;
+  const category = (EXPENSE_CATEGORIES as readonly string[]).includes(remote.category)
+    ? (remote.category as ExpenseCategory)
+    : 'other';
+  const record = { id: localExpenseId(remote.id), organizationId: owner.organizationId, category };
+  const name = remote.receiptFileName;
+  return {
+    ...record,
+    driverId: owner.driverId,
+    tripId: remote.tripId,
+    vehicleId: remote.vehicleId ?? '',
+    amount: { amountMinor: toMinorUnits(Number(remote.amount)), currency },
+    transactionDate: new Date(remote.paidAt).toISOString(),
+    supplier: remote.supplier,
+    description: remote.description,
+    odometerKm: remote.odometerKm,
+    fuel:
+      category === 'fuel'
+        ? {
+            litres: Number(remote.litres),
+            pricePerLitre: { amountMinor: toMinorUnits(Number(remote.pricePerLitre)), currency },
+            station: remote.station ?? remote.supplier,
+            fullTank: remote.fullTank ?? true,
+          }
+        : null,
+    receipt: !name
+      ? null
+      : local?.receipt && receiptFileName(local.receipt) === name
+        ? local.receipt
+        : {
+            id: `remote-${remote.id}-${name}`,
+            kind: 'receipt',
+            mimeType: /\.pdf$/i.test(name) ? 'application/pdf' : 'image/jpeg',
+            sizeBytes: 0,
+            createdAt: remote.submittedAt,
+            storage: 'remote',
+            path: receiptPath(record, name),
+          },
+    status: EXPENSE_STATUS[remote.status] ?? 'submitted',
+    rejectionReason: remote.rejectionReason ?? null,
+    submittedAt: remote.submittedAt,
+    reviewedAt: remote.reviewedAt ?? null,
+    reviewIsDemo: false,
+    createdAt: remote.createdAt,
+    updatedAt: remote.updatedAt,
+    version: 1,
+  };
+}
+
+export function toRemoteExpense(expense: Expense, operationId: string): RemoteExpenseSubmission | null {
+  const id = remoteExpenseId(expense.id);
+  if (!id) {
+    return null;
+  }
+  return {
+    operationId,
+    id,
+    category: expense.category,
+    amount: toMajorUnits(expense.amount.amountMinor),
+    currency: expense.amount.currency,
+    paidAt: expense.transactionDate,
+    submittedAt: expense.submittedAt,
+    supplier: expense.supplier,
+    description: expense.description,
+    tripId: expense.tripId,
+    vehicleId: expense.vehicleId || null,
+    odometerKm: expense.odometerKm,
+    receiptFileName: receiptFileName(expense.receipt),
+    ...(expense.fuel && {
+      litres: expense.fuel.litres,
+      pricePerLitre: toMajorUnits(expense.fuel.pricePerLitre.amountMinor),
+      fullTank: expense.fuel.fullTank ?? true,
+      station: expense.fuel.station,
+    }),
+  };
 }

@@ -1,14 +1,24 @@
 import { inject, Injectable } from '@angular/core';
 import { SessionStore } from '../../core/auth/session-store';
+import { Expense } from '../../core/models/expense';
 import { SyncOperation } from '../../core/models/sync-operation';
 import { Trip } from '../../core/models/trip';
 import { TripTransitionPayload } from '../../core/models/trip-transition';
 import { Clock } from '../../core/services/clock';
 import { ConnectivityService } from '../../core/services/connectivity.service';
+import { AttachmentStore } from '../../core/storage/attachment-store';
 import { LocalDatabase } from '../../core/storage/local-database';
 import { OPERATIONAL_STORES, StoreName } from '../../core/storage/store-schema';
 import { BackendError, DriverBackend, RemoteProfile } from './driver-backend';
-import { mapDriver, mapOrganization, mapTrailer, mapTrip, mapVehicle } from './remote-mapping';
+import {
+  localExpenseId,
+  mapDriver,
+  mapExpense,
+  mapOrganization,
+  mapTrailer,
+  mapTrip,
+  mapVehicle,
+} from './remote-mapping';
 
 /** A slow network must not keep a screen waiting: what is on the device is shown instead. */
 export const REQUEST_TIMEOUT_MS = 12_000;
@@ -16,10 +26,11 @@ export const REQUEST_TIMEOUT_MS = 12_000;
 const FRESH_FOR_MS = 5_000;
 
 /**
- * Reads the driver's profile and trips from the backend into the local database, where the
+ * Reads the driver's profile, trips and expenses from the backend into the local database, where the
  * repositories (and an offline phone) read them. Without a connection nothing changes and the
  * last copy stays in use. A trip with steps the server has not received yet keeps the version of
- * this phone; once they are settled, the server's version replaces it.
+ * this phone; once they are settled, the server's version replaces it. The same goes for an expense
+ * still to be sent, and for the driver's drafts.
  */
 @Injectable({ providedIn: 'root' })
 export class LiveData {
@@ -28,11 +39,14 @@ export class LiveData {
   private readonly sessions = inject(SessionStore);
   private readonly connectivity = inject(ConnectivityService);
   private readonly clock = inject(Clock);
+  private readonly attachments = inject(AttachmentStore);
 
   private profilePull: Promise<void> | null = null;
   private tripsPull: Promise<void> | null = null;
+  private expensesPull: Promise<void> | null = null;
   private profileAt = 0;
   private tripsAt = 0;
+  private expensesAt = 0;
 
   /** Brings the driver, the company and the assigned vehicle up to date, if a connection allows. */
   refreshProfile(): Promise<void> {
@@ -91,6 +105,57 @@ export class LiveData {
     return this.tripsPull;
   }
 
+  /** Asks for the expenses again even if they were just read. */
+  async reloadExpenses(): Promise<void> {
+    await this.expensesPull;
+    this.expensesAt = 0;
+    await this.refreshExpenses();
+  }
+
+  /** Brings the driver's expenses and fuel records up to date, if a connection allows. */
+  refreshExpenses(): Promise<void> {
+    if (this.isFresh(this.expensesAt)) {
+      return Promise.resolve();
+    }
+    this.expensesPull ??= this.pull(async () => {
+      const owner = this.sessions.require();
+      const before = await this.localExpenses();
+      const remote = new Map(
+        (await withTimeout(this.backend.expenses())).map((expense) => [
+          localExpenseId(expense.id),
+          expense,
+        ]),
+      );
+      const after = await this.localExpenses();
+      const staysLocal = (expense: Expense): boolean => {
+        const theirs = remote.get(expense.id);
+        return (
+          // Another driver of this phone left it unfinished.
+          expense.driverId !== owner.driverId ||
+          // Waiting before the request, or recorded while it ran: the answer may not include it.
+          before.unsettled.has(expense.id) ||
+          after.unsettled.has(expense.id) ||
+          expense.version !== before.expenses.get(expense.id)?.version ||
+          // A draft, until the office closes what it corrects (or deletes it).
+          (expense.status === 'draft' &&
+            (theirs
+              ? theirs.status === 'pending' || theirs.status === 'rejected'
+              : expense.submittedAt === null))
+        );
+      };
+      const kept = [...after.expenses.values()].filter(staysLocal);
+      const keptIds = new Set(kept.map((expense) => expense.id));
+      await this.db.replaceAll('expenses', [
+        ...kept,
+        ...[...remote]
+          .filter(([id]) => !keptIds.has(id))
+          .map(([id, expense]) => mapExpense(expense, owner, after.expenses.get(id) ?? null)),
+      ]);
+      this.expensesAt = this.clock.now().getTime();
+    }).finally(() => (this.expensesPull = null));
+    return this.expensesPull;
+  }
+
   async storeProfile(profile: RemoteProfile): Promise<void> {
     const organizationId = profile.driver.organizationId;
     const organization = mapOrganization(profile);
@@ -108,21 +173,37 @@ export class LiveData {
   }
 
   /**
-   * Forgets everything read for a driver: on sign-out, and before another driver signs in. Steps
-   * not sent yet stay: they are sent when the driver who recorded them signs in again.
+   * Forgets everything read for a driver: on sign-out, and before another driver signs in. What
+   * exists only on this phone stays (steps and expenses not sent yet, drafts and their receipts),
+   * for when the driver who recorded it signs in again.
    */
   async clear(): Promise<void> {
-    await this.forget(OPERATIONAL_STORES.filter((store) => store !== 'syncQueue'));
+    const { expenses, unsettled } = await this.localExpenses();
+    const kept = [...expenses.values()].filter(
+      (expense) => expense.status === 'draft' || unsettled.has(expense.id),
+    );
+    await this.forget(
+      OPERATIONAL_STORES.filter((store) => !['syncQueue', 'expenses', 'attachments'].includes(store)),
+    );
+    await this.db.replaceAll('expenses', kept);
+    await this.attachments.keepOnly(kept.flatMap((expense) => expense.receipt ?? []));
     for (const operation of await this.db.getAll('syncQueue')) {
-      if (!isUnsent(operation)) {
+      if (!isUnsettled(operation)) {
         await this.db.delete('syncQueue', operation.id);
       }
     }
   }
 
+  /** Nothing of the company stays on the phone, sent or not. */
+  private async wipe(): Promise<void> {
+    await this.forget(OPERATIONAL_STORES);
+    await this.attachments.keepOnly([]);
+  }
+
   private async forget(stores: readonly StoreName[]): Promise<void> {
     this.profileAt = 0;
     this.tripsAt = 0;
+    this.expensesAt = 0;
     await this.db.clear(stores);
   }
 
@@ -140,6 +221,19 @@ export class LiveData {
     };
   }
 
+  /** The expenses on this phone, and which of them the server may not have as they are here. */
+  private async localExpenses(): Promise<{ expenses: Map<string, Expense>; unsettled: Set<string> }> {
+    const operations = await this.db.getAll('syncQueue');
+    return {
+      expenses: new Map((await this.db.getAll('expenses')).map((expense) => [expense.id, expense])),
+      unsettled: new Set(
+        operations
+          .filter((op) => op.entityType === 'expense' && isUnsettled(op))
+          .map((op) => op.entityId),
+      ),
+    };
+  }
+
   private async pull(work: () => Promise<void>): Promise<void> {
     if (!this.connectivity.online()) {
       return;
@@ -148,8 +242,7 @@ export class LiveData {
       await work();
     } catch (error) {
       if (error instanceof BackendError && error.failure === 'noDriverAccess') {
-        // Access was taken away: nothing of the company stays on the phone.
-        await this.forget(OPERATIONAL_STORES);
+        await this.wipe();
         return;
       }
       if (error instanceof BackendError && error.failure === 'loginExpired') {
@@ -169,16 +262,21 @@ export class LiveData {
   }
 }
 
-export function withTimeout<T>(request: Promise<T>): Promise<T> {
+export function withTimeout<T>(request: Promise<T>, ms = REQUEST_TIMEOUT_MS): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new BackendError('unavailable')), REQUEST_TIMEOUT_MS);
+    timer = setTimeout(() => reject(new BackendError('unavailable')), ms);
   });
   return Promise.race([request, timeout]).finally(() => clearTimeout(timer));
 }
 
 function isUnsent(operation: SyncOperation): boolean {
   return ['pending', 'inProgress', 'failed'].includes(operation.status);
+}
+
+/** Also an expense the server refused: the driver still has to correct it. */
+function isUnsettled(operation: SyncOperation): boolean {
+  return isUnsent(operation) || (operation.entityType === 'expense' && operation.status === 'rejected');
 }
 
 function uniqueById<T extends { id: string }>(records: readonly T[]): T[] {

@@ -66,6 +66,8 @@ With the backend, features that are off (`features` in `app-config.ts`) are not 
 
 `draft → submitted → underReview → approved | rejected`, and `rejected → submitted` after correction. Drivers can edit drafts and rejected expenses. Approval exists only as a labelled demo simulation (`reviewIsDemo: true`).
 
+With the backend there is no `underReview`: an expense stays `submitted` until the office approves or rejects it. Fuel goes `submitted → recorded`, because the office does not approve it.
+
 ## Fixtures
 
 Fixtures live in `src/assets/data/*.json`:

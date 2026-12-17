@@ -4,6 +4,7 @@ import { Driver } from '../../core/models/driver';
 import { Organization } from '../../core/models/organization';
 import { Vehicle } from '../../core/models/vehicle';
 import { MockDriverRepository } from '../mock/mock-driver.repository';
+import { MockExpenseRepository } from '../mock/mock-expense.repository';
 import { MockTripRepository } from '../mock/mock-trip.repository';
 import { MockVehicleRepository } from '../mock/mock-vehicle.repository';
 import { AuthOutcome, AuthRepository, PinChangeOutcome } from '../repositories/auth.repository';
@@ -111,5 +112,14 @@ export class SupabaseTripRepository extends MockTripRepository {
 
   override refresh(force = false): Promise<void> {
     return force ? this.data.reloadTrips() : this.data.refreshTrips();
+  }
+}
+
+@Injectable()
+export class SupabaseExpenseRepository extends MockExpenseRepository {
+  private readonly data = inject(LiveData);
+
+  override refresh(force = false): Promise<void> {
+    return force ? this.data.reloadExpenses() : this.data.refreshExpenses();
   }
 }

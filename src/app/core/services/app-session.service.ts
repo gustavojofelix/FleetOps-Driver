@@ -101,7 +101,7 @@ export class AppSessionService {
         await this.router.navigateByUrl('/login');
         return;
       }
-      await Promise.all([this.trips.load(), this.expenses.load()]);
+      await Promise.all([this.trips.load(), this.expenses.load(), this.incidents.load()]);
       this.refreshedAt = Date.now();
     } catch {
       // What is on the screen stays; the next refresh tries again.

@@ -241,7 +241,6 @@
       "noExpenses": "Sem despesas registadas nesta viagem.",
       "events": "Registo da viagem",
       "noEvents": "Ainda sem eventos registados.",
-      "partial": "Os incidentes ainda não podem ser registados na aplicação — continue a comunicá-los ao despacho como habitualmente.",
       "refused": "Uma etapa não foi aceite"
     },
     "trailerTypes": {
@@ -755,7 +754,8 @@
       "vehicle": "Viatura",
       "source": "Origem",
       "stopsTrip": "A viatura não pode continuar",
-      "stopsTripHint": "A viagem ficará como \"incidente comunicado\" até a retomar."
+      "stopsTripHint": "A viagem ficará como \"incidente comunicado\" até a retomar.",
+      "officeResponse": "Mensagem do escritório"
     },
     "issues": {
       "descriptionRequired": "Descreva o que aconteceu (pelo menos 10 caracteres).",
@@ -1050,10 +1050,13 @@
       "categoryLocked": "Não é possível trocar combustível por outra despesa. Crie um novo registo.",
       "deliveryExists": "O escritório já tem um comprovativo de entrega desta viagem.",
       "deliveryInvalid": "O comprovativo de entrega não foi aceite.",
+      "incidentInvalid": "A comunicação do incidente não foi aceite.",
+      "inspectionInvalid": "A inspecção não foi aceite.",
       "receiptMissing": "O recibo ainda não chegou. A aplicação continua a tentar.",
       "other": "O servidor não aceitou este registo."
     },
     "deliveryRefusedExplain": "Ligue ao escritório e diga quem recebeu a mercadoria.",
+    "reportRefusedExplain": "Ligue ao escritório e diga o que comunicou.",
     "expenseRefusedExplain": "A despesa voltou aos seus rascunhos. Corrija-a e submeta novamente.",
     "expenseClosedExplain": "Vale a versão do escritório, que já está à vista. Ligue ao escritório se estiver errada."
   },

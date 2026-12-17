@@ -82,24 +82,20 @@ export class InspectionService {
     }
     const now = this.clock.nowIso();
     const failures = safetyCriticalFailures(inspection.items);
-    let submitted: Inspection = await this.repository.save(
+    const incidentId = failures.length > 0 ? newId('inc') : null;
+    const submitted = await this.repository.save(
       {
         ...inspection,
         status: 'submitted',
         submittedAt: now,
         updatedAt: now,
         hasSafetyCriticalFailure: failures.length > 0,
+        incidentId,
       },
       inspection.version,
     );
 
-    let incidentId: string | null = null;
-    if (failures.length > 0) {
-      const incident = await this.incidents.createFromInspection(submitted, failures, (items) => this.describeFailures(items));
-      incidentId = incident.id;
-      submitted = await this.repository.save({ ...submitted, incidentId }, submitted.version);
-    }
-
+    // Queued right after it is saved: from here on a refresh leaves it alone until it is sent.
     await this.queue.enqueue({
       entityType: 'inspection',
       entityId: submitted.id,
@@ -108,6 +104,9 @@ export class InspectionService {
       baseVersion: null,
       operationId: `op-submit-${submitted.id}`,
     });
+    if (incidentId) {
+      await this.incidents.createFromInspection({ ...submitted, incidentId }, failures, (items) => this.describeFailures(items));
+    }
 
     if (submitted.tripId) {
       const tripId = submitted.tripId;

@@ -5,6 +5,7 @@ import { Organization } from '../../core/models/organization';
 import { Vehicle } from '../../core/models/vehicle';
 import { MockDriverRepository } from '../mock/mock-driver.repository';
 import { MockExpenseRepository } from '../mock/mock-expense.repository';
+import { MockIncidentRepository } from '../mock/mock-incident.repository';
 import { MockTripRepository } from '../mock/mock-trip.repository';
 import { MockVehicleRepository } from '../mock/mock-vehicle.repository';
 import { AuthOutcome, AuthRepository, PinChangeOutcome } from '../repositories/auth.repository';
@@ -121,5 +122,15 @@ export class SupabaseExpenseRepository extends MockExpenseRepository {
 
   override refresh(force = false): Promise<void> {
     return force ? this.data.reloadExpenses() : this.data.refreshExpenses();
+  }
+}
+
+/** The incidents are read together with the trips: an incident can hold a trip back. */
+@Injectable()
+export class SupabaseIncidentRepository extends MockIncidentRepository {
+  private readonly data = inject(LiveData);
+
+  override refresh(force = false): Promise<void> {
+    return force ? this.data.reloadTrips() : this.data.refreshTrips();
   }
 }

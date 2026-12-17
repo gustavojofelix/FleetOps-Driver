@@ -94,6 +94,11 @@ export interface RemoteTrip {
   actualArrival: string | null;
   driverStep: RemoteDriverStep | null;
   driverStepAt: string | null;
+  /** What holds the trip back, as the driver recorded it. */
+  block?: 'inspection' | 'incident' | null;
+  blockedAt?: string | null;
+  /** The company asks for a passed inspection before each departure. */
+  inspectionRequired?: boolean;
   /** The driver reported not being able to take the trip; it waits for dispatch. */
   declineReason: string | null;
   declinedAt: string | null;
@@ -114,7 +119,9 @@ export type RemoteTripAction =
   | 'resume'
   | 'arrive'
   | 'deliver'
-  | 'complete';
+  | 'complete'
+  | 'inspection_failed'
+  | 'incident';
 
 /** One step of a trip, as `driver_apply_operation()` takes it. */
 export interface RemoteOperation {
@@ -211,7 +218,74 @@ export interface RemoteDelivery {
 /** What `driver_submit_delivery()` takes. It names the files that will follow; the id recognises a repeat. */
 export type RemoteDeliverySubmission = Omit<RemoteDelivery, 'receivedFiles' | 'createdAt'>;
 
-export interface RemoteDeliveryAnswer extends RemoteOperationAnswer {
+/** An incident the driver reported, as `driver_incidents()` answers it. */
+export interface RemoteIncident {
+  id: string;
+  reference: string;
+  tripId: string | null;
+  vehicleId: string | null;
+  type: string;
+  severity: string;
+  description: string;
+  immediateAction: string;
+  location: string;
+  occurredAt: string;
+  stopsTrip: boolean;
+  source: 'driver' | 'inspection';
+  inspectionId: string | null;
+  photoFileNames: string[];
+  receivedFiles: string[];
+  status: 'open' | 'acknowledged' | 'resolved';
+  /** What the office answered. */
+  response: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** What `driver_submit_incident()` takes. */
+export type RemoteIncidentSubmission = Omit<
+  RemoteIncident,
+  'reference' | 'source' | 'receivedFiles' | 'status' | 'response' | 'createdAt' | 'updatedAt'
+>;
+
+export interface RemoteInspectionItem {
+  code: string;
+  category: string;
+  safetyCritical: boolean;
+  result: 'pass' | 'fail' | 'na';
+  notes: string;
+  photoFileNames: string[];
+}
+
+/** An inspection the driver submitted, as `driver_inspections()` answers it. */
+export interface RemoteInspection {
+  id: string;
+  tripId: string | null;
+  vehicleId: string | null;
+  trailerId: string | null;
+  type: 'preTrip' | 'postTrip';
+  startedAt: string;
+  submittedAt: string;
+  odometerKm: number;
+  items: RemoteInspectionItem[];
+  generalNotes: string;
+  hasSafetyCriticalFailure: boolean;
+  incidentId: string | null;
+  receivedFiles: string[];
+  createdAt: string;
+}
+
+/** What `driver_submit_inspection()` takes. */
+export type RemoteInspectionSubmission = Omit<
+  RemoteInspection,
+  'hasSafetyCriticalFailure' | 'receivedFiles' | 'createdAt'
+>;
+
+/** The records with photos besides the delivery; also the folder of those photos. */
+export type RemoteReportKind = 'incidents' | 'inspections';
+
+/** The answer to a record whose files follow it. */
+export interface RemoteRecordAnswer extends RemoteOperationAnswer {
   receivedFiles?: string[];
 }
 
@@ -250,9 +324,15 @@ export abstract class DriverBackend extends RemoteFiles {
   abstract expenses(): Promise<RemoteExpense[]>;
   abstract submitExpense(expense: RemoteExpenseSubmission): Promise<RemoteExpenseAnswer>;
   abstract deliveries(): Promise<RemoteDelivery[]>;
-  abstract submitDelivery(delivery: RemoteDeliverySubmission): Promise<RemoteDeliveryAnswer>;
+  abstract submitDelivery(delivery: RemoteDeliverySubmission): Promise<RemoteRecordAnswer>;
   /** Tells the office that files of a delivery have arrived. */
-  abstract confirmDeliveryFiles(deliveryId: string): Promise<RemoteDeliveryAnswer>;
+  abstract confirmDeliveryFiles(deliveryId: string): Promise<RemoteRecordAnswer>;
+  abstract incidents(): Promise<RemoteIncident[]>;
+  abstract submitIncident(incident: RemoteIncidentSubmission): Promise<RemoteRecordAnswer>;
+  abstract inspections(): Promise<RemoteInspection[]>;
+  abstract submitInspection(inspection: RemoteInspectionSubmission): Promise<RemoteRecordAnswer>;
+  /** Tells the office that photos of an incident or an inspection have arrived. */
+  abstract confirmReportFiles(kind: RemoteReportKind, id: string): Promise<RemoteRecordAnswer>;
   /** Stores a file. One already stored under the same name counts as done. */
   abstract uploadFile(path: string, file: Blob): Promise<void>;
   /** Tells the office the receipt of an expense has arrived. */

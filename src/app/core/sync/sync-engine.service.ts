@@ -250,7 +250,10 @@ export class SyncEngine {
   }
 }
 
-/** Trip steps, then proof of delivery, then the rest; each in the order it was recorded. */
+const SENT_FIRST = ['trip', 'incident', 'delivery'];
+
+/** Trip steps, incidents, proof of delivery, then the rest; each in the order it was recorded. */
 function sendingOrder({ entityType }: SyncOperation): number {
-  return entityType === 'trip' ? 0 : entityType === 'delivery' ? 1 : 2;
+  const order = SENT_FIRST.indexOf(entityType);
+  return order < 0 ? SENT_FIRST.length : order;
 }

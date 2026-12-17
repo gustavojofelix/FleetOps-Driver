@@ -33,6 +33,7 @@ import {
   SupabaseAuthRepository,
   SupabaseDriverRepository,
   SupabaseExpenseRepository,
+  SupabaseIncidentRepository,
   SupabaseTripRepository,
   SupabaseVehicleRepository,
 } from './supabase/supabase-repositories';
@@ -62,10 +63,10 @@ export function provideMockDataAccess(): EnvironmentProviders {
 
 /**
  * The FleetOps MZ backend: sign-in with phone number and PIN, the driver's own profile and trips,
- * the steps the driver records on them, proof of delivery, and expenses and fuel with their
- * receipts. Deliveries are read together with the trips. What the backend does not serve yet
- * (inspections, incidents, documents, notifications) reads an empty local store; their screens
- * are closed (`features`).
+ * the steps the driver records on them, proof of delivery, inspections, incidents, and expenses
+ * and fuel with their receipts. Deliveries, inspections and incidents are read together with the
+ * trips. What the backend does not serve yet (documents, notifications) reads an empty local
+ * store; their screens are closed (`features`).
  */
 export function provideSupabaseDataAccess(): EnvironmentProviders {
   return makeEnvironmentProviders([
@@ -78,7 +79,7 @@ export function provideSupabaseDataAccess(): EnvironmentProviders {
     { provide: ExpenseRepository, useClass: SupabaseExpenseRepository },
     { provide: InspectionRepository, useClass: MockInspectionRepository },
     { provide: DeliveryRepository, useClass: MockDeliveryRepository },
-    { provide: IncidentRepository, useClass: MockIncidentRepository },
+    { provide: IncidentRepository, useClass: SupabaseIncidentRepository },
     { provide: DocumentRepository, useClass: MockDocumentRepository },
     { provide: NotificationRepository, useClass: MockNotificationRepository },
     { provide: SyncTransport, useClass: SupabaseSyncTransport },

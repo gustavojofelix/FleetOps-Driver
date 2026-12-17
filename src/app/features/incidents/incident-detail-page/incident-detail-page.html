@@ -15,6 +15,12 @@
         </span>
       </div>
       <app-sync-state-badge entityType="incident" [entityId]="incident.id" />
+      @if (incident.officeResponse) {
+        <p class="banner banner--info">
+          <app-icon name="info" [size]="18" />
+          <span><span class="banner__title">{{ 'incidents.fields.officeResponse' | translate }}</span><br /><span class="description">{{ incident.officeResponse }}</span></span>
+        </p>
+      }
       <p class="description">{{ incident.description }}</p>
       <dl class="kv">
         <dt>{{ 'incidents.fields.occurredAt' | translate }}</dt>

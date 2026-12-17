@@ -241,7 +241,6 @@
       "noExpenses": "No expenses recorded for this trip.",
       "events": "Trip log",
       "noEvents": "No events recorded yet.",
-      "partial": "Incidents cannot be recorded in the app yet — keep reporting them to dispatch as usual.",
       "refused": "A step was not accepted"
     },
     "trailerTypes": {
@@ -755,7 +754,8 @@
       "vehicle": "Vehicle",
       "source": "Reported from",
       "stopsTrip": "The vehicle cannot continue",
-      "stopsTripHint": "The trip will be marked as \"incident reported\" until you resume it."
+      "stopsTripHint": "The trip will be marked as \"incident reported\" until you resume it.",
+      "officeResponse": "Message from the office"
     },
     "issues": {
       "descriptionRequired": "Describe what happened (at least 10 characters).",
@@ -1050,10 +1050,13 @@
       "categoryLocked": "Fuel and other expenses cannot be swapped. Create a new record.",
       "deliveryExists": "The office already has a proof of delivery for this trip.",
       "deliveryInvalid": "The proof of delivery was not accepted.",
+      "incidentInvalid": "The incident report was not accepted.",
+      "inspectionInvalid": "The inspection was not accepted.",
       "receiptMissing": "The receipt has not arrived yet. The app keeps trying.",
       "other": "The server did not accept this."
     },
     "deliveryRefusedExplain": "Call the office and tell them who received the goods.",
+    "reportRefusedExplain": "Call the office and tell them what you reported.",
     "expenseRefusedExplain": "The expense is back in your drafts. Correct it and submit it again.",
     "expenseClosedExplain": "The office's version is the one that counts and is already shown. Call the office if it is wrong."
   },

@@ -3,6 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { BACKEND_FEATURES } from '../../core/config/app-config';
 import { DeliveryService, DeliverySubmission } from '../../core/domain/delivery.service';
 import { ExpenseDraftInput, ExpenseService } from '../../core/domain/expense.service';
+import { IncidentInput, IncidentService } from '../../core/domain/incident.service';
+import { InspectionService } from '../../core/domain/inspection.service';
 import { TripAction } from '../../core/domain/trip-state-machine';
 import { TripActionInput, TripWorkflowService } from '../../core/domain/trip-workflow.service';
 import { SyncEngine } from '../../core/sync/sync-engine.service';
@@ -19,21 +21,28 @@ import { DeliveryPage } from '../../features/delivery/delivery-page/delivery-pag
 import { ExpenseDetailPage } from '../../features/expenses/expense-detail-page/expense-detail-page';
 import { MemoryAttachmentStore } from '../../../testing/fakes';
 import { fixedClock, provideTestEnvironment, useTranslations } from '../../../testing/test-providers';
+import { IncidentDetailPage } from '../../features/incidents/incident-detail-page/incident-detail-page';
 import { SyncCenterPage } from '../../features/sync/sync-center-page/sync-center-page';
 import { TripDetailsPage } from '../../features/trips/trip-details-page/trip-details-page';
 import { provideSupabaseDataAccess } from '../providers';
+import { InspectionRepository } from '../repositories/inspection.repository';
 import {
   BackendError,
   DriverBackend,
   RemoteDelivery,
-  RemoteDeliveryAnswer,
   RemoteDeliverySubmission,
   RemoteExpense,
   RemoteExpenseAnswer,
   RemoteExpenseSubmission,
+  RemoteIncident,
+  RemoteIncidentSubmission,
+  RemoteInspection,
+  RemoteInspectionSubmission,
   RemoteOperation,
   RemoteOperationAnswer,
   RemoteProfile,
+  RemoteRecordAnswer,
+  RemoteReportKind,
   RemoteTrip,
   RemoteVehicle,
 } from './driver-backend';
@@ -244,7 +253,7 @@ class FakeBackend extends DriverBackend {
   /** Proofs of delivery the office has, by id. */
   readonly proofs = new Map<string, RemoteDelivery>();
   readonly deliveriesSent: RemoteDeliverySubmission[] = [];
-  deliveryAnswers: (RemoteDeliveryAnswer | BackendError)[] = [];
+  deliveryAnswers: (RemoteRecordAnswer | BackendError)[] = [];
   /** Runs while a request for the deliveries is under way. */
   duringDeliveries: () => Promise<void> = async () => undefined;
 
@@ -254,7 +263,7 @@ class FakeBackend extends DriverBackend {
     return proofs;
   }
 
-  async submitDelivery(sent: RemoteDeliverySubmission): Promise<RemoteDeliveryAnswer> {
+  async submitDelivery(sent: RemoteDeliverySubmission): Promise<RemoteRecordAnswer> {
     this.deliveriesSent.push(sent);
     this.calls.push(`delivery:${sent.outcome}`);
     const scripted = this.deliveryAnswers.shift();
@@ -269,13 +278,79 @@ class FakeBackend extends DriverBackend {
     return { result: 'accepted', receivedFiles: [] };
   }
 
-  async confirmDeliveryFiles(deliveryId: string): Promise<RemoteDeliveryAnswer> {
+  async confirmDeliveryFiles(deliveryId: string): Promise<RemoteRecordAnswer> {
     this.calls.push('confirmFiles');
     const proof = this.proofs.get(deliveryId)!;
     proof.receivedFiles = [...this.files.keys()]
       .filter((path) => path.includes(`/deliveries/${deliveryId}/`))
       .map((path) => path.split('/').pop()!);
     return { result: 'accepted', receivedFiles: proof.receivedFiles };
+  }
+
+  /** Incidents and inspections the office has, by id. */
+  readonly reports = {
+    incidents: new Map<string, RemoteIncident>(),
+    inspections: new Map<string, RemoteInspection>(),
+  };
+  incidentAnswers: (RemoteRecordAnswer | BackendError)[] = [];
+  /** Runs while a request for the inspections is under way. */
+  duringInspections: () => Promise<void> = async () => undefined;
+
+  async incidents(): Promise<RemoteIncident[]> {
+    return [...this.reports.incidents.values()].map((incident) => ({ ...incident }));
+  }
+
+  async submitIncident(sent: RemoteIncidentSubmission): Promise<RemoteRecordAnswer> {
+    this.calls.push(`incident:${sent.type}`);
+    const scripted = this.incidentAnswers.shift();
+    if (scripted) {
+      return answer(scripted);
+    }
+    const known = this.reports.incidents.get(sent.id);
+    if (known) {
+      return { result: 'duplicate', receivedFiles: known.receivedFiles };
+    }
+    this.reports.incidents.set(sent.id, {
+      ...sent,
+      reference: `INC-${sent.id.slice(0, 6).toUpperCase()}`,
+      source: sent.inspectionId ? 'inspection' : 'driver',
+      receivedFiles: [],
+      status: 'open',
+      response: '',
+      createdAt: sent.occurredAt,
+      updatedAt: sent.occurredAt,
+    });
+    return { result: 'accepted', receivedFiles: [] };
+  }
+
+  async inspections(): Promise<RemoteInspection[]> {
+    const inspections = [...this.reports.inspections.values()].map((inspection) => ({ ...inspection }));
+    await this.duringInspections();
+    return inspections;
+  }
+
+  async submitInspection(sent: RemoteInspectionSubmission): Promise<RemoteRecordAnswer> {
+    this.calls.push('inspection');
+    const known = this.reports.inspections.get(sent.id);
+    if (known) {
+      return { result: 'duplicate', receivedFiles: known.receivedFiles };
+    }
+    this.reports.inspections.set(sent.id, {
+      ...sent,
+      hasSafetyCriticalFailure: sent.items.some((item) => item.safetyCritical && item.result === 'fail'),
+      receivedFiles: [],
+      createdAt: sent.submittedAt,
+    });
+    return { result: 'accepted', receivedFiles: [] };
+  }
+
+  async confirmReportFiles(kind: RemoteReportKind, id: string): Promise<RemoteRecordAnswer> {
+    this.calls.push(`confirm:${kind}`);
+    const report = this.reports[kind].get(id)!;
+    report.receivedFiles = [...this.files.keys()]
+      .filter((path) => path.includes(`/${kind}/${id}/`))
+      .map((path) => path.split('/').pop()!);
+    return { result: 'accepted', receivedFiles: report.receivedFiles };
   }
 
   async fileUrl(path: string): Promise<string | null> {
@@ -333,6 +408,29 @@ describe('trips of the backend', () => {
     for (const [status, driverStep, expected] of statuses) {
       expect(mapTripStatus({ status, driverStep })).toBe(expected);
     }
+  });
+
+  it('shows what holds the trip back, and where it goes on afterwards', () => {
+    const cases: [Partial<RemoteTrip>, string, string | null][] = [
+      [{ status: 'delayed', block: 'incident' }, 'incidentReported', 'inTransit'],
+      [{ driverStep: 'arrived', block: 'incident' }, 'incidentReported', 'arrived'],
+      [{ status: 'preparing', driverStep: 'ready_to_depart', block: 'incident' }, 'incidentReported', 'readyToDepart'],
+      [{ status: 'preparing', driverStep: 'accepted', block: 'inspection' }, 'inspectionRequired', null],
+      [{ status: 'completed', block: 'incident' }, 'completed', null],
+      [{ block: 'something_new' as never }, 'inTransit', null],
+    ];
+    for (const [patch, status, resumeStatus] of cases) {
+      expect(mapTrip(remoteTrip(patch), owner)).toMatchObject({ status, resumeStatus });
+    }
+    const arrivedAt = '2026-10-25T15:30:00+02:00';
+    const stopped = mapTrip(
+      remoteTrip({ driverStep: 'arrived', driverStepAt: arrivedAt, block: 'incident' }),
+      owner,
+    );
+    expect(stopped.actualArrival).toBe(arrivedAt);
+    expect(stopped.stops.at(-1)?.status).toBe('arrived');
+    expect(mapTrip(remoteTrip(), owner).requiresPreTripInspection).toBe(false);
+    expect(mapTrip(remoteTrip({ inspectionRequired: true }), owner).requiresPreTripInspection).toBe(true);
   });
 
   it('takes over what the driver recorded', () => {
@@ -515,6 +613,12 @@ describe('driver app on the backend', () => {
 
   const signIn = (phone = '84 123 4567', pin = '493027') =>
     TestBed.inject(AppSessionService).signIn(phone, pin);
+  /** A whole pass: one already under way may have started before the last record was made. */
+  const sync = async () => {
+    const engine = TestBed.inject(SyncEngine);
+    await vi.waitFor(() => expect(engine.state()).toBe('idle'));
+    await engine.syncNow({ manual: true });
+  };
   /** Lets the next read ask the backend again instead of reusing the last answer. */
   const later = () => fixedClock().advance(60_000);
 
@@ -642,7 +746,6 @@ describe('driver app on the backend', () => {
     const photos = () => TestBed.inject(AttachmentStore) as MemoryAttachmentStore;
     const online = (value: boolean) =>
       TestBed.inject(ConnectivityService).deviceOnline.set(value);
-    const sync = () => TestBed.inject(SyncEngine).syncNow({ manual: true });
     const refresh = () => {
       later();
       return expenses().load();
@@ -871,7 +974,6 @@ describe('driver app on the backend', () => {
     const photos = () => TestBed.inject(AttachmentStore) as MemoryAttachmentStore;
     const local = () => TestBed.inject(LocalDatabase).getAll('deliveries');
     const online = (value: boolean) => TestBed.inject(ConnectivityService).deviceOnline.set(value);
-    const sync = () => TestBed.inject(SyncEngine).syncNow({ manual: true });
     const refresh = () => {
       later();
       return TestBed.inject(TripStore).load();
@@ -1108,6 +1210,252 @@ describe('driver app on the backend', () => {
     });
   });
 
+  describe('inspections and incidents', () => {
+    const accepted = (patch: Partial<RemoteTrip> = {}) =>
+      remoteTrip({ status: 'planned', actualDeparture: null, driverStep: 'accepted', ...patch });
+    const trip = () => TestBed.inject(TripStore).byId('trip-1')!;
+    const queue = () => TestBed.inject(SyncQueueService);
+    const db = () => TestBed.inject(LocalDatabase);
+    const photos = () => TestBed.inject(AttachmentStore) as MemoryAttachmentStore;
+    const photo = () => photos().save(new Blob(['photo'], { type: 'image/jpeg' }), 'photo');
+    const workflow = () => TestBed.inject(TripWorkflowService);
+    const inspections = () => TestBed.inject(InspectionService);
+    const incidents = () => TestBed.inject(IncidentService).incidents();
+    const online = (value: boolean) => TestBed.inject(ConnectivityService).deviceOnline.set(value);
+    const refresh = async () => {
+      later();
+      await Promise.all([TestBed.inject(TripStore).load(), TestBed.inject(IncidentService).load()]);
+    };
+    const report = (patch: Partial<IncidentInput> = {}) =>
+      TestBed.inject(IncidentService).report({
+        tripId: 'trip-1',
+        vehicleId: 'veh-1',
+        type: 'breakdown',
+        severity: 'high',
+        description: 'The engine lost power on the climb.',
+        immediateAction: 'Triangle placed',
+        occurredAt: fixedClock().nowIso(),
+        locationNote: 'Near Inchope',
+        photos: [],
+        stopsTrip: true,
+        assistantUsed: false,
+        ...patch,
+      });
+    /** Fills in the checklist; `failing` is the code of an item that does not pass. */
+    const inspect = async (failing: string | null = null) => {
+      const draft = await inspections().openDraft(trip());
+      const shot = failing ? await photo() : null;
+      return inspections().submit({
+        ...draft,
+        odometerKm: 120_100,
+        items: draft.items.map((item) =>
+          item.code === failing
+            ? { ...item, result: 'fail' as const, notes: 'Leaking', photos: shot ? [shot] : [] }
+            : { ...item, result: 'pass' as const },
+        ),
+      });
+    };
+    const criticalItem = async () =>
+      (await inspections().openDraft(trip())).items.find((item) => item.safetyCritical)!.code;
+
+    beforeEach(async () => {
+      useTranslations('en');
+      backend.tripsAnswer = [accepted()];
+      online(true);
+      await signIn();
+    });
+
+    it('records a breakdown without coverage; the step goes first, then the report and its photos', async () => {
+      backend.tripsAnswer = [remoteTrip()];
+      await refresh();
+      online(false);
+      const saved = await report({ photos: [await photo(), await photo()] });
+      expect(trip()).toMatchObject({ status: 'incidentReported', resumeStatus: 'inTransit' });
+      expect(backend.calls).toEqual([]);
+
+      backend.uploadFailures = 1;
+      online(true);
+      await sync();
+      expect(queue().openOperations()).toHaveLength(1);
+      await sync();
+      expect(backend.calls).toEqual([
+        'trip:incident',
+        'incident:breakdown',
+        'upload',
+        'incident:breakdown',
+        'upload',
+        'confirm:incidents',
+        'upload',
+        'confirm:incidents',
+      ]);
+      expect(backend.operations[0].note).toBe('Breakdown — The engine lost power on the climb.');
+      expect(queue().openOperations()).toEqual([]);
+      const id = saved.id.slice(4);
+      const stored = backend.reports.incidents.get(id)!;
+      expect(stored).toMatchObject({ tripId: 'trip-1', vehicleId: 'veh-1', stopsTrip: true, location: 'Near Inchope' });
+      expect(stored.receivedFiles).toEqual(stored.photoFileNames);
+      expect([...backend.files.keys()].every((path) => path.startsWith(`org-1/incidents/${id}/photo-`))).toBe(true);
+
+      // The office answers; the photos are still shown from the phone.
+      stored.status = 'acknowledged';
+      stored.response = 'A mechanic is on the way.';
+      backend.tripsAnswer = [remoteTrip({ status: 'delayed', block: 'incident' })];
+      await refresh();
+      expect(incidents()).toHaveLength(1);
+      expect(incidents()[0].photos.map((file) => file.storage)).not.toContain('remote');
+      const page = TestBed.createComponent(IncidentDetailPage);
+      page.componentRef.setInput('incidentId', saved.id);
+      page.detectChanges();
+      expect(page.nativeElement.textContent).toContain('Acknowledged');
+      expect(page.nativeElement.textContent).toContain('A mechanic is on the way.');
+
+      await workflow().perform('trip-1', 'resume');
+      expect(trip().status).toBe('inTransit');
+    });
+
+    it('sends an incident that does not stop the truck without a step of the trip', async () => {
+      backend.tripsAnswer = [remoteTrip()];
+      await refresh();
+      online(false);
+      await report({ type: 'roadObstruction', stopsTrip: false });
+      online(true);
+      await sync();
+      expect(backend.calls).toEqual(['incident:roadObstruction']);
+      expect(queue().openOperations()).toEqual([]);
+      expect(trip().status).toBe('inTransit');
+    });
+
+    it('goes back to the road after an incident during a delay', async () => {
+      backend.tripsAnswer = [remoteTrip({ status: 'delayed' })];
+      await refresh();
+      await report();
+      await workflow().perform('trip-1', 'resume');
+      expect(trip().status).toBe('inTransit');
+    });
+
+    it('asks for the inspection the company requires before the trip is ready', async () => {
+      backend.tripsAnswer = [accepted({ inspectionRequired: true })];
+      await refresh();
+      await expect(workflow().perform('trip-1', 'markReady')).rejects.toThrow();
+      online(false);
+      await inspect();
+      await workflow().perform('trip-1', 'markReady');
+      expect(trip().status).toBe('readyToDepart');
+      online(true);
+      await sync();
+      expect(queue().openOperations()).toEqual([]);
+      const [sent] = backend.reports.inspections.values();
+      expect(sent).toMatchObject({ tripId: 'trip-1', vehicleId: 'veh-1', odometerKm: 120_100, hasSafetyCriticalFailure: false });
+      expect(sent.items.length).toBeGreaterThan(5);
+    });
+
+    it('holds the trip after a safety-critical failure until a later inspection passes', async () => {
+      online(false);
+      const { inspection, incidentId } = await inspect(await criticalItem());
+      expect(trip().status).toBe('inspectionRequired');
+      online(true);
+      await sync();
+      expect(backend.calls).toEqual([
+        'trip:inspection_failed',
+        'incident:safetyIssue',
+        'inspection',
+        'upload',
+        'confirm:inspections',
+      ]);
+      const incident = backend.reports.incidents.get(incidentId!.slice(4))!;
+      // The photo is with the inspection, once.
+      expect(incident).toMatchObject({ inspectionId: inspection.id.slice(5), photoFileNames: [] });
+      expect(incident.description).toContain('Leaking');
+      expect(backend.reports.inspections.get(inspection.id.slice(5))!.incidentId).toBe(incident.id);
+
+      // The same after reading it all again, on this or on another phone.
+      await db().clear(['inspections', 'incidents']);
+      backend.tripsAnswer = [accepted({ block: 'inspection' })];
+      await refresh();
+      expect(trip().status).toBe('inspectionRequired');
+      await expect(workflow().perform('trip-1', 'markReady')).rejects.toThrow();
+      const [copy] = await db().getAll('inspections');
+      expect(copy).toMatchObject({ id: inspection.id, incidentId, hasSafetyCriticalFailure: true });
+      expect(copy.items.flatMap((item) => item.photos)).toMatchObject([{ storage: 'remote' }]);
+
+      fixedClock().advance(60_000);
+      await inspect();
+      await workflow().perform('trip-1', 'markReady');
+      expect(trip().status).toBe('readyToDepart');
+    });
+
+    it('does not lose an inspection started, or submitted, while the list was being read', async () => {
+      backend.duringInspections = async () => {
+        backend.duringInspections = async () => undefined;
+        await inspect();
+        await sync();
+      };
+      await refresh();
+      expect(await db().getAll('inspections')).toHaveLength(1);
+
+      const draft = await inspections().openDraft(trip());
+      await refresh();
+      expect(await TestBed.inject(InspectionRepository).getById(draft.id)).toMatchObject({ status: 'draft' });
+    });
+
+    it('says when the office did not accept a report, and what to do', async () => {
+      backend.incidentAnswers = [{ result: 'rejected', code: 'incidentInvalid' }];
+      online(false);
+      const saved = await report({ stopsTrip: false });
+      online(true);
+      await sync();
+      await refresh();
+      expect(incidents()).toHaveLength(1);
+      const center = TestBed.createComponent(SyncCenterPage);
+      await center.whenStable();
+      expect(center.nativeElement.textContent).toContain('Incident · Breakdown');
+      expect(center.nativeElement.textContent).toContain('The incident report was not accepted.');
+      expect(center.nativeElement.textContent).toContain('tell them what you reported');
+      await TestBed.inject(SyncEngine).dismiss(`op-${saved.id}`);
+      await refresh();
+      expect(incidents()).toEqual([]);
+    });
+
+    it('keeps unsent reports and a started inspection with their photos through a sign-out', async () => {
+      online(false);
+      await report({ photos: [await photo()], stopsTrip: false });
+      const draft = await inspections().openDraft(trip());
+      await inspections().saveDraft({ ...draft, items: [{ ...draft.items[0], photos: [await photo()] }, ...draft.items.slice(1)] });
+      const session = TestBed.inject(AppSessionService);
+      await session.signOut();
+      expect(photos().files.size).toBe(2);
+
+      online(true);
+      backend.profileAnswer = { ...PROFILE, driver: { ...PROFILE.driver, id: 'drv-2' } };
+      backend.tripsAnswer = [];
+      await signIn();
+      await sync();
+      expect(incidents()).toEqual([]);
+      expect(backend.reports.incidents.size).toBe(0);
+      await session.signOut();
+
+      backend.profileAnswer = PROFILE;
+      backend.tripsAnswer = [accepted()];
+      await signIn();
+      await sync();
+      expect([...backend.reports.incidents.values()][0].receivedFiles).toHaveLength(1);
+      expect((await inspections().openDraft(trip())).id).toBe(draft.id);
+    });
+
+    it('leaves no report, inspection or photo behind once access is taken away', async () => {
+      online(false);
+      await report({ photos: [await photo()], stopsTrip: false });
+      await inspections().openDraft(trip());
+      online(true);
+      backend.profileAnswer = new BackendError('noDriverAccess');
+      later();
+      await TestBed.inject(DriverContextService).load();
+      expect(await db().getAll('incidents')).toEqual([]);
+      expect(await db().getAll('inspections')).toEqual([]);
+      expect(photos().files.size).toBe(0);
+    });
+  });
+
   describe('trip steps', () => {
     const planned = () => remoteTrip({ status: 'planned', actualDeparture: null });
     const store = () => TestBed.inject(TripStore);
@@ -1117,7 +1465,6 @@ describe('driver app on the backend', () => {
       TestBed.inject(TripWorkflowService).perform('trip-1', action, input);
     const online = (value: boolean) =>
       TestBed.inject(ConnectivityService).deviceOnline.set(value);
-    const sync = () => TestBed.inject(SyncEngine).syncNow({ manual: true });
     const refresh = () => {
       later();
       return store().load();
@@ -1247,16 +1594,16 @@ describe('driver app on the backend', () => {
         });
 
       await shows('Accept trip');
-      expect(text()).toContain('cannot be recorded in the app yet');
       expect(text()).toContain('Trip expenses');
-      expect(text()).not.toContain('Pre-trip inspection');
+      expect(text()).toContain('Pre-trip inspection');
+      expect(text()).not.toContain('Trip documents');
 
       // Dispatch records the departure while the page is open.
       backend.tripsAnswer = [remoteTrip()];
       await refresh();
       await shows('Arrived at destination');
       expect(text()).toContain('Report delay');
-      expect(text()).not.toContain('Report incident');
+      expect(text()).toContain('Report incident');
       expect(text()).not.toContain('Arrived at stop');
 
       await perform('arrive');

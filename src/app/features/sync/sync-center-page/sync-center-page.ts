@@ -3,6 +3,7 @@ import { TranslationKey } from '../../../core/i18n/translation-key';
 import { TranslationService } from '../../../core/i18n/translation.service';
 import { DeliveryConfirmation } from '../../../core/models/delivery-confirmation';
 import { Expense } from '../../../core/models/expense';
+import { Incident } from '../../../core/models/incident';
 import { SyncError, SyncOperation, SyncOperationStatus } from '../../../core/models/sync-operation';
 import { TripTransitionPayload } from '../../../core/models/trip-transition';
 import { ConnectivityService } from '../../../core/services/connectivity.service';
@@ -23,6 +24,9 @@ const STATUS_VIEW: Record<SyncOperationStatus, { icon: AppIconName; tone: string
   rejected: { icon: 'fail', tone: 'danger' },
   conflict: { icon: 'warning', tone: 'danger' },
 };
+
+/** Records the office takes or refuses as they are; a trip step always is one. */
+const DECIDED_BY_OFFICE: readonly SyncOperation['entityType'][] = ['expense', 'delivery', 'incident', 'inspection'];
 
 /** Review of every queued change: what is only on the device, what was sent, what failed. */
 @Component({
@@ -67,7 +71,9 @@ export class SyncCenterPage {
         ? (op.payload as Partial<Expense> | null)?.supplier
         : op.entityType === 'delivery'
           ? (op.payload as Partial<DeliveryConfirmation> | null)?.receiverName
-          : null;
+          : op.entityType === 'incident'
+            ? this.i18n.translate(`incidents.types.${(op.payload as Incident).type}`)
+            : null;
     const entity = this.i18n.translate(`sync.entities.${op.entityType}`);
     return this.transition(op)?.trip?.reference ?? (detail ? `${entity} · ${detail}` : entity);
   }
@@ -79,13 +85,16 @@ export class SyncCenterPage {
 
   /** The server's decision is final: there is nothing to send again as it is. */
   protected isFinal(op: SyncOperation): boolean {
-    const decided = op.operationType === 'transition' || ((op.entityType === 'expense' || op.entityType === 'delivery') && this.engine.transportKind === 'remote');
+    const decided = op.operationType === 'transition' || (DECIDED_BY_OFFICE.includes(op.entityType) && this.engine.transportKind === 'remote');
     return decided && (op.status === 'conflict' || op.status === 'rejected');
   }
 
   protected finalKey(op: SyncOperation): TranslationKey {
     if (op.entityType === 'delivery') {
       return 'sync.deliveryRefusedExplain';
+    }
+    if (op.entityType === 'incident' || op.entityType === 'inspection') {
+      return 'sync.reportRefusedExplain';
     }
     if (op.entityType !== 'expense') {
       return 'sync.refusedExplain';

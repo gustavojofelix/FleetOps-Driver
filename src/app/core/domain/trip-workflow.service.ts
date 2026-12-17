@@ -102,7 +102,8 @@ export class TripWorkflowService {
     const next: Trip = { ...trip, status: result.nextStatus, updatedAt: now };
 
     if (entersException(action)) {
-      next.resumeStatus = trip.status;
+      // An incident while delayed: once it is over, the trip is on the road again.
+      next.resumeStatus = trip.status === 'delayed' ? (trip.resumeStatus ?? 'inTransit') : trip.status;
     } else if (action === 'resume') {
       next.resumeStatus = null;
     }

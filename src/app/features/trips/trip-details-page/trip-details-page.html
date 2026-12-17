@@ -40,13 +40,6 @@
       <app-trip-action-panel [trip]="trip" [context]="ctx" (changed)="refresh()" />
     }
 
-    @if (partial && trip.status !== 'completed' && trip.status !== 'cancelled') {
-      <p class="banner banner--info">
-        <app-icon name="info" [size]="18" />
-        <span>{{ 'trips.details.partial' | translate }}</span>
-      </p>
-    }
-
     @if (ai.enabled() && trip.status !== 'completed' && trip.status !== 'cancelled') {
       <a class="card card--interactive briefing-link" [routerLink]="['/trips', trip.id, 'briefing']">
         <app-icon name="sparkles" [size]="22" />

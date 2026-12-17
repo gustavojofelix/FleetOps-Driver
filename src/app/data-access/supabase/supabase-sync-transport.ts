@@ -1,10 +1,13 @@
 import { inject, Injectable } from '@angular/core';
 import { TranslationService } from '../../core/i18n/translation.service';
+import { AttachmentRef } from '../../core/models/attachment-ref';
 import { DeliveryConfirmation } from '../../core/models/delivery-confirmation';
 import { EventLocation } from '../../core/models/event-location';
 import { Expense } from '../../core/models/expense';
+import { Incident } from '../../core/models/incident';
+import { Inspection } from '../../core/models/inspection';
 import { SyncOperation } from '../../core/models/sync-operation';
-import { TripEvent } from '../../core/models/trip-event';
+import { TripEvent, TripEventType } from '../../core/models/trip-event';
 import { TripTransitionPayload } from '../../core/models/trip-transition';
 import { AttachmentStore } from '../../core/storage/attachment-store';
 import { SyncSendResult, SyncTransport } from '../../core/sync/sync-transport';
@@ -13,10 +16,22 @@ import {
   DriverBackend,
   RemoteOperation,
   RemoteOperationAnswer,
+  RemoteRecordAnswer,
   RemoteTripAction,
 } from './driver-backend';
 import { withTimeout } from './live-data.service';
-import { deliveryFilePath, deliveryFiles, receiptFileName, receiptPath, toRemoteDelivery, toRemoteExpense } from './remote-mapping';
+import {
+  deliveryFilePath,
+  deliveryFiles,
+  photoFiles,
+  receiptFileName,
+  receiptPath,
+  reportFilePath,
+  toRemoteDelivery,
+  toRemoteExpense,
+  toRemoteIncident,
+  toRemoteInspection,
+} from './remote-mapping';
 
 /** A photo over a weak mobile signal. Afterwards it is tried again from the start. */
 const UPLOAD_TIMEOUT_MS = 120_000;
@@ -32,12 +47,29 @@ const REMOTE_ACTION: Record<string, RemoteTripAction | undefined> = {
   arrive: 'arrive',
   confirmDelivery: 'deliver',
   complete: 'complete',
+  failInspection: 'inspection_failed',
+  reportIncident: 'incident',
+};
+
+/** Notes in the trip's timeline about a record that is sent by itself: nothing to send twice. */
+const TOLD_BY_THE_RECORD: readonly TripEventType[] = [
+  'inspectionSubmitted',
+  'inspectionFailed',
+  'incidentReported',
+];
+
+/** Where the words for the reason of a step are. */
+const REASONS: Partial<Record<RemoteTripAction, string>> = {
+  decline: 'trips.decline.reasons',
+  delay: 'trips.delayReasons',
+  incident: 'incidents.types',
 };
 
 /**
- * Sends the steps of a trip to `driver_apply_operation()`, proof of delivery to
- * `driver_submit_delivery()` and expenses to `driver_submit_expense()`. The server applies each one once and has the last word: a step that
- * no longer fits the trip, or a correction of an approved expense, comes back as a conflict.
+ * Sends the steps of a trip to `driver_apply_operation()`, and deliveries, incidents, inspections
+ * and expenses to the function of each. The server applies each one once and has the last word:
+ * a step that no longer fits the trip, or a correction of an approved expense, comes back as a
+ * conflict.
  */
 @Injectable()
 export class SupabaseSyncTransport extends SyncTransport {
@@ -86,11 +118,19 @@ export class SupabaseSyncTransport extends SyncTransport {
     if (operation.entityType === 'delivery') {
       return () => this.sendDelivery(operation.payload as DeliveryConfirmation);
     }
+    if (operation.entityType === 'incident') {
+      return () => this.sendIncident(operation.payload as Incident);
+    }
+    if (operation.entityType === 'inspection') {
+      return () => this.sendInspection(operation.payload as Inspection);
+    }
     if (
-      operation.operationType === 'transition' &&
-      (operation.payload as TripTransitionPayload).action === 'recordFailedDelivery'
+      (operation.operationType === 'transition' &&
+        (operation.payload as TripTransitionPayload).action === 'recordFailedDelivery') ||
+      (operation.entityType === 'tripEvent' &&
+        TOLD_BY_THE_RECORD.includes((operation.payload as TripEvent).type))
     ) {
-      // Nothing to send twice: the failed delivery itself puts it in the timeline and tells dispatch.
+      // Nothing to send twice: the record itself puts it in the timeline and tells dispatch.
       return async () => ({ result: 'accepted' });
     }
     const step = this.toRemote(operation);
@@ -131,25 +171,65 @@ export class SupabaseSyncTransport extends SyncTransport {
     return confirmed.result === 'accepted' ? answer : confirmed;
   }
 
-  /**
-   * The record, then each file and the word that it is there, so the office sees what has arrived
-   * even if the signal goes in between. Sent again, only what is missing is uploaded.
-   */
   private async sendDelivery(delivery: DeliveryConfirmation): Promise<RemoteOperationAnswer> {
     const submission = toRemoteDelivery(delivery, placeAndPosition(delivery.location));
     if (!submission) {
       return { result: 'rejected', code: 'invalidOperation' };
     }
-    const answer = await withTimeout(this.backend.submitDelivery(submission));
+    return this.sendWithFiles(
+      this.backend.submitDelivery(submission),
+      deliveryFiles(delivery),
+      (name) => deliveryFilePath(delivery, name),
+      () => this.backend.confirmDeliveryFiles(submission.id),
+    );
+  }
+
+  private async sendIncident(incident: Incident): Promise<RemoteOperationAnswer> {
+    const submission = toRemoteIncident(incident, placeAndPosition(incident.location));
+    if (!submission) {
+      return { result: 'rejected', code: 'invalidOperation' };
+    }
+    return this.sendWithFiles(
+      this.backend.submitIncident(submission),
+      photoFiles(incident.photos),
+      (name) => reportFilePath('incidents', incident, name),
+      () => this.backend.confirmReportFiles('incidents', submission.id),
+    );
+  }
+
+  private async sendInspection(inspection: Inspection): Promise<RemoteOperationAnswer> {
+    const submission = toRemoteInspection(inspection);
+    if (!submission) {
+      return { result: 'rejected', code: 'invalidOperation' };
+    }
+    return this.sendWithFiles(
+      this.backend.submitInspection(submission),
+      photoFiles(inspection.items.flatMap((item) => item.photos)),
+      (name) => reportFilePath('inspections', inspection, name),
+      () => this.backend.confirmReportFiles('inspections', submission.id),
+    );
+  }
+
+  /**
+   * The record, then each file and the word that it is there, so the office sees what has arrived
+   * even if the signal goes in between. Sent again, only what is missing is uploaded.
+   */
+  private async sendWithFiles(
+    record: Promise<RemoteRecordAnswer>,
+    files: readonly { name: string; file: AttachmentRef }[],
+    pathOf: (name: string) => string,
+    confirm: () => Promise<RemoteRecordAnswer>,
+  ): Promise<RemoteOperationAnswer> {
+    const answer = await withTimeout(record);
     if (answer.result !== 'accepted' && answer.result !== 'duplicate') {
       return answer;
     }
-    for (const { name, file } of deliveryFiles(delivery)) {
+    for (const { name, file } of files) {
       // A file that is gone from the phone must not keep the others back.
       const blob = answer.receivedFiles?.includes(name) ? null : await this.attachments.read(file);
       if (blob) {
-        await withTimeout(this.backend.uploadFile(deliveryFilePath(delivery, name), blob), UPLOAD_TIMEOUT_MS);
-        const confirmed = await withTimeout(this.backend.confirmDeliveryFiles(submission.id));
+        await withTimeout(this.backend.uploadFile(pathOf(name), blob), UPLOAD_TIMEOUT_MS);
+        const confirmed = await withTimeout(confirm());
         if (confirmed.result !== 'accepted') {
           return confirmed;
         }
@@ -183,12 +263,7 @@ export class SupabaseSyncTransport extends SyncTransport {
 
   /** Dispatch reads one line of text: the reason chosen, what the driver wrote, the estimate. */
   private note(action: RemoteTripAction, event: TripEvent): string {
-    const reasons =
-      action === 'decline'
-        ? 'trips.decline.reasons'
-        : action === 'delay'
-          ? 'trips.delayReasons'
-          : null;
+    const reasons = REASONS[action];
     // "Other" says nothing next to the driver's own words.
     const reason =
       reasons && event.reasonCode && !(event.reasonCode === 'other' && event.note)

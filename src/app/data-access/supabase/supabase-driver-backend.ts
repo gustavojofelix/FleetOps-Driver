@@ -7,14 +7,19 @@ import {
   BackendFailure,
   DriverBackend,
   RemoteDelivery,
-  RemoteDeliveryAnswer,
   RemoteDeliverySubmission,
   RemoteExpense,
   RemoteExpenseAnswer,
   RemoteExpenseSubmission,
+  RemoteIncident,
+  RemoteIncidentSubmission,
+  RemoteInspection,
+  RemoteInspectionSubmission,
   RemoteOperation,
   RemoteOperationAnswer,
   RemoteProfile,
+  RemoteRecordAnswer,
+  RemoteReportKind,
   RemoteTrip,
 } from './driver-backend';
 
@@ -113,12 +118,32 @@ export class SupabaseDriverBackend extends DriverBackend {
     return (await this.rpc<RemoteDelivery[] | null>('driver_deliveries')) ?? [];
   }
 
-  submitDelivery(delivery: RemoteDeliverySubmission): Promise<RemoteDeliveryAnswer> {
-    return this.rpc<RemoteDeliveryAnswer>('driver_submit_delivery', { p_delivery: delivery });
+  submitDelivery(delivery: RemoteDeliverySubmission): Promise<RemoteRecordAnswer> {
+    return this.rpc<RemoteRecordAnswer>('driver_submit_delivery', { p_delivery: delivery });
   }
 
-  confirmDeliveryFiles(deliveryId: string): Promise<RemoteDeliveryAnswer> {
-    return this.rpc<RemoteDeliveryAnswer>('driver_confirm_delivery_files', { p_id: deliveryId });
+  confirmDeliveryFiles(deliveryId: string): Promise<RemoteRecordAnswer> {
+    return this.rpc<RemoteRecordAnswer>('driver_confirm_delivery_files', { p_id: deliveryId });
+  }
+
+  async incidents(): Promise<RemoteIncident[]> {
+    return (await this.rpc<RemoteIncident[] | null>('driver_incidents')) ?? [];
+  }
+
+  submitIncident(incident: RemoteIncidentSubmission): Promise<RemoteRecordAnswer> {
+    return this.rpc<RemoteRecordAnswer>('driver_submit_incident', { p_incident: incident });
+  }
+
+  async inspections(): Promise<RemoteInspection[]> {
+    return (await this.rpc<RemoteInspection[] | null>('driver_inspections')) ?? [];
+  }
+
+  submitInspection(inspection: RemoteInspectionSubmission): Promise<RemoteRecordAnswer> {
+    return this.rpc<RemoteRecordAnswer>('driver_submit_inspection', { p_inspection: inspection });
+  }
+
+  confirmReportFiles(kind: RemoteReportKind, id: string): Promise<RemoteRecordAnswer> {
+    return this.rpc<RemoteRecordAnswer>('driver_confirm_report_files', { p_kind: kind, p_id: id });
   }
 
   async uploadFile(path: string, file: Blob): Promise<void> {

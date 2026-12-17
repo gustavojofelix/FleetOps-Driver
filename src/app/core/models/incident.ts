@@ -34,6 +34,10 @@ export interface Incident extends TenantOwned, Audited {
   status: IncidentStatus;
   source: 'driver' | 'inspection';
   inspectionId: string | null;
+  /** The vehicle could not continue: the trip waits until the driver resumes it. */
+  stopsTrip?: boolean;
+  /** What the office answered. */
+  officeResponse?: string;
   /** The driver reviewed and accepted a structured draft from the incident assistant. */
   assistantUsed: boolean;
 }

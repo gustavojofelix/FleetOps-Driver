@@ -72,10 +72,10 @@ export const ALL_FEATURES: FeatureFlags = {
 /** What the FleetOps MZ backend receives today beyond trip steps. Turn on as it gains endpoints. */
 export const BACKEND_FEATURES: FeatureFlags = {
   stopProgress: false,
-  inspections: false,
+  inspections: true,
   expenses: true,
   proofOfDelivery: true,
-  incidents: false,
+  incidents: true,
   documents: false,
   notifications: false,
   locationSharing: false,

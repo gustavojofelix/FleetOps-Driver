@@ -1,7 +1,17 @@
 import { AttachmentKind, AttachmentRef } from '../../core/models/attachment-ref';
 import { DELIVERY_FAILURE_REASONS, DeliveryConfirmation, DeliveryFailureReason } from '../../core/models/delivery-confirmation';
 import { Driver } from '../../core/models/driver';
+import { EventLocation } from '../../core/models/event-location';
 import { Expense, EXPENSE_CATEGORIES, ExpenseCategory, ExpenseStatus } from '../../core/models/expense';
+import {
+  Incident,
+  INCIDENT_SEVERITIES,
+  INCIDENT_TYPES,
+  IncidentSeverity,
+  IncidentType,
+} from '../../core/models/incident';
+import { Inspection } from '../../core/models/inspection';
+import { InspectionCategory } from '../../core/models/inspection-item';
 import { CURRENCY_CODES, CurrencyCode } from '../../core/models/money';
 import { Organization } from '../../core/models/organization';
 import { Trailer, TrailerType } from '../../core/models/trailer';
@@ -16,8 +26,13 @@ import {
   RemoteDeliverySubmission,
   RemoteExpense,
   RemoteExpenseSubmission,
+  RemoteIncident,
+  RemoteIncidentSubmission,
+  RemoteInspection,
+  RemoteInspectionSubmission,
   RemoteLocation,
   RemoteProfile,
+  RemoteReportKind,
   RemoteTrailer,
   RemoteTrip,
   RemoteTripStatus,
@@ -51,7 +66,24 @@ const TRAILER_TYPE: Record<string, TrailerType> = {
   tipper: 'tipper',
 };
 
-export function mapTripStatus(trip: Pick<RemoteTrip, 'status' | 'driverStep'>): TripStatus {
+/** Where a trip can be when an incident stops it. */
+const STOPPABLE: readonly TripStatus[] = ['readyToDepart', 'inTransit', 'delayed', 'arrived'];
+
+/** What the driver recorded can hold the trip back: a failed inspection, or an incident. */
+export function mapTripStatus(
+  trip: Pick<RemoteTrip, 'status' | 'driverStep' | 'block'>,
+): TripStatus {
+  const progress = tripProgress(trip);
+  if (trip.block === 'incident' && STOPPABLE.includes(progress)) {
+    return 'incidentReported';
+  }
+  return trip.block === 'inspection' && (progress === 'accepted' || progress === 'readyToDepart')
+    ? 'inspectionRequired'
+    : progress;
+}
+
+/** How far the trip is, whatever holds it back. */
+function tripProgress(trip: Pick<RemoteTrip, 'status' | 'driverStep'>): TripStatus {
   // A status this version does not know is shown as assigned, not dropped with the trip.
   const status = TRIP_STATUS[trip.status] ?? 'assigned';
   if (status === 'assigned') {
@@ -147,7 +179,8 @@ export function mapTrip(
 ): Trip {
   const cargo = trip.cargo ?? {};
   const status = mapTripStatus(trip);
-  const actualArrival = trip.actualArrival ?? (status === 'arrived' ? trip.driverStepAt : null);
+  const progress = tripProgress(trip);
+  const actualArrival = trip.actualArrival ?? (progress === 'arrived' ? trip.driverStepAt : null);
   return {
     id: trip.id,
     organizationId: owner.organizationId,
@@ -157,7 +190,12 @@ export function mapTrip(
     trailerId: trip.trailer?.id ?? null,
     customerName: trip.customerName,
     status,
-    resumeStatus: status === 'delayed' ? 'inTransit' : null,
+    resumeStatus:
+      status === 'delayed' || (status === 'incidentReported' && progress === 'delayed')
+        ? 'inTransit'
+        : status === 'incidentReported'
+          ? progress
+          : null,
     cargo: {
       description: cargo.description ?? '',
       weightKg:
@@ -170,7 +208,7 @@ export function mapTrip(
       sealNumbers: cargo.sealNumber ? [cargo.sealNumber] : [],
       lines: [],
     },
-    stops: mapStops(trip, status, actualArrival),
+    stops: mapStops(trip, progress, actualArrival),
     plannedDeparture: trip.plannedDeparture,
     plannedArrival: trip.plannedArrival,
     actualDeparture: trip.actualDeparture,
@@ -181,7 +219,7 @@ export function mapTrip(
       .map((line) => line.trim())
       .filter(Boolean),
     requiredDocumentTypes: [],
-    requiresPreTripInspection: false,
+    requiresPreTripInspection: trip.inspectionRequired ?? false,
     crossBorder: trip.crossBorder,
     plannedDistanceKm: trip.plannedDistanceKm,
     budget: { fuel: null, tolls: null, allowances: null },
@@ -202,9 +240,9 @@ export function mapTrip(
  * Origin, the places in between, destination. The backend knows when the trip left and arrived,
  * not where it is in between: the places in between stay pending until the trip has arrived.
  */
-function mapStops(trip: RemoteTrip, status: TripStatus, actualArrival: string | null): TripStop[] {
+function mapStops(trip: RemoteTrip, progress: TripStatus, actualArrival: string | null): TripStop[] {
   const departed = DEPARTED.includes(trip.status) || trip.actualDeparture !== null;
-  const reached = REACHED.includes(status);
+  const reached = REACHED.includes(progress);
   const between = placesBetween(trip);
   const stop = (
     key: string,
@@ -284,9 +322,10 @@ const EXPENSE_STATUS: Record<RemoteExpense['status'], ExpenseStatus> = {
 };
 
 /** The app's ids carry a prefix; what follows is the id of the record on the server. */
-const LOCAL_ID = /^(exp|dlv)-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+type IdPrefix = 'exp' | 'dlv' | 'inc' | 'insp';
+const LOCAL_ID = /^(exp|dlv|inc|insp)-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 
-function remoteId(id: string, prefix: 'exp' | 'dlv'): string | null {
+function remoteId(id: string, prefix: IdPrefix): string | null {
   const match = LOCAL_ID.exec(id);
   return match?.[1] === prefix ? match[2] : null;
 }
@@ -455,8 +494,7 @@ export function mapDelivery(
       : null,
     signature: remote.signatureFileName ? fileRef(remote.signatureFileName, 'signature') : null,
     photos: remote.photoFileNames.map((name) => fileRef(name, 'photo')),
-    location:
-      local?.location ?? (remote.location ? { source: 'manual', description: remote.location } : { source: 'none' }),
+    location: local?.location ?? mapLocation(remote.location),
     createdAt: remote.createdAt,
     updatedAt: remote.createdAt,
     version: 1,
@@ -484,5 +522,183 @@ export function toRemoteDelivery(delivery: DeliveryConfirmation, location: strin
     deliveredAt: delivery.deliveredAt,
     signatureFileName: names(true)[0] ?? null,
     photoFileNames: names(false),
+  };
+}
+
+function mapLocation(text: string): EventLocation {
+  return text ? { source: 'manual', description: text } : { source: 'none' };
+}
+
+const REPORT_PREFIX: Record<RemoteReportKind, IdPrefix> = { incidents: 'inc', inspections: 'insp' };
+
+export function localIncidentId(remoteId: string): string {
+  return `inc-${remoteId}`;
+}
+
+export function localInspectionId(remoteId: string): string {
+  return `insp-${remoteId}`;
+}
+
+/** `{organization}/{incidents|inspections}/{record}/{file}`, as the storage policies expect it. */
+export function reportFilePath(
+  kind: RemoteReportKind,
+  record: { id: string; organizationId: string },
+  fileName: string,
+): string {
+  return `${record.organizationId}/${kind}/${remoteId(record.id, REPORT_PREFIX[kind])}/${fileName}`;
+}
+
+/** The photos with the names they have, or will have, on the server. */
+export function photoFiles(photos: readonly AttachmentRef[]): { name: string; file: AttachmentRef }[] {
+  return photos.flatMap((file) => {
+    const name = storedName(file, 'photo');
+    return name ? [{ name, file }] : [];
+  });
+}
+
+/** The photos of a record of the server; those still on this phone are shown from here. */
+function mapPhotos(
+  kind: RemoteReportKind,
+  record: { id: string; organizationId: string },
+  names: readonly string[],
+  takenAt: string,
+  local: readonly AttachmentRef[],
+): AttachmentRef[] {
+  const onPhone = new Map(photoFiles(local).map(({ name, file }) => [name, file]));
+  return names.map(
+    (name) =>
+      onPhone.get(name) ?? {
+        id: `remote-${record.id}-${name}`,
+        kind: 'photo',
+        mimeType: /\.png$/i.test(name) ? 'image/png' : 'image/jpeg',
+        sizeBytes: 0,
+        createdAt: takenAt,
+        storage: 'remote',
+        path: reportFilePath(kind, record, name),
+      },
+  );
+}
+
+const known = <T extends string>(values: readonly T[], value: string, otherwise: T): T =>
+  values.find((candidate) => candidate === value) ?? otherwise;
+
+export function mapIncident(
+  remote: RemoteIncident,
+  owner: { driverId: string; organizationId: string },
+  local: Incident | null = null,
+): Incident {
+  const record = { id: localIncidentId(remote.id), organizationId: owner.organizationId };
+  return {
+    ...record,
+    tripId: remote.tripId,
+    vehicleId: remote.vehicleId ?? '',
+    driverId: owner.driverId,
+    type: known<IncidentType>(INCIDENT_TYPES, remote.type, 'other'),
+    severity: known<IncidentSeverity>(INCIDENT_SEVERITIES, remote.severity, 'medium'),
+    description: remote.description,
+    immediateAction: remote.immediateAction,
+    occurredAt: new Date(remote.occurredAt).toISOString(),
+    location: local?.location ?? mapLocation(remote.location),
+    photos: mapPhotos('incidents', record, remote.photoFileNames, remote.occurredAt, local?.photos ?? []),
+    status: remote.status,
+    source: remote.source,
+    inspectionId: remote.inspectionId && localInspectionId(remote.inspectionId),
+    stopsTrip: remote.stopsTrip,
+    officeResponse: remote.response,
+    assistantUsed: local?.assistantUsed ?? false,
+    createdAt: remote.createdAt,
+    updatedAt: remote.updatedAt,
+    version: 1,
+  };
+}
+
+export function toRemoteIncident(incident: Incident, location: string): RemoteIncidentSubmission | null {
+  const id = remoteId(incident.id, 'inc');
+  if (!id) {
+    return null;
+  }
+  return {
+    id,
+    tripId: incident.tripId,
+    vehicleId: incident.vehicleId || null,
+    type: incident.type,
+    severity: incident.severity,
+    description: incident.description,
+    immediateAction: incident.immediateAction,
+    location,
+    occurredAt: incident.occurredAt,
+    stopsTrip: incident.stopsTrip ?? false,
+    inspectionId: incident.inspectionId && remoteId(incident.inspectionId, 'insp'),
+    photoFileNames: photoFiles(incident.photos).map(({ name }) => name),
+  };
+}
+
+export function mapInspection(
+  remote: RemoteInspection,
+  owner: { driverId: string; organizationId: string },
+  local: Inspection | null = null,
+): Inspection {
+  const record = { id: localInspectionId(remote.id), organizationId: owner.organizationId };
+  const localPhotos = local?.items.flatMap((item) => item.photos) ?? [];
+  return {
+    ...record,
+    tripId: remote.tripId,
+    vehicleId: remote.vehicleId ?? '',
+    trailerId: remote.trailerId,
+    driverId: owner.driverId,
+    type: remote.type,
+    startedAt: new Date(remote.startedAt).toISOString(),
+    // Compared as text with the ones recorded on this phone: the latest decides.
+    submittedAt: new Date(remote.submittedAt).toISOString(),
+    odometerKm: remote.odometerKm,
+    items: remote.items.map((item) => ({
+      code: item.code,
+      category: item.category as InspectionCategory,
+      safetyCritical: item.safetyCritical,
+      result: item.result,
+      notes: item.notes,
+      photos: mapPhotos('inspections', record, item.photoFileNames, remote.submittedAt, localPhotos),
+    })),
+    generalNotes: remote.generalNotes,
+    status: 'submitted',
+    hasSafetyCriticalFailure: remote.hasSafetyCriticalFailure,
+    incidentId: remote.incidentId && localIncidentId(remote.incidentId),
+    createdAt: remote.createdAt,
+    updatedAt: remote.createdAt,
+    version: 1,
+  };
+}
+
+export function toRemoteInspection(inspection: Inspection): RemoteInspectionSubmission | null {
+  const id = remoteId(inspection.id, 'insp');
+  const { submittedAt, odometerKm } = inspection;
+  if (!id || submittedAt === null || odometerKm === null) {
+    return null;
+  }
+  return {
+    id,
+    tripId: inspection.tripId,
+    vehicleId: inspection.vehicleId || null,
+    trailerId: inspection.trailerId,
+    type: inspection.type,
+    startedAt: inspection.startedAt,
+    submittedAt,
+    odometerKm,
+    items: inspection.items.flatMap((item) =>
+      item.result === null
+        ? []
+        : [
+            {
+              code: item.code,
+              category: item.category,
+              safetyCritical: item.safetyCritical,
+              result: item.result,
+              notes: item.notes,
+              photoFileNames: photoFiles(item.photos).map(({ name }) => name),
+            },
+          ],
+    ),
+    generalNotes: inspection.generalNotes,
+    incidentId: inspection.incidentId && remoteId(inspection.incidentId, 'inc'),
   };
 }

@@ -109,8 +109,6 @@ export class TripDetailsPage {
   private readonly queue = inject(SyncQueueService);
   protected readonly ai = inject(AiAssistantService);
   protected readonly features = inject(APP_CONFIG).features;
-  /** Part of what happens on a trip cannot be recorded here yet; the driver is told so. */
-  protected readonly partial = !this.features.expenses || !this.features.incidents || !this.features.proofOfDelivery;
 
   readonly tripId = input.required<string>();
 

@@ -17,7 +17,7 @@ All models live in [`src/app/core/models`](../src/app/core/models).
 | Inspection / InspectionItem | `inspection.ts`, `inspection-item.ts` | Configurable template ([`inspection-template.ts`](../src/app/core/config/inspection-template.ts)) |
 | Expense / ExpenseAttachment | `expense.ts`, `expense-attachment.ts` | `Money` in minor units plus original currency |
 | DeliveryConfirmation / DeliveryLine | `delivery-confirmation.ts`, `delivery-line.ts` | Outcome full / partial / failed |
-| Incident | `incident.ts` | `source: driver | inspection` |
+| Incident | `incident.ts` | `source: driver | inspection`; one from an inspection leaves the photos there. `officeResponse` is dispatch's answer |
 | DocumentRecord | `document-record.ts` | Status derived from dates only |
 | AppNotification | `notification.ts` | Named to avoid clashing with the DOM `Notification`; title and body are translation keys |
 | GpsPosition / TripPositionRecord | `gps-position.ts` | `source: 'device'` only — never fabricated |
@@ -38,7 +38,7 @@ Implemented in [`trip-state-machine.ts`](../src/app/core/domain/trip-state-machi
 | markReady | accepted, inspectionRequired | readyToDepart | Passed pre-trip inspection (if required); no unresolved safety failure unless a demo override exists |
 | depart | readyToDepart | inTransit | No other trip of the driver on the road |
 | reportDelay | inTransit | delayed | Remembers `resumeStatus` |
-| reportIncident | readyToDepart, inTransit, delayed, arrived | incidentReported | Remembers `resumeStatus` |
+| reportIncident | readyToDepart, inTransit, delayed, arrived | incidentReported | Remembers `resumeStatus` (a delayed trip resumes on the road) |
 | resume | delayed, incidentReported | `resumeStatus` | — |
 | arrive | inTransit, delayed | arrived | All intermediate stops departed or skipped |
 | confirmDelivery | arrived | delivered | Latest delivery is full or partial and signed (configurable) |

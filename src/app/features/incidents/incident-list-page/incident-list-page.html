@@ -12,6 +12,9 @@
           </span>
         </div>
         <p class="text-sm incident__text">{{ incident.description }}</p>
+        @if (incident.officeResponse) {
+          <p class="text-sm incident__text"><span class="text-strong">{{ 'incidents.fields.officeResponse' | translate }}:</span> {{ incident.officeResponse }}</p>
+        }
         <div class="row row--wrap text-xs text-muted">
           <span>{{ incident.occurredAt | appDate: 'dateTimeShort' }}</span>
           <span>·</span>

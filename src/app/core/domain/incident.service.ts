@@ -57,7 +57,8 @@ export class IncidentService {
 
   readonly incidents = signal<Incident[]>([]);
 
-  async load(): Promise<void> {
+  async load(options: { force?: boolean } = {}): Promise<void> {
+    await this.repository.refresh(options.force);
     this.incidents.set(await this.repository.listMine());
   }
 
@@ -69,6 +70,8 @@ export class IncidentService {
     const session = this.sessions.require();
     const now = this.clock.nowIso();
     const location = await this.location.captureForEvent(input.locationNote);
+    const trip = input.tripId ? await this.trips.getById(input.tripId) : null;
+    const stopsTrip = input.stopsTrip && trip !== null && TRIP_TRANSITIONS.reportIncident.from.includes(trip.status);
     const incident: Incident = {
       id: newId('inc'),
       organizationId: session.organizationId,
@@ -85,6 +88,7 @@ export class IncidentService {
       status: 'open',
       source: 'driver',
       inspectionId: null,
+      stopsTrip,
       assistantUsed: input.assistantUsed,
       createdAt: now,
       updatedAt: now,
@@ -92,28 +96,27 @@ export class IncidentService {
     };
     const saved = await this.persist(incident);
 
-    if (input.tripId) {
-      const trip = await this.trips.getById(input.tripId);
-      const canStop = trip && TRIP_TRANSITIONS.reportIncident.from.includes(trip.status);
-      if (input.stopsTrip && canStop) {
-        await this.workflow.perform(input.tripId, 'reportIncident', {
-          note: incident.description,
-          reasonCode: incident.type,
-          relatedEntityId: incident.id,
-          locationNote: input.locationNote,
-        });
-      } else if (trip) {
-        await this.workflow.recordEvent(input.tripId, 'incidentReported', { note: incident.description, reasonCode: incident.type, relatedEntityId: incident.id }, location);
-      }
+    if (stopsTrip) {
+      await this.workflow.perform(trip.id, 'reportIncident', {
+        note: incident.description,
+        reasonCode: incident.type,
+        relatedEntityId: incident.id,
+        locationNote: input.locationNote,
+      });
+    } else if (trip) {
+      await this.workflow.recordEvent(trip.id, 'incidentReported', { note: incident.description, reasonCode: incident.type, relatedEntityId: incident.id }, location);
     }
     return saved;
   }
 
-  /** Safety-critical inspection failures always create an incident for the operations team. */
-  async createFromInspection(inspection: Inspection, failures: readonly InspectionItem[], describe: (items: readonly InspectionItem[]) => string): Promise<Incident> {
+  /**
+   * Safety-critical inspection failures always create an incident for the operations team, under
+   * the id the inspection already names. The photos stay with the inspection.
+   */
+  async createFromInspection(inspection: Inspection & { incidentId: string }, failures: readonly InspectionItem[], describe: (items: readonly InspectionItem[]) => string): Promise<Incident> {
     const now = this.clock.nowIso();
     const incident: Incident = {
-      id: newId('inc'),
+      id: inspection.incidentId,
       organizationId: inspection.organizationId,
       tripId: inspection.tripId,
       vehicleId: inspection.vehicleId,
@@ -124,7 +127,7 @@ export class IncidentService {
       immediateAction: '',
       occurredAt: inspection.submittedAt ?? now,
       location: { source: 'none' },
-      photos: failures.flatMap((item) => item.photos),
+      photos: [],
       status: 'open',
       source: 'inspection',
       inspectionId: inspection.id,

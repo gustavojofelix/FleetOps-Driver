@@ -16,7 +16,9 @@ Angular 21 (standalone, signals, zoneless) + Capacitor 8 for Android (iOS-ready)
 - **Trip steps are recorded**: accept or report unable to accept, vehicle ready, departure, delay, resume, arrival, delivery and completion with the final odometer. They work without coverage and are sent in order through `driver_apply_operation()`. Dispatch has the last word: a step that no longer fits the trip is refused, explained to the driver, and the trip is shown as dispatch has it.
 - **Expenses, fuel and receipts are recorded**, also without coverage. The office approves or rejects expenses in the web application; the driver sees the reason of a rejection, corrects the expense and submits it again. Fuel is not approved: it counts as soon as it arrives and only the office can change it. Drafts and unsent expenses, with their photos, survive a sign-out.
 - **Proof of delivery is recorded**, also without coverage: full, partial or failed, with receiver, signature, photos and place. The record goes first and each file after it, so the office sees what has arrived even on a weak signal. After a failed attempt dispatch is notified and the driver can record another one. Trips from the office carry no quantities, so a partial delivery is explained in words. When dispatch marks a trip as delivered first, the driver can still add the proof.
-- **Not recorded yet:** progress stop by stop, inspections, incidents, documents, notifications and GPS sharing. Their screens are closed by the `features` flags (`BACKEND_FEATURES` in [app-config.ts](src/app/core/config/app-config.ts)) until the backend has an endpoint for each (see [docs/supabase-migration.md](docs/supabase-migration.md)).
+- **Inspections are recorded**, also without coverage: every item of the checklist, odometer, notes and photos. A safety-critical failure raises an incident and holds the trip until a later inspection passes. The company can require a passed inspection before each departure (Settings, Operations, in the web application).
+- **Incidents are recorded**, also without coverage, with photos and place. Dispatch is notified when the report arrives, and the driver reads its answer in the app. If the vehicle cannot continue, the trip is stopped until the driver resumes it.
+- **Not recorded yet:** progress stop by stop, documents, notifications and GPS sharing. Their screens are closed by the `features` flags (`BACKEND_FEATURES` in [app-config.ts](src/app/core/config/app-config.ts)) until the backend has an endpoint for each (see [docs/supabase-migration.md](docs/supabase-migration.md)).
 
 The backend settings are in [src/environments/backend.ts](src/environments/backend.ts). `driverLoginDomain` must match `DRIVER_LOGIN_DOMAIN` of the `driver-access` edge function. The backend itself (migration `driver_access` and the edge function) lives in the web project and must be deployed before anyone can sign in.
 
@@ -55,7 +57,7 @@ Fixture dates are anchored to 2026-10-25. They are shifted by whole days when se
 
 ## Features
 
-Everything below is available in the demo build; the backend build shows the home screen, trips and profile.
+Everything below is available in the demo build; for the backend build see "what works today" above.
 
 - **Home: "My working day".** Current or next trip, progress, next stop, vehicle and trailer, alerts that need action, quick actions, emergency contact.
 - **Trips.** Active, upcoming and completed filters plus search. Trip details cover cargo and containers, stops timeline, instructions, required documents, inspection, expenses, delivery, GPS and the trip log.

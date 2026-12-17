@@ -241,7 +241,9 @@
       "noExpenses": "Sem despesas registadas nesta viagem.",
       "events": "Registo da viagem",
       "noEvents": "Ainda sem eventos registados.",
-      "refused": "Uma etapa não foi aceite"
+      "refused": "Uma etapa não foi aceite",
+      "documents": "Documentos",
+      "noDocuments": "O escritório não juntou documentos a esta viagem."
     },
     "trailerTypes": {
       "flatbed": "Plataforma",
@@ -817,7 +819,10 @@
       "cargoManifest": "Guia de transporte / manifesto",
       "deliveryNote": "Guia de entrega",
       "medicalCertificate": "Atestado médico",
-      "other": "Outro documento"
+      "other": "Outro documento",
+      "roadTax": "Imposto de circulação",
+      "waybill": "Guia de transporte",
+      "customsDeclaration": "Declaração aduaneira"
     },
     "status": {
       "valid": "Válido",
@@ -835,6 +840,14 @@
       "expired": "Expirou há {{days}} dia(s). Informe o seu gestor.",
       "expiringSoon": "Expira dentro de {{days}} dia(s).",
       "unknown": "Data de validade não registada. Verifique o documento original."
+    },
+    "file": {
+      "open": "Abrir",
+      "opening": "A abrir…",
+      "onPhone": "Neste telemóvel: abre sem ligação.",
+      "onServer": "Abra uma vez e fica guardado neste telemóvel.",
+      "notHere": "Não foi possível obter o ficheiro. Tente novamente com ligação.",
+      "noViewer": "Este telemóvel não tem uma aplicação para mostrar este ficheiro."
     }
   },
   "notifications": {
@@ -843,7 +856,7 @@
     "unread": "por ler",
     "unreadCount": "{{count}} por ler",
     "markAllRead": "Marcar todos como lidos",
-    "pushNote": "Os alertas são criados na aplicação. Ainda não estão disponíveis mensagens push da equipa de operações.",
+    "pushNote": "Os alertas são criados na aplicação. A demonstração não recebe mensagens push.",
     "types": {
       "tripAssigned": {
         "title": "Nova viagem atribuída",
@@ -870,8 +883,8 @@
         "body": "A sua despesa em {{supplier}} foi aprovada."
       },
       "deliveryEvidenceRequired": {
-        "title": "Mais provas de entrega necessárias",
-        "body": "O escritório pediu provas adicionais para a viagem {{reference}}."
+        "title": "Falta a prova de entrega",
+        "body": "O escritório precisa da prova de entrega da viagem {{reference}}."
       },
       "syncFailed": {
         "title": "Uma alteração não foi enviada",
@@ -880,7 +893,34 @@
       "incidentFollowUp": {
         "title": "Seguimento de incidente",
         "body": "As operações têm uma actualização sobre a sua comunicação ({{reference}})."
+      },
+      "tripUpdated": {
+        "title": "Viagem alterada",
+        "body": "Os dados da viagem {{reference}} mudaram. Veja a viatura, a rota, a carga e as instruções."
+      },
+      "tripCancelled": {
+        "title": "Viagem cancelada",
+        "body": "A viagem {{reference}} para {{destination}} foi cancelada."
+      },
+      "tripRemoved": {
+        "title": "A viagem já não é sua",
+        "body": "A viagem {{reference}} para {{destination}} saiu da sua lista."
+      },
+      "documentExpired": {
+        "title": "Documento expirado",
+        "body": "{{document}} expirou. Informe o seu gestor."
       }
+    },
+    "push": {
+      "title": "Mensagens neste telemóvel",
+      "channel": "Mensagens do escritório",
+      "hint": "Saiba de novas viagens e alterações mesmo com a aplicação fechada.",
+      "enable": "Activar",
+      "disable": "Desactivar",
+      "enabled": "Mensagens activadas.",
+      "on": "As novas viagens e as alterações chegam a este telemóvel mesmo com a aplicação fechada.",
+      "blocked": "As notificações desta aplicação estão bloqueadas. Permita-as nas definições do telemóvel e tente novamente.",
+      "unavailable": "Os alertas do escritório chegam com a aplicação aberta e com ligação."
     }
   },
   "profile": {

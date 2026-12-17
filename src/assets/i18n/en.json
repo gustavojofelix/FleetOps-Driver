@@ -241,7 +241,9 @@
       "noExpenses": "No expenses recorded for this trip.",
       "events": "Trip log",
       "noEvents": "No events recorded yet.",
-      "refused": "A step was not accepted"
+      "refused": "A step was not accepted",
+      "documents": "Documents",
+      "noDocuments": "The office has not added documents to this trip."
     },
     "trailerTypes": {
       "flatbed": "Flatbed",
@@ -817,7 +819,10 @@
       "cargoManifest": "Cargo manifest / waybill",
       "deliveryNote": "Delivery note",
       "medicalCertificate": "Medical certificate",
-      "other": "Other document"
+      "other": "Other document",
+      "roadTax": "Road tax",
+      "waybill": "Waybill",
+      "customsDeclaration": "Customs declaration"
     },
     "status": {
       "valid": "Valid",
@@ -835,6 +840,14 @@
       "expired": "Expired {{days}} day(s) ago. Inform your manager.",
       "expiringSoon": "Expires in {{days}} day(s).",
       "unknown": "Expiry date not recorded. Check the original document."
+    },
+    "file": {
+      "open": "Open",
+      "opening": "Opening…",
+      "onPhone": "On this phone: opens without a connection.",
+      "onServer": "Open it once and it stays on this phone.",
+      "notHere": "The file could not be fetched. Try again with a connection.",
+      "noViewer": "This phone has no app to show this file."
     }
   },
   "notifications": {
@@ -843,7 +856,7 @@
     "unread": "unread",
     "unreadCount": "{{count}} unread",
     "markAllRead": "Mark all as read",
-    "pushNote": "Alerts are created in the app. Push messages from the operations team are not available yet.",
+    "pushNote": "Alerts are created in the app. The demo does not receive push messages.",
     "types": {
       "tripAssigned": {
         "title": "New trip assigned",
@@ -870,8 +883,8 @@
         "body": "Your expense at {{supplier}} was approved."
       },
       "deliveryEvidenceRequired": {
-        "title": "More delivery evidence needed",
-        "body": "The office asked for additional evidence for {{reference}}."
+        "title": "Proof of delivery missing",
+        "body": "The office needs the proof of delivery for {{reference}}."
       },
       "syncFailed": {
         "title": "A change could not be sent",
@@ -880,7 +893,34 @@
       "incidentFollowUp": {
         "title": "Incident follow-up",
         "body": "Operations has an update about your report ({{reference}})."
+      },
+      "tripUpdated": {
+        "title": "Trip changed",
+        "body": "The details of {{reference}} changed. Check truck, route, cargo and instructions."
+      },
+      "tripCancelled": {
+        "title": "Trip cancelled",
+        "body": "{{reference}} to {{destination}} was cancelled."
+      },
+      "tripRemoved": {
+        "title": "Trip no longer yours",
+        "body": "{{reference}} to {{destination}} was taken off your list."
+      },
+      "documentExpired": {
+        "title": "Document expired",
+        "body": "{{document}} has expired. Tell your manager."
       }
+    },
+    "push": {
+      "title": "Messages on this phone",
+      "channel": "Messages from the office",
+      "hint": "Hear about new trips and changes even when the app is closed.",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "enabled": "Messages turned on.",
+      "on": "New trips and changes reach this phone even when the app is closed.",
+      "blocked": "Notifications for this app are blocked. Allow them in the phone settings, then try again.",
+      "unavailable": "Alerts from the office arrive while the app is open and connected."
     }
   },
   "profile": {

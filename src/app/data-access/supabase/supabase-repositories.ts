@@ -1,14 +1,22 @@
 import { inject, Injectable } from '@angular/core';
 import { APP_CONFIG } from '../../core/config/app-config';
+import { SessionStore } from '../../core/auth/session-store';
+import { AttachmentRef } from '../../core/models/attachment-ref';
+import { DocumentRecord } from '../../core/models/document-record';
 import { Driver } from '../../core/models/driver';
+import { AppNotification } from '../../core/models/notification';
 import { Organization } from '../../core/models/organization';
 import { Vehicle } from '../../core/models/vehicle';
+import { LocalDatabase } from '../../core/storage/local-database';
 import { MockDriverRepository } from '../mock/mock-driver.repository';
 import { MockExpenseRepository } from '../mock/mock-expense.repository';
 import { MockIncidentRepository } from '../mock/mock-incident.repository';
+import { MockNotificationRepository } from '../mock/mock-notification.repository';
 import { MockTripRepository } from '../mock/mock-trip.repository';
 import { MockVehicleRepository } from '../mock/mock-vehicle.repository';
 import { AuthOutcome, AuthRepository, PinChangeOutcome } from '../repositories/auth.repository';
+import { DocumentRepository } from '../repositories/document.repository';
+import { PushDeviceRepository } from '../repositories/push-device.repository';
 import { BackendError, DriverBackend } from './driver-backend';
 import { LiveData } from './live-data.service';
 import { isValidPin, loginAlias } from './login-alias';
@@ -132,5 +140,52 @@ export class SupabaseIncidentRepository extends MockIncidentRepository {
 
   override refresh(force = false): Promise<void> {
     return force ? this.data.reloadTrips() : this.data.refreshTrips();
+  }
+}
+
+/** The backend decides which documents concern the driver; all it sends are shown. */
+@Injectable()
+export class SupabaseDocumentRepository extends DocumentRepository {
+  private readonly data = inject(LiveData);
+  private readonly db = inject(LocalDatabase);
+  private readonly sessions = inject(SessionStore);
+
+  async listRelevant(): Promise<DocumentRecord[]> {
+    await this.data.refreshDocuments();
+    const organizationId = this.sessions.session()?.organizationId;
+    return (await this.db.getAll('documents')).filter((document) => document.organizationId === organizationId);
+  }
+
+  fileOf(documentId: string): Promise<AttachmentRef | null> {
+    return this.data.documentFile(documentId);
+  }
+}
+
+@Injectable()
+export class SupabaseNotificationRepository extends MockNotificationRepository {
+  private readonly data = inject(LiveData);
+
+  override async listMine(): Promise<AppNotification[]> {
+    await this.data.refreshNotifications();
+    return super.listMine();
+  }
+
+  override async markRead(ids: readonly string[], readAt: string): Promise<void> {
+    await super.markRead(ids, readAt);
+    // The screen does not wait for the office to know.
+    void this.data.notificationsRead(ids).catch(() => undefined);
+  }
+}
+
+@Injectable()
+export class SupabasePushDeviceRepository extends PushDeviceRepository {
+  private readonly backend = inject(DriverBackend);
+
+  register(token: string, language: 'pt' | 'en'): Promise<void> {
+    return this.backend.registerDevice(token, language);
+  }
+
+  unregister(token: string): Promise<void> {
+    return this.backend.unregisterDevice(token);
   }
 }

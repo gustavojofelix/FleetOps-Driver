@@ -8,6 +8,11 @@ export interface BackendEnvironment {
   supabaseAnonKey: string;
   /** Must match `DRIVER_LOGIN_DOMAIN` of the `driver-access` edge function. */
   driverLoginDomain: string;
+  /**
+   * Whether this build receives push messages. Only with `google-services.json` of the Firebase
+   * project in `android/app/`: without that file Android closes the app when it registers.
+   */
+  push: boolean;
 }
 
 /** Settings chosen at build time: see `fileReplacements` in angular.json. */

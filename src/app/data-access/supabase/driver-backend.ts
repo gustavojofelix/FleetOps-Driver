@@ -289,6 +289,35 @@ export interface RemoteRecordAnswer extends RemoteOperationAnswer {
   receivedFiles?: string[];
 }
 
+/** A document of the driver, of the truck or trailer they use, or of one of their trips. */
+export interface RemoteDocument {
+  id: string;
+  reference: string;
+  type: string;
+  title: string;
+  entityType: 'driver' | 'vehicle' | 'trailer' | 'trip';
+  entityId: string;
+  entityLabel: string | null;
+  issuer: string | null;
+  issueDate: string | null;
+  expiryDate: string | null;
+  fileName: string | null;
+  fileSizeKb: number | null;
+  updatedAt: string;
+}
+
+/** Something the office did that the driver should know. */
+export interface RemoteNotification {
+  id: string;
+  type: string;
+  params: Record<string, string>;
+  priority: 'low' | 'normal' | 'high';
+  entityType: 'trip' | 'expense' | 'incident' | 'document';
+  entityId: string;
+  createdAt: string;
+  readAt: string | null;
+}
+
 export type BackendFailure =
   /** No connection, a timeout, or the server is failing: what is on the device stays in use. */
   | 'unavailable'
@@ -333,6 +362,11 @@ export abstract class DriverBackend extends RemoteFiles {
   abstract submitInspection(inspection: RemoteInspectionSubmission): Promise<RemoteRecordAnswer>;
   /** Tells the office that photos of an incident or an inspection have arrived. */
   abstract confirmReportFiles(kind: RemoteReportKind, id: string): Promise<RemoteRecordAnswer>;
+  abstract documents(): Promise<RemoteDocument[]>;
+  abstract notifications(): Promise<RemoteNotification[]>;
+  abstract markNotificationsRead(ids: readonly string[]): Promise<void>;
+  abstract registerDevice(token: string, language: 'pt' | 'en'): Promise<void>;
+  abstract unregisterDevice(token: string): Promise<void>;
   /** Stores a file. One already stored under the same name counts as done. */
   abstract uploadFile(path: string, file: Blob): Promise<void>;
   /** Tells the office the receipt of an expense has arrived. */

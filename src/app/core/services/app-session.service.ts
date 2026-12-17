@@ -1,5 +1,6 @@
 import { effect, inject, Injectable, Injector, signal, untracked } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, firstValueFrom, take } from 'rxjs';
 import { FixtureSeeder } from '../../data-access/mock/fixture-seeder';
 import { PinChangeOutcome } from '../../data-access/repositories/auth.repository';
 import { SessionService, SignInResult } from '../auth/session.service';
@@ -11,10 +12,14 @@ import { TripLocationService } from '../gps/trip-location.service';
 import { AttachmentStore, DeviceAttachmentStore } from '../storage/attachment-store';
 import { SyncEngine } from '../sync/sync-engine.service';
 import { SyncQueueService } from '../sync/sync-queue.service';
+import { TranslationKey } from '../i18n/translation-key';
 import { ConnectivityService } from './connectivity.service';
 import { DriverContextService } from './driver-context.service';
-import { NotificationCenter } from './notification-center.service';
+import { NotificationCenter, notificationTarget } from './notification-center.service';
+import { PushData } from './push-platform';
+import { PushService } from './push.service';
 import { ReminderService } from './reminder.service';
+import { ToastService } from './toast.service';
 import { TripStore } from './trip-store.service';
 
 /** Dispatch changes trips while the app is open; this often is enough without draining a data plan. */
@@ -35,6 +40,8 @@ export class AppSessionService {
   private readonly incidents = inject(IncidentService);
   private readonly location = inject(TripLocationService);
   private readonly reminders = inject(ReminderService);
+  private readonly push = inject(PushService);
+  private readonly toast = inject(ToastService);
   private readonly seeder = inject(FixtureSeeder);
   private readonly attachments = inject(AttachmentStore);
   private readonly connectivity = inject(ConnectivityService);
@@ -88,9 +95,9 @@ export class AppSessionService {
   }
 
   /** Reads the driver's data again; a driver whose access was taken away is signed out. */
-  async refresh(): Promise<void> {
-    const due = Date.now() - this.refreshedAt >= REFRESH_EVERY_MS / 2;
-    if (this.refreshing || !due || document.visibilityState !== 'visible' || !this.sessions.isAuthenticated() || !this.connectivity.online()) {
+  async refresh(now = false): Promise<void> {
+    const due = now || (Date.now() - this.refreshedAt >= REFRESH_EVERY_MS / 2 && document.visibilityState === 'visible');
+    if (this.refreshing || !due || !this.sessions.isAuthenticated() || !this.connectivity.online()) {
       return;
     }
     this.refreshing = true;
@@ -101,8 +108,9 @@ export class AppSessionService {
         await this.router.navigateByUrl('/login');
         return;
       }
-      await Promise.all([this.trips.load(), this.expenses.load(), this.incidents.load()]);
+      await Promise.all([this.trips.load(), this.expenses.load(), this.incidents.load(), this.documents.load(), this.notifications.load()]);
       this.refreshedAt = Date.now();
+      void this.push.announce();
     } catch {
       // What is on the screen stays; the next refresh tries again.
     } finally {
@@ -112,6 +120,8 @@ export class AppSessionService {
 
   async signOut(): Promise<void> {
     await this.location.stopTracking();
+    // While there is still a login to say so with.
+    await this.push.stop().catch(() => undefined);
     await this.session.signOut();
     this.clearMemory();
   }
@@ -151,9 +161,40 @@ export class AppSessionService {
       this.refreshedAt = Date.now();
       void this.reminders.scheduleDocumentReminders(this.documents.documents()).catch(() => undefined);
       void this.sync.syncNow();
+      void this.push
+        .start({ received: (data) => void this.pushReceived(data), opened: (data) => void this.pushOpened(data) })
+        .catch(() => undefined);
     } catch {
       this.loadError.set(true);
     }
+  }
+
+  /** The app is open: what the message is about appears by itself, and a short note says so. */
+  private async pushReceived({ notificationId }: PushData): Promise<void> {
+    await this.refresh(true);
+    const notification = this.notifications.notifications().find((n) => n.id === notificationId);
+    if (notification) {
+      this.toast.show(notification.titleKey as TranslationKey, 'info');
+    }
+  }
+
+  private async pushOpened({ notificationId }: PushData): Promise<void> {
+    if (!this.sessions.isAuthenticated()) {
+      return;
+    }
+    const find = () => this.notifications.notifications().find((n) => n.id === notificationId);
+    if (!find()) {
+      await this.refresh(true);
+    }
+    if (!this.router.navigated) {
+      // The tap started the app: its first screen comes first, so that "back" leads there.
+      await firstValueFrom(this.router.events.pipe(filter((event) => event instanceof NavigationEnd), take(1)));
+    }
+    const notification = find();
+    if (notification) {
+      await this.notifications.markRead(notification.id);
+    }
+    await this.router.navigateByUrl((notification && notificationTarget(notification)) ?? '/notifications');
   }
 
   private clearMemory(): void {

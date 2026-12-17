@@ -76,8 +76,8 @@ export const BACKEND_FEATURES: FeatureFlags = {
   expenses: true,
   proofOfDelivery: true,
   incidents: true,
-  documents: false,
-  notifications: false,
+  documents: true,
+  notifications: true,
   locationSharing: false,
 };
 

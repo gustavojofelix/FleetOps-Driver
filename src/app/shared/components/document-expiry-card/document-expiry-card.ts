@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { DocumentView } from '../../../core/domain/document.service';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { DocumentService, DocumentView } from '../../../core/domain/document.service';
 import { TranslationKey } from '../../../core/i18n/translation-key';
 import { DocumentStatus } from '../../../core/models/document-record';
 import { DriverContextService } from '../../../core/services/driver-context.service';
+import { ToastService } from '../../../core/services/toast.service';
 import { AppIconName } from '../../icons';
 import { AppDatePipe } from '../../pipes/format.pipes';
 import { TranslatePipe } from '../../pipes/translate.pipe';
@@ -24,9 +25,12 @@ const STATUS_VIEW: Record<DocumentStatus, { tone: string; icon: AppIconName }> =
 })
 export class DocumentExpiryCard {
   private readonly context = inject(DriverContextService);
+  private readonly documents = inject(DocumentService);
+  private readonly toast = inject(ToastService);
 
   readonly view = input.required<DocumentView>();
   readonly compact = input(false);
+  protected readonly opening = signal(false);
 
   protected readonly typeKey = computed<TranslationKey>(() => `documents.types.${this.view().record.type}`);
   protected readonly statusKey = computed<TranslationKey>(() => `documents.status.${this.view().status}`);
@@ -34,6 +38,9 @@ export class DocumentExpiryCard {
   protected readonly presentation = computed(() => STATUS_VIEW[this.view().status]);
   protected readonly ownerLabel = computed(() => {
     const record = this.view().record;
+    if (record.ownerLabel) {
+      return record.ownerLabel;
+    }
     if (record.ownerType === 'vehicle') {
       return this.context.registrationOf(record.ownerId) ?? record.ownerId;
     }
@@ -42,4 +49,18 @@ export class DocumentExpiryCard {
     }
     return record.ownerId;
   });
+
+  protected async open(): Promise<void> {
+    this.opening.set(true);
+    try {
+      const result = await this.documents.open(this.view().record);
+      if (result !== 'opened') {
+        this.toast.show(`documents.file.${result}`, 'warning');
+      }
+    } catch {
+      this.toast.show('common.errors.actionFailed', 'danger');
+    } finally {
+      this.opening.set(false);
+    }
+  }
 }

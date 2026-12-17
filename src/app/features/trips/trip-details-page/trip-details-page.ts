@@ -23,6 +23,7 @@ import { SyncQueueService } from '../../../core/sync/sync-queue.service';
 import { DeliveryRepository } from '../../../data-access/repositories/delivery.repository';
 import { TripRepository } from '../../../data-access/repositories/trip.repository';
 import { VehicleRepository } from '../../../data-access/repositories/vehicle.repository';
+import { DocumentExpiryCard } from '../../../shared/components/document-expiry-card/document-expiry-card';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { GpsStatusCard } from '../../../shared/components/gps-status-card/gps-status-card';
 import { Icon } from '../../../shared/components/icon/icon';
@@ -84,6 +85,7 @@ const EVENT_ICONS: Partial<Record<TripEventType, AppIconName>> = {
     GpsStatusCard,
     PhotoAttachment,
     TripActionPanel,
+    DocumentExpiryCard,
     LoadingState,
     EmptyState,
     TranslatePipe,
@@ -192,6 +194,10 @@ export class TripDetailsPage {
   protected readonly documents = computed(() => {
     const trip = this.trip();
     return trip ? this.documentService.checkForTrip(trip) : [];
+  });
+  protected readonly tripDocuments = computed(() => {
+    const trip = this.trip();
+    return trip ? this.documentService.forTrip(trip) : [];
   });
   protected readonly pendingOps = computed(() => {
     const trip = this.trip();

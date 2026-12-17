@@ -25,6 +25,8 @@ export abstract class AttachmentStore {
 export abstract class RemoteFiles {
   /** A short-lived address for a stored file, or `null` without a connection. */
   abstract fileUrl(path: string): Promise<string | null>;
+  /** The stored file itself, or `null` when it cannot be read now. */
+  abstract downloadFile(path: string): Promise<Blob | null>;
 }
 
 /** The largest file the backend stores. */
@@ -143,6 +145,9 @@ export function extensionFor(mimeType: string): string {
   }
   if (mimeType === 'image/webp') {
     return 'webp';
+  }
+  if (mimeType === 'application/pdf') {
+    return 'pdf';
   }
   return 'jpg';
 }

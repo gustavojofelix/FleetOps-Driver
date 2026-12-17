@@ -13,7 +13,7 @@ export type ReminderPermissionOutcome = 'enabled' | 'disabled' | 'denied' | 'uns
 
 /**
  * Optional on-device reminders for expiring documents, scheduled with Local Notifications.
- * These are local reminders only — the app does not receive push messages from operations.
+ * They need no connection; messages from the office are another matter (`PushService`).
  */
 @Injectable({ providedIn: 'root' })
 export class ReminderService {
@@ -66,7 +66,7 @@ export class ReminderService {
         id: 7000 + index,
         title: this.i18n.t('reminders.documentTitle'),
         body: this.i18n.t('reminders.documentBody', {
-          document: this.i18n.translate(`documents.types.${document.type}`),
+          document: document.title || this.i18n.translate(`documents.types.${document.type}`),
           reference: document.reference,
         }),
         schedule: { at: new Date(remindAt), allowWhileIdle: true },

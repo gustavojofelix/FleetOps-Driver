@@ -34,8 +34,10 @@
         <span class="text-sm text-muted">{{ 'settings.reminders.documentsHint' | translate }}</span>
       </span>
     </label>
-    <p class="text-xs text-muted">{{ 'notifications.pushNote' | translate }}</p>
   </section>
+  }
+  @if (config.features.notifications) {
+    <app-push-card />
   }
 
   <!-- Assistive features -->

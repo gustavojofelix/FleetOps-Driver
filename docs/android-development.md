@@ -42,7 +42,7 @@ A **debug** APK was built successfully with this setup. No signed release build 
 | `INTERNET` | Future backend; Capacitor default |
 | `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | Foreground location for trip events and optional in-trip sharing |
 | `ACCESS_NETWORK_STATE` | Merged from `@capacitor/network` |
-| `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK` | Merged from `@capacitor/local-notifications` for optional document reminders |
+| `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK` | Merged from `@capacitor/local-notifications` and `@capacitor/push-notifications` for optional document reminders and push messages |
 
 Deliberately **not** requested:
 
@@ -74,6 +74,8 @@ Browser tests and a successful build do **not** prove native behaviour. Check th
 - [ ] Offline (airplane mode): actions are saved; sync resumes on reconnect and on app resume
 - [ ] IndexedDB persistence across app kill and restart, and under storage pressure
 - [ ] Local-notification permission (Android 13+) and reminder delivery
+- [ ] Push messages (with Firebase): turning them on, arrival with the app closed, opening the trip by tapping one, none after signing out
+- [ ] Documents: PDF and photo open in the phone's viewer, also in airplane mode after the first time
 - [ ] Safe areas on devices with a notch or punch-hole; gesture vs. 3-button navigation
 - [ ] Keyboard does not cover inputs or primary actions on small screens (360 dp)
 - [ ] Hardware back button: navigates back within the app and exits only from the first screen (handler in `AppBootstrap`)

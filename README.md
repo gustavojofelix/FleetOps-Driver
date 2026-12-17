@@ -18,9 +18,21 @@ Angular 21 (standalone, signals, zoneless) + Capacitor 8 for Android (iOS-ready)
 - **Proof of delivery is recorded**, also without coverage: full, partial or failed, with receiver, signature, photos and place. The record goes first and each file after it, so the office sees what has arrived even on a weak signal. After a failed attempt dispatch is notified and the driver can record another one. Trips from the office carry no quantities, so a partial delivery is explained in words. When dispatch marks a trip as delivered first, the driver can still add the proof.
 - **Inspections are recorded**, also without coverage: every item of the checklist, odometer, notes and photos. A safety-critical failure raises an incident and holds the trip until a later inspection passes. The company can require a passed inspection before each departure (Settings, Operations, in the web application).
 - **Incidents are recorded**, also without coverage, with photos and place. Dispatch is notified when the report arrives, and the driver reads its answer in the app. If the vehicle cannot continue, the trip is stopped until the driver resumes it.
-- **Not recorded yet:** progress stop by stop, documents, notifications and GPS sharing. Their screens are closed by the `features` flags (`BACKEND_FEATURES` in [app-config.ts](src/app/core/config/app-config.ts)) until the backend has an endpoint for each (see [docs/supabase-migration.md](docs/supabase-migration.md)).
+- **Documents are shown**: the driver's own, those of their truck and trailer, and those of their trips, with the dates and a warning before they expire. A file stays on the phone once it was opened, so it opens again without coverage; it is removed when the office replaces it or the driver signs out.
+- **Alerts come from the office**: a trip assigned, changed, cancelled or taken away, an expense approved or rejected, an answer to an incident, a missing proof of delivery, a document about to expire. They are read while the app is open. To get them with the app closed as well, see [Push messages](#push-messages).
+- **Not recorded yet:** progress stop by stop and GPS sharing. Their screens are closed by the `features` flags (`BACKEND_FEATURES` in [app-config.ts](src/app/core/config/app-config.ts)) until the backend has an endpoint for each (see [docs/supabase-migration.md](docs/supabase-migration.md)).
 
 The backend settings are in [src/environments/backend.ts](src/environments/backend.ts). `driverLoginDomain` must match `DRIVER_LOGIN_DOMAIN` of the `driver-access` edge function. The backend itself (migration `driver_access` and the edge function) lives in the web project and must be deployed before anyone can sign in.
+
+### Push messages
+
+Off in this repository (`push: false` in `backend.ts`), because they need a Firebase project:
+
+1. Put `google-services.json` of the Firebase project (Android app `mz.fleetops.driver`) in `android/app/`.
+2. Set `push: true` in [src/environments/backend.ts](src/environments/backend.ts). Without the file, Android closes the app as soon as it registers.
+3. Set up the server side: `docs/DEPLOYMENT.md` of the web project, "Push messages to drivers".
+
+The driver turns them on under Alerts or Settings. A push message only announces what is in the list of alerts, so nothing is lost when one does not arrive.
 
 > **Demo mode.** In the demo build, authentication, synchronisation and expense approval are simulated on the device and clearly labelled in the UI. None of this is production security.
 
@@ -123,8 +135,9 @@ Go to **Profile → Settings → Demo tools → Reset demo data**. A confirmatio
 
 ## Known limitations
 
-- The backend build records trip steps, expenses and fuel only. Where a trip is along its route is not known to the backend, so stops in between stay pending until the trip arrives.
-- In the demo build, authentication, sync and expense approval are **simulated locally**. There are no push notifications in either build.
+- Where a trip is along its route is not known to the backend, so stops in between stay pending until the trip arrives.
+- In the demo build, authentication, sync and expense approval are **simulated locally**. The demo has no push messages and no document files.
+- After signing out without a connection, the phone can still show a push message of that driver until it has coverage or someone signs in.
 - Location sharing is foreground only. Background tracking is intentionally not implemented.
 - Routes are shown as planned stops. There is no map, turn-by-turn navigation, live ETA or traffic data.
 - Fixture attachments (receipts and signatures "on server") are metadata only, with no image bytes.

@@ -5,6 +5,7 @@ import { LocaleFormatService } from '../i18n/locale-format.service';
 import { DocumentRecord, DocumentStatus } from '../models/document-record';
 import { Trip } from '../models/trip';
 import { Clock } from '../services/clock';
+import { FileOpener } from '../services/file-opener.service';
 import { daysUntil, documentStatus } from './document-status';
 
 export interface DocumentView {
@@ -20,10 +21,14 @@ export interface TripDocumentCheck {
   document: DocumentView | null;
 }
 
+/** `notHere`: not on this phone yet, and there is no connection to fetch it. */
+export type OpenDocumentResult = 'opened' | 'notHere' | 'noViewer';
+
 @Injectable({ providedIn: 'root' })
 export class DocumentService {
   private readonly repository = inject(DocumentRepository);
   private readonly clock = inject(Clock);
+  private readonly opener = inject(FileOpener);
   private readonly format = inject(LocaleFormatService);
   private readonly warningDays = inject(APP_CONFIG).documentExpiryWarningDays;
 
@@ -46,6 +51,28 @@ export class DocumentService {
   async load(): Promise<void> {
     this.documents.set(await this.repository.listRelevant());
     this.loaded.set(true);
+  }
+
+  /** Shows the file of a document. It stays on the phone, so the next time needs no connection. */
+  async open(document: DocumentRecord): Promise<OpenDocumentResult> {
+    const file = await this.repository.fileOf(document.id);
+    if (!file) {
+      return 'notHere';
+    }
+    this.documents.update((list) => list.map((d) => (d.id === document.id ? { ...d, localFile: file } : d)));
+    return (await this.opener.open(file)) ? 'opened' : 'noViewer';
+  }
+
+  /**
+   * What to have at hand on a trip: its own documents, and those of the truck and trailer that
+   * need attention.
+   */
+  forTrip(trip: Trip): DocumentView[] {
+    return this.views().filter(
+      ({ record, status }) =>
+        record.ownerId === trip.id ||
+        ((record.ownerId === trip.vehicleId || record.ownerId === trip.trailerId) && (status === 'expired' || status === 'expiringSoon')),
+    );
   }
 
   /**

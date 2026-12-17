@@ -1,6 +1,8 @@
 import { AttachmentKind, AttachmentRef } from '../../core/models/attachment-ref';
 import { DELIVERY_FAILURE_REASONS, DeliveryConfirmation, DeliveryFailureReason } from '../../core/models/delivery-confirmation';
+import { DocumentRecord, DocumentType } from '../../core/models/document-record';
 import { Driver } from '../../core/models/driver';
+import { EntityRef } from '../../core/models/entity-ref';
 import { EventLocation } from '../../core/models/event-location';
 import { Expense, EXPENSE_CATEGORIES, ExpenseCategory, ExpenseStatus } from '../../core/models/expense';
 import {
@@ -13,6 +15,7 @@ import {
 import { Inspection } from '../../core/models/inspection';
 import { InspectionCategory } from '../../core/models/inspection-item';
 import { CURRENCY_CODES, CurrencyCode } from '../../core/models/money';
+import { AppNotification, NotificationType } from '../../core/models/notification';
 import { Organization } from '../../core/models/organization';
 import { Trailer, TrailerType } from '../../core/models/trailer';
 import { Trip } from '../../core/models/trip';
@@ -24,6 +27,7 @@ import { toMajorUnits, toMinorUnits } from '../../shared/utils/money';
 import {
   RemoteDelivery,
   RemoteDeliverySubmission,
+  RemoteDocument,
   RemoteExpense,
   RemoteExpenseSubmission,
   RemoteIncident,
@@ -31,6 +35,7 @@ import {
   RemoteInspection,
   RemoteInspectionSubmission,
   RemoteLocation,
+  RemoteNotification,
   RemoteProfile,
   RemoteReportKind,
   RemoteTrailer,
@@ -700,5 +705,105 @@ export function toRemoteInspection(inspection: Inspection): RemoteInspectionSubm
     ),
     generalNotes: inspection.generalNotes,
     incidentId: inspection.incidentId && remoteId(inspection.incidentId, 'inc'),
+  };
+}
+
+const DOCUMENT_TYPE: Record<string, DocumentType> = {
+  driver_licence: 'drivingLicence',
+  vehicle_registration: 'vehicleRegistration',
+  insurance: 'insurance',
+  inspection: 'roadworthiness',
+  road_tax: 'roadTax',
+  cross_border_permit: 'crossBorderPermit',
+  waybill: 'waybill',
+  customs_declaration: 'customsDeclaration',
+  delivery_note: 'deliveryNote',
+  medical_certificate: 'medicalCertificate',
+};
+
+const FILE_TYPE: Record<string, string> = {
+  pdf: 'application/pdf',
+  png: 'image/png',
+  webp: 'image/webp',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+};
+
+export function mapDocument(
+  remote: RemoteDocument,
+  organizationId: string,
+  local: DocumentRecord | null,
+): DocumentRecord {
+  const path = remote.fileName && `${organizationId}/documents/${remote.id}/${remote.fileName}`;
+  const file: AttachmentRef | null = path
+    ? {
+        id: path,
+        kind: 'document',
+        mimeType: FILE_TYPE[path.split('.').pop()!.toLowerCase()] ?? 'application/octet-stream',
+        sizeBytes: (remote.fileSizeKb ?? 0) * 1024,
+        createdAt: remote.updatedAt,
+        storage: 'remote',
+        path,
+      }
+    : null;
+  // The copy on this phone is good until the office puts another file in its place.
+  const sameFile = file?.path === local?.file?.path && file?.sizeBytes === local?.file?.sizeBytes;
+  return {
+    id: remote.id,
+    organizationId,
+    type: DOCUMENT_TYPE[remote.type] ?? 'other',
+    ownerType: remote.entityType,
+    ownerId: remote.entityId,
+    ownerLabel: remote.entityLabel,
+    title: remote.title,
+    reference: remote.reference,
+    issuer: remote.issuer,
+    issuedOn: remote.issueDate,
+    expiresOn: remote.expiryDate,
+    updatedAt: remote.updatedAt,
+    file,
+    localFile: file && sameFile ? (local?.localFile ?? null) : null,
+  };
+}
+
+const NOTIFICATION_TYPES: readonly string[] = [
+  'tripAssigned',
+  'tripScheduleChanged',
+  'tripUpdated',
+  'tripCancelled',
+  'tripRemoved',
+  'deliveryEvidenceRequired',
+  'expenseApproved',
+  'expenseRejected',
+  'incidentFollowUp',
+  'documentExpiring',
+  'documentExpired',
+] satisfies NotificationType[];
+
+/** `null` for a kind this version of the app has no words for. */
+export function mapNotification(
+  remote: RemoteNotification,
+  owner: { driverId: string; organizationId: string },
+  local: AppNotification | null,
+): AppNotification | null {
+  if (!NOTIFICATION_TYPES.includes(remote.type)) {
+    return null;
+  }
+  const entityId = { expense: localExpenseId, incident: localIncidentId, trip: String, document: String }[
+    remote.entityType
+  ](remote.entityId);
+  return {
+    id: remote.id,
+    organizationId: owner.organizationId,
+    driverId: owner.driverId,
+    type: remote.type as NotificationType,
+    titleKey: `notifications.types.${remote.type}.title`,
+    bodyKey: `notifications.types.${remote.type}.body`,
+    params: remote.params,
+    createdAt: remote.createdAt,
+    // Read here without a connection: the server hears of it later.
+    readAt: remote.readAt ?? local?.readAt ?? null,
+    priority: remote.priority,
+    entity: { type: remote.entityType, id: entityId } satisfies EntityRef,
   };
 }

@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { SessionStore } from '../../core/auth/session-store';
+import { AttachmentRef } from '../../core/models/attachment-ref';
 import { EntityType } from '../../core/models/entity-ref';
 import { Expense } from '../../core/models/expense';
 import { SyncOperation } from '../../core/models/sync-operation';
@@ -17,10 +18,12 @@ import {
   localIncidentId,
   localInspectionId,
   mapDelivery,
+  mapDocument,
   mapDriver,
   mapExpense,
   mapIncident,
   mapInspection,
+  mapNotification,
   mapOrganization,
   mapTrailer,
   mapTrip,
@@ -29,6 +32,8 @@ import {
 
 /** A slow network must not keep a screen waiting: what is on the device is shown instead. */
 export const REQUEST_TIMEOUT_MS = 12_000;
+/** A scanned document over a slow network. */
+const DOWNLOAD_TIMEOUT_MS = 60_000;
 /** Screens ask for the same data several times while they load; one request serves them all. */
 const FRESH_FOR_MS = 5_000;
 
@@ -44,8 +49,9 @@ type TripRecordStore = keyof typeof TRIP_RECORDS;
 const DRIVER_RECORDS: readonly EntityType[] = ['expense', ...Object.values(TRIP_RECORDS)];
 
 /**
- * Reads the driver's profile, trips, deliveries, inspections, incidents and expenses from the backend into the local database, where the
- * repositories (and an offline phone) read them. Without a connection nothing changes and the
+ * Reads the driver's profile, trips, deliveries, inspections, incidents, expenses, documents and
+ * notifications from the backend into the local database, where the repositories (and an offline
+ * phone) read them. Without a connection nothing changes and the
  * last copy stays in use. A trip with steps the server has not received yet keeps the version of
  * this phone; once they are settled, the server's version replaces it. The same goes for a
  * record of the driver still to be sent, and for the driver's drafts.
@@ -62,9 +68,13 @@ export class LiveData {
   private profilePull: Promise<void> | null = null;
   private tripsPull: Promise<void> | null = null;
   private expensesPull: Promise<void> | null = null;
+  private documentsPull: Promise<void> | null = null;
+  private notificationsPull: Promise<void> | null = null;
   private profileAt = 0;
   private tripsAt = 0;
   private expensesAt = 0;
+  private documentsAt = 0;
+  private notificationsAt = 0;
 
   /** Brings the driver, the company and the assigned vehicle up to date, if a connection allows. */
   refreshProfile(): Promise<void> {
@@ -230,6 +240,86 @@ export class LiveData {
     return this.expensesPull;
   }
 
+  /** Brings the driver's documents up to date, if a connection allows. Their files only when opened. */
+  refreshDocuments(): Promise<void> {
+    if (this.isFresh(this.documentsAt)) {
+      return Promise.resolve();
+    }
+    this.documentsPull ??= this.pull(async () => {
+      const { organizationId } = this.sessions.require();
+      const remote = await withTimeout(this.backend.documents());
+      const known = new Map((await this.db.getAll('documents')).map((document) => [document.id, document]));
+      const documents = remote.map((document) => mapDocument(document, organizationId, known.get(document.id) ?? null));
+      await this.db.replaceAll('documents', documents);
+      const kept = new Set(documents.map(({ localFile }) => localFile?.id));
+      for (const { localFile } of known.values()) {
+        if (localFile && !kept.has(localFile.id)) {
+          await this.attachments.remove(localFile);
+        }
+      }
+      this.documentsAt = this.clock.now().getTime();
+    }).finally(() => (this.documentsPull = null));
+    return this.documentsPull;
+  }
+
+  /** The file of a document: the copy on this phone, or the company's, which then stays here. */
+  async documentFile(id: string): Promise<AttachmentRef | null> {
+    const document = await this.db.get('documents', id);
+    if (!document?.file?.path || document.localFile) {
+      return document?.localFile ?? null;
+    }
+    if (!this.connectivity.online()) {
+      return null;
+    }
+    const { path, mimeType } = document.file;
+    const blob = await withTimeout(this.backend.downloadFile(path), DOWNLOAD_TIMEOUT_MS).catch(() => null);
+    if (!blob) {
+      return null;
+    }
+    const localFile = await this.attachments.save(new Blob([blob], { type: mimeType }), 'document');
+    // The list may have been read again, or the driver signed out, while it was on its way.
+    const now = await this.db.get('documents', id);
+    if (now?.file?.path !== path) {
+      await this.attachments.remove(localFile);
+      return null;
+    }
+    await this.db.put('documents', { ...now, localFile });
+    return localFile;
+  }
+
+  /** Brings what the office has to tell up to date, and tells it what was read here meanwhile. */
+  refreshNotifications(): Promise<void> {
+    if (this.isFresh(this.notificationsAt)) {
+      return Promise.resolve();
+    }
+    this.notificationsPull ??= this.pull(async () => {
+      const owner = this.sessions.require();
+      const remote = await withTimeout(this.backend.notifications());
+      const local = new Map((await this.db.getAll('notifications')).map((notification) => [notification.id, notification]));
+      const notifications = remote.flatMap((item) => mapNotification(item, owner, local.get(item.id) ?? null) ?? []);
+      await this.db.replaceAll('notifications', [
+        // Made on this phone: a record that could not be sent.
+        ...[...local.values()].filter(({ id }) => isLocalNotification(id)),
+        ...notifications,
+      ]);
+      this.notificationsAt = this.clock.now().getTime();
+      const unread = new Set(remote.filter(({ readAt }) => !readAt).map(({ id }) => id));
+      await this.sendRead(notifications.filter(({ id, readAt }) => readAt && unread.has(id)).map(({ id }) => id));
+    }).finally(() => (this.notificationsPull = null));
+    return this.notificationsPull;
+  }
+
+  /** Read on this phone. Without a connection the next refresh tells the office. */
+  notificationsRead(ids: readonly string[]): Promise<void> {
+    return this.pull(() => this.sendRead(ids.filter((id) => !isLocalNotification(id))));
+  }
+
+  private async sendRead(ids: readonly string[]): Promise<void> {
+    if (ids.length) {
+      await withTimeout(this.backend.markNotificationsRead(ids));
+    }
+  }
+
   async storeProfile(profile: RemoteProfile): Promise<void> {
     const organizationId = profile.driver.organizationId;
     const organization = mapOrganization(profile);
@@ -290,6 +380,8 @@ export class LiveData {
     this.profileAt = 0;
     this.tripsAt = 0;
     this.expensesAt = 0;
+    this.documentsAt = 0;
+    this.notificationsAt = 0;
     await this.db.clear(stores);
   }
 
@@ -371,6 +463,10 @@ export function withTimeout<T>(request: Promise<T>, ms = REQUEST_TIMEOUT_MS): Pr
     timer = setTimeout(() => reject(new BackendError('unavailable')), ms);
   });
   return Promise.race([request, timeout]).finally(() => clearTimeout(timer));
+}
+
+function isLocalNotification(id: string): boolean {
+  return id.startsWith('ntf-');
 }
 
 function isUnsent(operation: SyncOperation): boolean {

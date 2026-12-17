@@ -76,4 +76,4 @@ Records hold only an `AttachmentRef`. Base64 is used only as the transport forma
 ## Known gaps before production
 
 - Writing a record and enqueueing its operation are two IndexedDB writes, not one transaction. A crash between them leaves a saved-but-unqueued record. A remote implementation should use a single transaction or a reconciliation pass.
-- Pull-sync covers the driver's profile, trips, deliveries, inspections, incidents and expenses; documents and notifications are missing. See [supabase-migration.md](supabase-migration.md).
+- Pull-sync reads each list whole; an incremental pull would save data. See [supabase-migration.md](supabase-migration.md).

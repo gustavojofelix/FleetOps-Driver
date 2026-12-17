@@ -1,3 +1,4 @@
+import { AttachmentRef } from './attachment-ref';
 import { IsoDate, IsoDateTime, TenantOwned } from './common';
 
 export const DOCUMENT_TYPES = [
@@ -5,8 +6,11 @@ export const DOCUMENT_TYPES = [
   'vehicleRegistration',
   'insurance',
   'roadworthiness',
+  'roadTax',
   'crossBorderPermit',
   'cargoManifest',
+  'waybill',
+  'customsDeclaration',
   'deliveryNote',
   'medicalCertificate',
   'other',
@@ -27,5 +31,13 @@ export interface DocumentRecord extends TenantOwned {
   issuer: string | null;
   issuedOn: IsoDate | null;
   expiresOn: IsoDate | null;
+  /** What the company called it. Without one the kind of document is the title. */
+  title?: string | null;
+  /** The plate or the trip it belongs to, when the backend says so. */
+  ownerLabel?: string | null;
+  /** The scanned document the company keeps. */
+  file?: AttachmentRef | null;
+  /** Its copy on this phone, from the first time the driver opened it. */
+  localFile?: AttachmentRef | null;
   updatedAt: IsoDateTime;
 }

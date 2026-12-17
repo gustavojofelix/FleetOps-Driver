@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { BACKEND_FEATURES } from '../../core/config/app-config';
+import { Router } from '@angular/router';
+import { APP_CONFIG, BACKEND_FEATURES } from '../../core/config/app-config';
+import { DocumentService } from '../../core/domain/document.service';
 import { DeliveryService, DeliverySubmission } from '../../core/domain/delivery.service';
 import { ExpenseDraftInput, ExpenseService } from '../../core/domain/expense.service';
 import { IncidentInput, IncidentService } from '../../core/domain/incident.service';
@@ -14,12 +16,20 @@ import { SessionStore } from '../../core/auth/session-store';
 import { AppSessionService } from '../../core/services/app-session.service';
 import { ConnectivityService } from '../../core/services/connectivity.service';
 import { DriverContextService } from '../../core/services/driver-context.service';
+import { FileOpener } from '../../core/services/file-opener.service';
+import { NotificationCenter } from '../../core/services/notification-center.service';
+import { PushPlatform } from '../../core/services/push-platform';
+import { PushService } from '../../core/services/push.service';
+import { TranslationService } from '../../core/i18n/translation.service';
+import { ToastService } from '../../core/services/toast.service';
 import { TripStore } from '../../core/services/trip-store.service';
 import { AttachmentStore } from '../../core/storage/attachment-store';
 import { LocalDatabase } from '../../core/storage/local-database';
+import { DocumentListPage } from '../../features/documents/document-list-page/document-list-page';
+import { NotificationListPage } from '../../features/notifications/notification-list-page/notification-list-page';
 import { DeliveryPage } from '../../features/delivery/delivery-page/delivery-page';
 import { ExpenseDetailPage } from '../../features/expenses/expense-detail-page/expense-detail-page';
-import { MemoryAttachmentStore } from '../../../testing/fakes';
+import { FakePushPlatform, MemoryAttachmentStore } from '../../../testing/fakes';
 import { fixedClock, provideTestEnvironment, useTranslations } from '../../../testing/test-providers';
 import { IncidentDetailPage } from '../../features/incidents/incident-detail-page/incident-detail-page';
 import { SyncCenterPage } from '../../features/sync/sync-center-page/sync-center-page';
@@ -31,6 +41,7 @@ import {
   DriverBackend,
   RemoteDelivery,
   RemoteDeliverySubmission,
+  RemoteDocument,
   RemoteExpense,
   RemoteExpenseAnswer,
   RemoteExpenseSubmission,
@@ -38,6 +49,7 @@ import {
   RemoteIncidentSubmission,
   RemoteInspection,
   RemoteInspectionSubmission,
+  RemoteNotification,
   RemoteOperation,
   RemoteOperationAnswer,
   RemoteProfile,
@@ -47,7 +59,7 @@ import {
   RemoteVehicle,
 } from './driver-backend';
 import { isValidPin, loginAlias, loginPhone } from './login-alias';
-import { mapExpense, mapTrip, mapTripStatus } from './remote-mapping';
+import { mapDocument, mapExpense, mapNotification, mapTrip, mapTripStatus } from './remote-mapping';
 import { isAlreadyStored, rpcFailure } from './supabase-driver-backend';
 
 const DOMAIN = 'drivers.fleetops.app';
@@ -353,6 +365,45 @@ class FakeBackend extends DriverBackend {
     return { result: 'accepted', receivedFiles: report.receivedFiles };
   }
 
+  documentsAnswer: RemoteDocument[] = [];
+  inbox: RemoteNotification[] = [];
+  readonly markedRead: string[][] = [];
+  readonly devices = new Map<string, string>();
+  downloads = 0;
+  /** Runs while a file is on its way. */
+  duringDownload: () => Promise<void> = async () => undefined;
+
+  async documents(): Promise<RemoteDocument[]> {
+    return this.documentsAnswer.map((document) => ({ ...document }));
+  }
+
+  async downloadFile(path: string): Promise<Blob | null> {
+    this.downloads += 1;
+    await this.duringDownload();
+    return this.files.get(path) ?? null;
+  }
+
+  async notifications(): Promise<RemoteNotification[]> {
+    return this.inbox.map((notification) => ({ ...notification }));
+  }
+
+  async markNotificationsRead(ids: readonly string[]): Promise<void> {
+    this.markedRead.push([...ids]);
+    this.inbox = this.inbox.map((item) => (ids.includes(item.id) ? { ...item, readAt: item.createdAt } : item));
+  }
+
+  async registerDevice(token: string, language: 'pt' | 'en'): Promise<void> {
+    answer(this.profileAnswer);
+    this.devices.set(token, language);
+  }
+
+  async unregisterDevice(token: string): Promise<void> {
+    if (!this.signedIn) {
+      throw new BackendError('loginExpired');
+    }
+    this.devices.delete(token);
+  }
+
   async fileUrl(path: string): Promise<string | null> {
     return this.files.has(path) ? `https://files.test/${path}` : null;
   }
@@ -563,6 +614,70 @@ describe('expenses of the backend', () => {
   });
 });
 
+function remoteDocument(patch: Partial<RemoteDocument> = {}): RemoteDocument {
+  return {
+    id: 'doc-1',
+    reference: 'DOC-0001',
+    type: 'insurance',
+    title: 'Seguro AAA-123-MC',
+    entityType: 'vehicle',
+    entityId: 'veh-1',
+    entityLabel: 'AAA-123-MC',
+    issuer: 'EMOSE',
+    issueDate: '2026-01-01',
+    expiryDate: '2026-11-05',
+    fileName: 'seguro.pdf',
+    fileSizeKb: 200,
+    updatedAt: '2026-10-01T09:00:00+02:00',
+    ...patch,
+  };
+}
+
+function remoteNotification(patch: Partial<RemoteNotification> = {}): RemoteNotification {
+  return {
+    id: 'n-1',
+    type: 'tripScheduleChanged',
+    params: { reference: 'TR-0001', destination: 'Mutare' },
+    priority: 'high',
+    entityType: 'trip',
+    entityId: 'trip-1',
+    createdAt: '2026-10-25T11:00:00+02:00',
+    readAt: null,
+    ...patch,
+  };
+}
+
+describe('documents and notifications of the backend', () => {
+  it('shows documents in the terms of the app and keeps the copy of the same file', () => {
+    const first = mapDocument(remoteDocument(), 'org-1', null);
+    expect(first).toMatchObject({
+      type: 'insurance',
+      ownerType: 'vehicle',
+      ownerLabel: 'AAA-123-MC',
+      file: { storage: 'remote', path: 'org-1/documents/doc-1/seguro.pdf', mimeType: 'application/pdf' },
+      localFile: null,
+    });
+    expect(mapDocument(remoteDocument({ type: 'road_tax' }), 'org-1', null).type).toBe('roadTax');
+    expect(mapDocument(remoteDocument({ type: 'something_new', fileName: null }), 'org-1', null)).toMatchObject({ type: 'other', file: null });
+
+    const opened = { ...first, localFile: { ...first.file!, storage: 'indexeddb' as const, path: null } };
+    expect(mapDocument(remoteDocument({ title: 'Seguro 2026' }), 'org-1', opened).localFile).toBe(opened.localFile);
+    expect(mapDocument(remoteDocument({ fileName: 'novo.pdf' }), 'org-1', opened).localFile).toBeNull();
+    expect(mapDocument(remoteDocument({ fileSizeKb: 90 }), 'org-1', opened).localFile).toBeNull();
+  });
+
+  it('points a notification at the record on this phone', () => {
+    const owner = { driverId: 'drv-1', organizationId: 'org-1' };
+    expect(mapNotification(remoteNotification(), owner, null)).toMatchObject({
+      titleKey: 'notifications.types.tripScheduleChanged.title',
+      entity: { type: 'trip', id: 'trip-1' },
+    });
+    expect(mapNotification(remoteNotification({ type: 'expenseApproved', entityType: 'expense', entityId: 'e1' }), owner, null)?.entity?.id).toBe('exp-e1');
+    expect(mapNotification(remoteNotification({ type: 'incidentFollowUp', entityType: 'incident', entityId: 'i1' }), owner, null)?.entity?.id).toBe('inc-i1');
+    expect(mapNotification(remoteNotification({ type: 'something_new' }), owner, null)).toBeNull();
+  });
+});
+
 /** What the driver fills in at the destination; the signature is not a stored file. */
 function proof(patch: Partial<DeliverySubmission> = {}): DeliverySubmission {
   const signature = {
@@ -602,6 +717,7 @@ describe('driver app on the backend', () => {
             supabaseUrl: 'http://backend.test',
             supabaseAnonKey: 'anon',
             driverLoginDomain: DOMAIN,
+            push: true,
           },
         }),
         provideSupabaseDataAccess(),
@@ -609,6 +725,237 @@ describe('driver app on the backend', () => {
       ],
     });
     backend = TestBed.inject(DriverBackend) as FakeBackend;
+  });
+
+  describe('documents', () => {
+    const FILE = 'org-1/documents/doc-1/seguro.pdf';
+    const stored = () => (TestBed.inject(AttachmentStore) as MemoryAttachmentStore).files;
+    const documents = () => TestBed.inject(DocumentService);
+    let shown: string[];
+    beforeEach(() => {
+      shown = [];
+      vi.spyOn(TestBed.inject(FileOpener), 'open').mockImplementation(async (file) => {
+        shown.push(file.mimeType);
+        return true;
+      });
+      backend.documentsAnswer = [remoteDocument()];
+      backend.files.set(FILE, new Blob(['pdf']));
+    });
+    const reload = async () => {
+      fixedClock().advance(60_000);
+      await documents().load();
+    };
+
+    it('open with a connection once, and without one afterwards', async () => {
+      await signIn();
+      const connectivity = TestBed.inject(ConnectivityService);
+      const [document] = documents().documents();
+      vi.spyOn(connectivity, 'online').mockReturnValue(false);
+      expect(await documents().open(document)).toBe('notHere');
+      vi.mocked(connectivity.online).mockReturnValue(true);
+      expect(await documents().open(document)).toBe('opened');
+      vi.mocked(connectivity.online).mockReturnValue(false);
+      await reload();
+      expect(await documents().open(documents().documents()[0])).toBe('opened');
+      expect(shown).toEqual(['application/pdf', 'application/pdf']);
+      expect(backend.downloads).toBe(1);
+    });
+
+    it('leave the phone when the office replaces them, takes them away, or the driver signs out', async () => {
+      await signIn();
+      await documents().open(documents().documents()[0]);
+      expect(stored().size).toBe(1);
+      backend.documentsAnswer = [remoteDocument({ fileName: 'novo.pdf' })];
+      await reload();
+      expect(stored().size).toBe(0);
+      expect(await documents().open(documents().documents()[0])).toBe('notHere');
+
+      backend.files.set('org-1/documents/doc-1/novo.pdf', new Blob(['pdf']));
+      await documents().open(documents().documents()[0]);
+      expect(stored().size).toBe(1);
+      await TestBed.inject(AppSessionService).signOut();
+      expect(stored().size).toBe(0);
+      expect(await TestBed.inject(LocalDatabase).getAll('documents')).toEqual([]);
+    });
+
+    it('do not stay when the driver signs out while one is on its way', async () => {
+      await signIn();
+      const [document] = documents().documents();
+      backend.duringDownload = () => TestBed.inject(AppSessionService).signOut();
+      expect(await documents().open(document)).toBe('notHere');
+      expect(stored().size).toBe(0);
+    });
+
+    it('are shown with their truck, and with the trip they belong to', async () => {
+      useTranslations('en');
+      backend.documentsAnswer = [
+        remoteDocument(),
+        remoteDocument({ id: 'doc-2', type: 'waybill', title: 'Guia TR-0001', entityType: 'trip', entityId: 'trip-1', entityLabel: 'TR-0001', expiryDate: null }),
+        remoteDocument({ id: 'doc-3', title: 'Seguro de outro camião', entityId: 'veh-2', entityLabel: 'BBB-1', expiryDate: '2027-11-05' }),
+      ];
+      await signIn();
+      const page = TestBed.createComponent(DocumentListPage);
+      await page.whenStable();
+      page.detectChanges();
+      const text = page.nativeElement.textContent;
+      expect(text).toContain('Seguro AAA-123-MC');
+      expect(text).toContain('Waybill');
+      expect(page.nativeElement.querySelectorAll('.doc__file button')).toHaveLength(3);
+
+      const trip = TestBed.createComponent(TripDetailsPage);
+      trip.componentRef.setInput('tripId', 'trip-1');
+      await vi.waitFor(() => {
+        trip.detectChanges();
+        expect(trip.nativeElement.textContent).toContain('Guia TR-0001');
+      });
+      // The truck's insurance is about to expire; another truck's is not this trip's business.
+      expect(trip.nativeElement.textContent).toContain('Seguro AAA-123-MC');
+      expect(trip.nativeElement.textContent).not.toContain('Seguro de outro camião');
+    });
+  });
+
+  describe('notifications', () => {
+    const center = () => TestBed.inject(NotificationCenter);
+    const reload = async () => {
+      fixedClock().advance(60_000);
+      await center().load();
+    };
+
+    it('come from the office, next to what could not be sent from here', async () => {
+      backend.inbox = [remoteNotification(), remoteNotification({ id: 'n-2', type: 'something_new' })];
+      await signIn();
+      expect(center().notifications().map((n) => n.id)).toEqual(['n-1']);
+      await center().add('syncFailed', {}, null, 'high', 'ntf-sync-1');
+      backend.inbox = [remoteNotification({ id: 'n-3', type: 'tripCancelled' })];
+      await reload();
+      expect(center().notifications().map((n) => n.id).sort()).toEqual(['n-3', 'ntf-sync-1']);
+      await center().markAllRead();
+      expect(center().unreadCount()).toBe(0);
+      await vi.waitFor(() => expect(backend.markedRead).toEqual([['n-3']]));
+    });
+
+    it('read without a connection stay read, and the office hears of it later', async () => {
+      backend.inbox = [remoteNotification()];
+      await signIn();
+      const connectivity = TestBed.inject(ConnectivityService);
+      vi.spyOn(connectivity, 'online').mockReturnValue(false);
+      await center().markRead('n-1');
+      expect(backend.markedRead).toEqual([]);
+      vi.mocked(connectivity.online).mockReturnValue(true);
+      await reload();
+      expect(center().unreadCount()).toBe(0);
+      expect(backend.markedRead).toEqual([['n-1']]);
+      await reload();
+      expect(backend.markedRead).toHaveLength(1);
+    });
+
+    it('open the trip they are about', async () => {
+      useTranslations('en');
+      backend.inbox = [remoteNotification(), remoteNotification({ id: 'n-2', type: 'tripRemoved' })];
+      await signIn();
+      const page = TestBed.createComponent(NotificationListPage);
+      page.detectChanges();
+      expect(page.nativeElement.textContent).toContain('Times for TR-0001 changed');
+      expect(page.nativeElement.textContent).toContain('Trip no longer yours');
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+      for (const row of page.nativeElement.querySelectorAll('.notification')) {
+        row.click();
+        await page.whenStable();
+      }
+      await vi.waitFor(() => expect(navigate.mock.calls.map(([url]) => url).sort()).toEqual(['/trips', '/trips/trip-1']));
+    });
+  });
+
+  describe('push messages', () => {
+    const phone = () => TestBed.inject(PushPlatform) as FakePushPlatform;
+    const push = () => TestBed.inject(PushService);
+    beforeEach(() => {
+      phone().available = true;
+      useTranslations('pt-MZ');
+    });
+
+    it('wait for the driver to allow them', async () => {
+      await signIn();
+      await vi.waitFor(() => expect(push().state()).toBe('off'));
+      expect(phone().calls).toEqual(['listen']);
+
+      expect(await push().enable()).toBe(true);
+      expect(phone().calls).toEqual(['listen', 'ask', 'channel:Mensagens do escritório', 'register']);
+      await vi.waitFor(() => expect(backend.devices).toEqual(new Map([['token-1', 'pt']])));
+
+      await push().disable();
+      expect(backend.devices.size).toBe(0);
+      expect(push().state()).toBe('off');
+    });
+
+    it('say where to allow them after a refusal', async () => {
+      await signIn();
+      await vi.waitFor(() => expect(push().state()).toBe('off'));
+      phone().answer = 'denied';
+      expect(await push().enable()).toBe(false);
+      expect(push().state()).toBe('blocked');
+      expect(phone().calls).not.toContain('register');
+    });
+
+    it('follow the language, and are announced again when the server did not answer', async () => {
+      phone().current = 'granted';
+      await signIn();
+      await vi.waitFor(() => expect(backend.devices.get('token-1')).toBe('pt'));
+      TestBed.inject(TranslationService).language.set('en');
+      TestBed.tick();
+      await vi.waitFor(() => expect(backend.devices.get('token-1')).toBe('en'));
+
+      backend.profileAnswer = new BackendError('unavailable');
+      phone().events!.token('token-2');
+      await Promise.resolve();
+      expect(backend.devices.has('token-2')).toBe(false);
+      backend.profileAnswer = PROFILE;
+      await push().announce();
+      expect(backend.devices.get('token-2')).toBe('en');
+    });
+
+    it('end with the login, while the server can still be told', async () => {
+      phone().current = 'granted';
+      await signIn();
+      await vi.waitFor(() => expect(backend.devices.size).toBe(1));
+      await TestBed.inject(AppSessionService).signOut();
+      expect(backend.devices.size).toBe(0);
+      expect(phone().calls.at(-1)).toBe('unregister');
+      await phone().events!.opened({ notificationId: 'n-1' });
+      expect(push().state()).toBe('unavailable');
+    });
+
+    it('bring what they are about, and open it when tapped', async () => {
+      phone().current = 'granted';
+      backend.tripsAnswer = [];
+      await signIn();
+      await vi.waitFor(() => expect(push().state()).toBe('on'));
+      const router = TestBed.inject(Router);
+      await router.navigateByUrl('/');
+      const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+      const toast = vi.spyOn(TestBed.inject(ToastService), 'show');
+
+      backend.tripsAnswer = [remoteTrip()];
+      backend.inbox = [remoteNotification({ type: 'tripAssigned' })];
+      fixedClock().advance(60_000);
+      phone().events!.received({ notificationId: 'n-1' });
+      await vi.waitFor(() => expect(toast).toHaveBeenCalledWith('notifications.types.tripAssigned.title', 'info'));
+      expect(TestBed.inject(TripStore).byId('trip-1')).toBeTruthy();
+
+      phone().events!.opened({ notificationId: 'n-1' });
+      await vi.waitFor(() => expect(navigate).toHaveBeenLastCalledWith('/trips/trip-1'));
+      expect(TestBed.inject(NotificationCenter).unreadCount()).toBe(0);
+      phone().events!.opened({ notificationId: 'gone' });
+      await vi.waitFor(() => expect(navigate).toHaveBeenLastCalledWith('/notifications'));
+    });
+
+    it('do nothing in a build without Firebase', async () => {
+      TestBed.inject(APP_CONFIG).backend!.push = false;
+      phone().current = 'granted';
+      await signIn();
+      expect(phone().calls).toEqual([]);
+      expect(push().state()).toBe('unavailable');
+    });
   });
 
   const signIn = (phone = '84 123 4567', pin = '493027') =>

@@ -10,11 +10,12 @@ import { TranslationService } from '../app/core/i18n/translation.service';
 import { AppSessionService } from '../app/core/services/app-session.service';
 import { Clock } from '../app/core/services/clock';
 import { DemoSettingsService } from '../app/core/services/demo-settings.service';
+import { PushPlatform } from '../app/core/services/push-platform';
 import { AttachmentStore } from '../app/core/storage/attachment-store';
 import { KeyValueStore, MemoryKeyValueStore } from '../app/core/storage/key-value-store';
 import { FixtureSeeder } from '../app/data-access/mock/fixture-seeder';
 import { provideMockDataAccess } from '../app/data-access/providers';
-import { FakeLocationService, FixedClock, MemoryAttachmentStore } from './fakes';
+import { FakeLocationService, FakePushPlatform, FixedClock, MemoryAttachmentStore } from './fakes';
 
 export const TEST_CONFIG: AppConfig = {
   ...DEFAULT_APP_CONFIG,
@@ -35,6 +36,7 @@ export function provideTestEnvironment(config: Partial<AppConfig> = {}, routes: 
       { provide: KeyValueStore, useClass: MemoryKeyValueStore },
       { provide: AttachmentStore, useClass: MemoryAttachmentStore },
       { provide: LocationService, useClass: FakeLocationService },
+      { provide: PushPlatform, useClass: FakePushPlatform },
       { provide: Clock, useClass: FixedClock },
       { provide: APP_CONFIG, useValue: { ...TEST_CONFIG, ...config } },
     ]),

@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { APP_CONFIG } from '../../core/config/app-config';
@@ -8,6 +9,7 @@ import {
   DriverBackend,
   RemoteDelivery,
   RemoteDeliverySubmission,
+  RemoteDocument,
   RemoteExpense,
   RemoteExpenseAnswer,
   RemoteExpenseSubmission,
@@ -15,6 +17,7 @@ import {
   RemoteIncidentSubmission,
   RemoteInspection,
   RemoteInspectionSubmission,
+  RemoteNotification,
   RemoteOperation,
   RemoteOperationAnswer,
   RemoteProfile,
@@ -146,6 +149,30 @@ export class SupabaseDriverBackend extends DriverBackend {
     return this.rpc<RemoteRecordAnswer>('driver_confirm_report_files', { p_kind: kind, p_id: id });
   }
 
+  async documents(): Promise<RemoteDocument[]> {
+    return (await this.rpc<RemoteDocument[] | null>('driver_documents')) ?? [];
+  }
+
+  async notifications(): Promise<RemoteNotification[]> {
+    return (await this.rpc<RemoteNotification[] | null>('driver_inbox')) ?? [];
+  }
+
+  markNotificationsRead(ids: readonly string[]): Promise<void> {
+    return this.rpc<void>('driver_mark_notifications_read', { p_ids: ids });
+  }
+
+  registerDevice(token: string, language: 'pt' | 'en'): Promise<void> {
+    return this.rpc<void>('driver_register_device', {
+      p_token: token,
+      p_platform: Capacitor.getPlatform(),
+      p_language: language,
+    });
+  }
+
+  unregisterDevice(token: string): Promise<void> {
+    return this.rpc<void>('driver_unregister_device', { p_token: token });
+  }
+
   async uploadFile(path: string, file: Blob): Promise<void> {
     const client = await this.client();
     const { error } = await client.storage
@@ -163,6 +190,15 @@ export class SupabaseDriverBackend extends DriverBackend {
       const client = await this.client();
       const { data } = await client.storage.from(BUCKET).createSignedUrl(path, FILE_URL_SECONDS);
       return data?.signedUrl ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  async downloadFile(path: string): Promise<Blob | null> {
+    try {
+      const client = await this.client();
+      return (await client.storage.from(BUCKET).download(path)).data;
     } catch {
       return null;
     }

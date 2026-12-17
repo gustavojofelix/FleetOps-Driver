@@ -1,6 +1,6 @@
 import { IsoDateTime } from './common';
 
-export type AttachmentKind = 'photo' | 'receipt' | 'signature';
+export type AttachmentKind = 'photo' | 'receipt' | 'signature' | 'document';
 
 /**
  * Reference to a binary file stored on the device. Records hold this small

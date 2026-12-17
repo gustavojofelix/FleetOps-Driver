@@ -4,8 +4,12 @@ import { EntityRef } from './entity-ref';
 export type NotificationType =
   | 'tripAssigned'
   | 'tripScheduleChanged'
+  | 'tripUpdated'
+  | 'tripCancelled'
+  | 'tripRemoved'
   | 'inspectionRequired'
   | 'documentExpiring'
+  | 'documentExpired'
   | 'expenseRejected'
   | 'expenseApproved'
   | 'deliveryEvidenceRequired'

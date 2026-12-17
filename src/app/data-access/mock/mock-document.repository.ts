@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { SessionStore } from '../../core/auth/session-store';
+import { AttachmentRef } from '../../core/models/attachment-ref';
 import { DocumentRecord } from '../../core/models/document-record';
 import { LocalDatabase } from '../../core/storage/local-database';
 import { DocumentRepository } from '../repositories/document.repository';
@@ -27,5 +28,10 @@ export class MockDocumentRepository extends DocumentRepository {
           return true;
       }
     });
+  }
+
+  /** The demo has the dates of documents, not the documents. */
+  async fileOf(): Promise<AttachmentRef | null> {
+    return null;
   }
 }

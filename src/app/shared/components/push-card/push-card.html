@@ -1,0 +1,21 @@
+@if (state() === 'unavailable') {
+  <p class="text-xs text-muted">{{ (demo ? 'notifications.pushNote' : 'notifications.push.unavailable') | translate }}</p>
+} @else {
+  <section class="card stack" aria-labelledby="push-title">
+    <h2 id="push-title" class="card__title row"><app-icon name="bellRing" [size]="18" /> {{ 'notifications.push.title' | translate }}</h2>
+    @switch (state()) {
+      @case ('on') {
+        <p class="text-sm text-muted">{{ 'notifications.push.on' | translate }}</p>
+      }
+      @case ('blocked') {
+        <p class="text-sm text-muted">{{ 'notifications.push.blocked' | translate }}</p>
+      }
+      @default {
+        <p class="text-sm text-muted">{{ 'notifications.push.hint' | translate }}</p>
+      }
+    }
+    <button type="button" class="btn btn--sm" [class.btn--primary]="state() === 'off'" [class.btn--ghost]="state() !== 'off'" [disabled]="busy()" (click)="toggle()">
+      {{ (state() === 'on' ? 'notifications.push.disable' : state() === 'blocked' ? 'common.actions.retry' : 'notifications.push.enable') | translate }}
+    </button>
+  </section>
+}

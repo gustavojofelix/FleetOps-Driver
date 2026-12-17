@@ -146,9 +146,10 @@
     @if (features.documents) {
     <section class="card">
       <div class="row row--between">
-        <h3 class="card__title">{{ 'trips.details.requiredDocuments' | translate }}</h3>
+        <h3 class="card__title">{{ (documents().length ? 'trips.details.requiredDocuments' : 'trips.details.documents') | translate }}</h3>
         <a class="btn btn--ghost btn--sm" routerLink="/documents">{{ 'common.actions.viewAll' | translate }}</a>
       </div>
+      @if (documents().length) {
       <ul class="list">
         @for (check of documents(); track check.type) {
           <li class="row row--between doc-row">
@@ -163,6 +164,15 @@
           </li>
         }
       </ul>
+      } @else {
+      <div class="stack">
+        @for (view of tripDocuments(); track view.record.id) {
+          <app-document-expiry-card [view]="view" [compact]="true" />
+        } @empty {
+          <p class="text-sm text-muted">{{ 'trips.details.noDocuments' | translate }}</p>
+        }
+      </div>
+      }
       <p class="text-xs text-muted">{{ 'documents.disclaimer' | translate }}</p>
     </section>
     }

@@ -1,7 +1,7 @@
 import { DocumentRecord, DocumentStatus, DocumentType } from '../models/document-record';
 
 /** Document types that normally carry no expiry date. */
-const NON_EXPIRING: ReadonlySet<DocumentType> = new Set(['vehicleRegistration', 'cargoManifest', 'deliveryNote']);
+const NON_EXPIRING: ReadonlySet<DocumentType> = new Set(['vehicleRegistration', 'cargoManifest', 'waybill', 'customsDeclaration', 'deliveryNote']);
 
 const DAY_MS = 86_400_000;
 

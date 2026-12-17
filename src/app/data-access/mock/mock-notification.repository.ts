@@ -22,10 +22,12 @@ export class MockNotificationRepository extends NotificationRepository {
     await this.notifications.insert(notification);
   }
 
-  async markRead(id: string, readAt: string): Promise<void> {
-    const notification = await this.notifications.get(id);
-    if (notification && !notification.readAt) {
-      await this.notifications.insert({ ...notification, readAt });
+  async markRead(ids: readonly string[], readAt: string): Promise<void> {
+    for (const id of ids) {
+      const notification = await this.notifications.get(id);
+      if (notification && !notification.readAt) {
+        await this.notifications.insert({ ...notification, readAt });
+      }
     }
   }
 }

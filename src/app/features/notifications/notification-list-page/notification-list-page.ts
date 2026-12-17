@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AppNotification, NotificationType } from '../../../core/models/notification';
-import { NotificationCenter } from '../../../core/services/notification-center.service';
+import { NotificationCenter, notificationTarget } from '../../../core/services/notification-center.service';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { Icon } from '../../../shared/components/icon/icon';
+import { PushCard } from '../../../shared/components/push-card/push-card';
 import { AppIconName } from '../../../shared/icons';
 import { AppDatePipe } from '../../../shared/pipes/format.pipes';
 import { TranslateDynamicPipe, TranslatePipe } from '../../../shared/pipes/translate.pipe';
@@ -11,8 +12,12 @@ import { TranslateDynamicPipe, TranslatePipe } from '../../../shared/pipes/trans
 const ICONS: Record<NotificationType, AppIconName> = {
   tripAssigned: 'truck',
   tripScheduleChanged: 'calendar',
+  tripUpdated: 'pen',
+  tripCancelled: 'ban',
+  tripRemoved: 'undo',
   inspectionRequired: 'inspection',
   documentExpiring: 'document',
+  documentExpired: 'document',
   expenseRejected: 'receipt',
   expenseApproved: 'receipt',
   deliveryEvidenceRequired: 'camera',
@@ -22,7 +27,7 @@ const ICONS: Record<NotificationType, AppIconName> = {
 
 @Component({
   selector: 'app-notification-list-page',
-  imports: [Icon, EmptyState, TranslatePipe, TranslateDynamicPipe, AppDatePipe],
+  imports: [Icon, EmptyState, PushCard, TranslatePipe, TranslateDynamicPipe, AppDatePipe],
   templateUrl: './notification-list-page.html',
   styleUrl: './notification-list-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,7 +39,7 @@ export class NotificationListPage {
 
   protected async open(notification: AppNotification): Promise<void> {
     await this.center.markRead(notification.id);
-    const target = this.targetFor(notification);
+    const target = notificationTarget(notification);
     if (target) {
       await this.router.navigateByUrl(target);
     }
@@ -42,24 +47,5 @@ export class NotificationListPage {
 
   protected markAll(): void {
     void this.center.markAllRead();
-  }
-
-  private targetFor(notification: AppNotification): string | null {
-    if (notification.type === 'syncFailed') {
-      return '/sync';
-    }
-    const entity = notification.entity;
-    switch (entity?.type) {
-      case 'trip':
-        return `/trips/${entity.id}`;
-      case 'expense':
-        return `/expenses/${entity.id}`;
-      case 'incident':
-        return `/incidents/${entity.id}`;
-      case 'document':
-        return '/documents';
-      default:
-        return null;
-    }
   }
 }

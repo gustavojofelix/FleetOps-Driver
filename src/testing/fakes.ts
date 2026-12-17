@@ -3,6 +3,7 @@ import { LocationErrorCode, LocationPermission, LocationResult, LocationService,
 import { AttachmentKind, AttachmentRef } from '../app/core/models/attachment-ref';
 import { GpsPosition } from '../app/core/models/gps-position';
 import { Clock } from '../app/core/services/clock';
+import { PushEvents, PushPermission, PushPlatform } from '../app/core/services/push-platform';
 import { AttachmentStore } from '../app/core/storage/attachment-store';
 
 /** Matches the fixture anchor date, so seeded data is not shifted in tests. */
@@ -113,5 +114,45 @@ export class MemoryAttachmentStore extends AttachmentStore {
   async keepOnly(refs: readonly AttachmentRef[]): Promise<void> {
     const kept = new Set(refs.map((ref) => ref.id));
     [...this.files.keys()].filter((id) => !kept.has(id)).forEach((id) => this.files.delete(id));
+  }
+}
+
+/** A phone whose push service the test plays. Unavailable, like a browser, unless the test says so. */
+@Injectable()
+export class FakePushPlatform extends PushPlatform {
+  available = false;
+  current: PushPermission = 'prompt';
+  /** What the driver answers when asked. */
+  answer: PushPermission = 'granted';
+  token = 'token-1';
+  events: PushEvents | null = null;
+  readonly calls: string[] = [];
+
+  async permission(): Promise<PushPermission> {
+    return this.current;
+  }
+
+  async requestPermission(): Promise<PushPermission> {
+    this.calls.push('ask');
+    this.current = this.answer;
+    return this.current;
+  }
+
+  async listen(events: PushEvents): Promise<void> {
+    this.calls.push('listen');
+    this.events = events;
+  }
+
+  async createChannel(name: string): Promise<void> {
+    this.calls.push(`channel:${name}`);
+  }
+
+  async register(): Promise<void> {
+    this.calls.push('register');
+    this.events?.token(this.token);
+  }
+
+  async unregister(): Promise<void> {
+    this.calls.push('unregister');
   }
 }

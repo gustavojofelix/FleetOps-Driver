@@ -13,6 +13,7 @@ import { ThemePreference, ThemeService } from '../../../core/services/theme.serv
 import { ToastService } from '../../../core/services/toast.service';
 import { SyncQueueService } from '../../../core/sync/sync-queue.service';
 import { Icon } from '../../../shared/components/icon/icon';
+import { PushCard } from '../../../shared/components/push-card/push-card';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 
 const THEMES: readonly { value: ThemePreference; labelKey: TranslationKey }[] = [
@@ -23,7 +24,7 @@ const THEMES: readonly { value: ThemePreference; labelKey: TranslationKey }[] = 
 
 @Component({
   selector: 'app-settings-page',
-  imports: [RouterLink, Icon, TranslatePipe],
+  imports: [RouterLink, Icon, PushCard, TranslatePipe],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

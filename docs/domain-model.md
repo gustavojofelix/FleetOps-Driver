@@ -18,7 +18,7 @@ All models live in [`src/app/core/models`](../src/app/core/models).
 | Expense / ExpenseAttachment | `expense.ts`, `expense-attachment.ts` | `Money` in minor units plus original currency |
 | DeliveryConfirmation / DeliveryLine | `delivery-confirmation.ts`, `delivery-line.ts` | Outcome full / partial / failed |
 | Incident | `incident.ts` | `source: driver | inspection`; one from an inspection leaves the photos there. `officeResponse` is dispatch's answer |
-| DocumentRecord | `document-record.ts` | Status derived from dates only |
+| DocumentRecord | `document-record.ts` | Status derived from dates only; `file` is the company's copy, `localFile` the one on this phone |
 | AppNotification | `notification.ts` | Named to avoid clashing with the DOM `Notification`; title and body are translation keys |
 | GpsPosition / TripPositionRecord | `gps-position.ts` | `source: 'device'` only — never fabricated |
 | EventLocation | `event-location.ts` | `device` / `manual` / `none` |

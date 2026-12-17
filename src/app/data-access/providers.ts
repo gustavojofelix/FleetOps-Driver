@@ -62,9 +62,10 @@ export function provideMockDataAccess(): EnvironmentProviders {
 
 /**
  * The FleetOps MZ backend: sign-in with phone number and PIN, the driver's own profile and trips,
- * the steps the driver records on them, and expenses and fuel with their receipts. What the
- * backend does not serve yet (inspections, deliveries, incidents, documents, notifications) reads
- * an empty local store; their screens are closed (`features`).
+ * the steps the driver records on them, proof of delivery, and expenses and fuel with their
+ * receipts. Deliveries are read together with the trips. What the backend does not serve yet
+ * (inspections, incidents, documents, notifications) reads an empty local store; their screens
+ * are closed (`features`).
  */
 export function provideSupabaseDataAccess(): EnvironmentProviders {
   return makeEnvironmentProviders([

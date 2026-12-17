@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { TranslationService } from '../../core/i18n/translation.service';
+import { DeliveryConfirmation } from '../../core/models/delivery-confirmation';
 import { EventLocation } from '../../core/models/event-location';
 import { Expense } from '../../core/models/expense';
 import { SyncOperation } from '../../core/models/sync-operation';
@@ -15,7 +16,7 @@ import {
   RemoteTripAction,
 } from './driver-backend';
 import { withTimeout } from './live-data.service';
-import { receiptFileName, receiptPath, toRemoteExpense } from './remote-mapping';
+import { deliveryFilePath, deliveryFiles, receiptFileName, receiptPath, toRemoteDelivery, toRemoteExpense } from './remote-mapping';
 
 /** A photo over a weak mobile signal. Afterwards it is tried again from the start. */
 const UPLOAD_TIMEOUT_MS = 120_000;
@@ -34,8 +35,8 @@ const REMOTE_ACTION: Record<string, RemoteTripAction | undefined> = {
 };
 
 /**
- * Sends the steps of a trip to `driver_apply_operation()` and expenses to
- * `driver_submit_expense()`. The server applies each one once and has the last word: a step that
+ * Sends the steps of a trip to `driver_apply_operation()`, proof of delivery to
+ * `driver_submit_delivery()` and expenses to `driver_submit_expense()`. The server applies each one once and has the last word: a step that
  * no longer fits the trip, or a correction of an approved expense, comes back as a conflict.
  */
 @Injectable()
@@ -82,6 +83,16 @@ export class SupabaseSyncTransport extends SyncTransport {
     if (operation.entityType === 'expense') {
       return () => this.sendExpense(operation.payload as Expense, operation.id);
     }
+    if (operation.entityType === 'delivery') {
+      return () => this.sendDelivery(operation.payload as DeliveryConfirmation);
+    }
+    if (
+      operation.operationType === 'transition' &&
+      (operation.payload as TripTransitionPayload).action === 'recordFailedDelivery'
+    ) {
+      // Nothing to send twice: the failed delivery itself puts it in the timeline and tells dispatch.
+      return async () => ({ result: 'accepted' });
+    }
     const step = this.toRemote(operation);
     return step && (() => withTimeout(this.backend.applyOperation(step)));
   }
@@ -118,6 +129,33 @@ export class SupabaseSyncTransport extends SyncTransport {
     );
     const confirmed = await withTimeout(this.backend.confirmReceipt(submission.id, fileName));
     return confirmed.result === 'accepted' ? answer : confirmed;
+  }
+
+  /**
+   * The record, then each file and the word that it is there, so the office sees what has arrived
+   * even if the signal goes in between. Sent again, only what is missing is uploaded.
+   */
+  private async sendDelivery(delivery: DeliveryConfirmation): Promise<RemoteOperationAnswer> {
+    const submission = toRemoteDelivery(delivery, placeAndPosition(delivery.location));
+    if (!submission) {
+      return { result: 'rejected', code: 'invalidOperation' };
+    }
+    const answer = await withTimeout(this.backend.submitDelivery(submission));
+    if (answer.result !== 'accepted' && answer.result !== 'duplicate') {
+      return answer;
+    }
+    for (const { name, file } of deliveryFiles(delivery)) {
+      // A file that is gone from the phone must not keep the others back.
+      const blob = answer.receivedFiles?.includes(name) ? null : await this.attachments.read(file);
+      if (blob) {
+        await withTimeout(this.backend.uploadFile(deliveryFilePath(delivery, name), blob), UPLOAD_TIMEOUT_MS);
+        const confirmed = await withTimeout(this.backend.confirmDeliveryFiles(submission.id));
+        if (confirmed.result !== 'accepted') {
+          return confirmed;
+        }
+      }
+    }
+    return answer;
   }
 
   private toRemote(operation: SyncOperation): RemoteOperation | null {
@@ -167,9 +205,17 @@ function locationText(location: EventLocation): string {
   if (location.source === 'none') {
     return '';
   }
-  if (location.description) {
-    return location.description;
-  }
+  return location.description || coordinates(location);
+}
+
+/** As evidence the position counts too, next to what the driver wrote. */
+function placeAndPosition(location: EventLocation): string {
+  const position = coordinates(location);
+  const text = locationText(location);
+  return position && text !== position ? `${text} (${position})` : text;
+}
+
+function coordinates(location: EventLocation): string {
   return location.source === 'device'
     ? `${location.position.latitude.toFixed(5)}, ${location.position.longitude.toFixed(5)}`
     : '';

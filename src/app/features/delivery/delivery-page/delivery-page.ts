@@ -49,6 +49,7 @@ export class DeliveryPage implements HasUnsavedChanges {
   protected readonly failureReasons = DELIVERY_FAILURE_REASONS;
   protected readonly loading = signal(true);
   protected readonly trip = signal<Trip | null>(null);
+  protected readonly available = signal(false);
   protected readonly outcome = signal<DeliveryOutcome>('full');
   protected readonly lines = signal<DeliveryLine[]>([]);
   protected readonly receiverName = signal('');
@@ -77,6 +78,8 @@ export class DeliveryPage implements HasUnsavedChanges {
     ),
   );
   protected readonly suggested = computed(() => suggestOutcome(this.lines()));
+  /** Without quantities, what is missing can only be described. */
+  protected readonly notesRequired = computed(() => this.isFailed() || (this.outcome() === 'partial' && this.lines().length === 0));
   protected readonly isFailed = computed(() => this.outcome() === 'failed');
 
   constructor() {
@@ -182,6 +185,7 @@ export class DeliveryPage implements HasUnsavedChanges {
       const trip = await this.trips.getById(tripId);
       this.trip.set(trip);
       if (trip) {
+        this.available.set(await this.deliveries.canRecord(trip));
         this.lines.set(this.deliveries.initialLines(trip));
       }
     } finally {

@@ -6,6 +6,9 @@ import {
   BackendError,
   BackendFailure,
   DriverBackend,
+  RemoteDelivery,
+  RemoteDeliveryAnswer,
+  RemoteDeliverySubmission,
   RemoteExpense,
   RemoteExpenseAnswer,
   RemoteExpenseSubmission,
@@ -104,6 +107,18 @@ export class SupabaseDriverBackend extends DriverBackend {
       p_id: expenseId,
       p_file_name: fileName,
     });
+  }
+
+  async deliveries(): Promise<RemoteDelivery[]> {
+    return (await this.rpc<RemoteDelivery[] | null>('driver_deliveries')) ?? [];
+  }
+
+  submitDelivery(delivery: RemoteDeliverySubmission): Promise<RemoteDeliveryAnswer> {
+    return this.rpc<RemoteDeliveryAnswer>('driver_submit_delivery', { p_delivery: delivery });
+  }
+
+  confirmDeliveryFiles(deliveryId: string): Promise<RemoteDeliveryAnswer> {
+    return this.rpc<RemoteDeliveryAnswer>('driver_confirm_delivery_files', { p_id: deliveryId });
   }
 
   async uploadFile(path: string, file: Blob): Promise<void> {

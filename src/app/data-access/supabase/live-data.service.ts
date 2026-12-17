@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { SessionStore } from '../../core/auth/session-store';
+import { DeliveryConfirmation } from '../../core/models/delivery-confirmation';
 import { Expense } from '../../core/models/expense';
 import { SyncOperation } from '../../core/models/sync-operation';
 import { Trip } from '../../core/models/trip';
@@ -11,7 +12,9 @@ import { LocalDatabase } from '../../core/storage/local-database';
 import { OPERATIONAL_STORES, StoreName } from '../../core/storage/store-schema';
 import { BackendError, DriverBackend, RemoteProfile } from './driver-backend';
 import {
+  localDeliveryId,
   localExpenseId,
+  mapDelivery,
   mapDriver,
   mapExpense,
   mapOrganization,
@@ -26,11 +29,11 @@ export const REQUEST_TIMEOUT_MS = 12_000;
 const FRESH_FOR_MS = 5_000;
 
 /**
- * Reads the driver's profile, trips and expenses from the backend into the local database, where the
+ * Reads the driver's profile, trips, deliveries and expenses from the backend into the local database, where the
  * repositories (and an offline phone) read them. Without a connection nothing changes and the
  * last copy stays in use. A trip with steps the server has not received yet keeps the version of
- * this phone; once they are settled, the server's version replaces it. The same goes for an expense
- * still to be sent, and for the driver's drafts.
+ * this phone; once they are settled, the server's version replaces it. The same goes for a
+ * delivery or an expense still to be sent, and for the driver's drafts.
  */
 @Injectable({ providedIn: 'root' })
 export class LiveData {
@@ -66,7 +69,7 @@ export class LiveData {
     await this.refreshTrips();
   }
 
-  /** Brings the driver's trips up to date, if a connection allows. */
+  /** Brings the driver's trips and their deliveries up to date, if a connection allows. */
   refreshTrips(): Promise<void> {
     if (this.isFresh(this.tripsAt)) {
       return Promise.resolve();
@@ -101,8 +104,32 @@ export class LiveData {
         ),
       );
       this.tripsAt = this.clock.now().getTime();
+      await this.pullDeliveries();
     }).finally(() => (this.tripsPull = null));
     return this.tripsPull;
+  }
+
+  private async pullDeliveries(): Promise<void> {
+    const owner = this.sessions.require();
+    const before = await this.localDeliveries();
+    const remote = await withTimeout(this.backend.deliveries());
+    const after = await this.localDeliveries();
+    const kept = [...after.deliveries.values()].filter(
+      (delivery) =>
+        // Another driver of this phone has not sent it yet.
+        delivery.driverId !== owner.driverId ||
+        // Waiting before the request, or recorded while it ran: the answer may not include it.
+        before.unsettled.has(delivery.id) ||
+        after.unsettled.has(delivery.id) ||
+        !before.deliveries.has(delivery.id),
+    );
+    const keptIds = new Set(kept.map((delivery) => delivery.id));
+    await this.db.replaceAll('deliveries', [
+      ...kept,
+      ...remote
+        .filter(({ id }) => !keptIds.has(localDeliveryId(id)))
+        .map((delivery) => mapDelivery(delivery, owner, after.deliveries.get(localDeliveryId(delivery.id)))),
+    ]);
   }
 
   /** Asks for the expenses again even if they were just read. */
@@ -174,19 +201,25 @@ export class LiveData {
 
   /**
    * Forgets everything read for a driver: on sign-out, and before another driver signs in. What
-   * exists only on this phone stays (steps and expenses not sent yet, drafts and their receipts),
-   * for when the driver who recorded it signs in again.
+   * exists only on this phone stays (steps, deliveries and expenses not sent yet with their files,
+   * drafts), for when the driver who recorded it signs in again.
    */
   async clear(): Promise<void> {
+    const { deliveries, unsettled: unsettledDeliveries } = await this.localDeliveries();
+    const keptDeliveries = [...deliveries.values()].filter(({ id }) => unsettledDeliveries.has(id));
     const { expenses, unsettled } = await this.localExpenses();
     const kept = [...expenses.values()].filter(
       (expense) => expense.status === 'draft' || unsettled.has(expense.id),
     );
     await this.forget(
-      OPERATIONAL_STORES.filter((store) => !['syncQueue', 'expenses', 'attachments'].includes(store)),
+      OPERATIONAL_STORES.filter((store) => !['syncQueue', 'deliveries', 'expenses', 'attachments'].includes(store)),
     );
     await this.db.replaceAll('expenses', kept);
-    await this.attachments.keepOnly(kept.flatMap((expense) => expense.receipt ?? []));
+    await this.db.replaceAll('deliveries', keptDeliveries);
+    await this.attachments.keepOnly([
+      ...kept.flatMap((expense) => expense.receipt ?? []),
+      ...keptDeliveries.flatMap(({ signature, photos }) => [...(signature ? [signature] : []), ...photos]),
+    ]);
     for (const operation of await this.db.getAll('syncQueue')) {
       if (!isUnsettled(operation)) {
         await this.db.delete('syncQueue', operation.id);
@@ -223,15 +256,24 @@ export class LiveData {
 
   /** The expenses on this phone, and which of them the server may not have as they are here. */
   private async localExpenses(): Promise<{ expenses: Map<string, Expense>; unsettled: Set<string> }> {
-    const operations = await this.db.getAll('syncQueue');
     return {
       expenses: new Map((await this.db.getAll('expenses')).map((expense) => [expense.id, expense])),
-      unsettled: new Set(
-        operations
-          .filter((op) => op.entityType === 'expense' && isUnsettled(op))
-          .map((op) => op.entityId),
-      ),
+      unsettled: await this.unsettled('expense'),
     };
+  }
+
+  private async localDeliveries(): Promise<{ deliveries: Map<string, DeliveryConfirmation>; unsettled: Set<string> }> {
+    return {
+      deliveries: new Map((await this.db.getAll('deliveries')).map((delivery) => [delivery.id, delivery])),
+      unsettled: await this.unsettled('delivery'),
+    };
+  }
+
+  private async unsettled(entityType: 'expense' | 'delivery'): Promise<Set<string>> {
+    const operations = await this.db.getAll('syncQueue');
+    return new Set(
+      operations.filter((op) => op.entityType === entityType && isUnsettled(op)).map((op) => op.entityId),
+    );
   }
 
   private async pull(work: () => Promise<void>): Promise<void> {
@@ -274,9 +316,9 @@ function isUnsent(operation: SyncOperation): boolean {
   return ['pending', 'inProgress', 'failed'].includes(operation.status);
 }
 
-/** Also an expense the server refused: the driver still has to correct it. */
+/** Also what the server refused: an expense the driver has to correct, a delivery only this phone has. */
 function isUnsettled(operation: SyncOperation): boolean {
-  return isUnsent(operation) || (operation.entityType === 'expense' && operation.status === 'rejected');
+  return isUnsent(operation) || (['expense', 'delivery'].includes(operation.entityType) && operation.status === 'rejected');
 }
 
 function uniqueById<T extends { id: string }>(records: readonly T[]): T[] {

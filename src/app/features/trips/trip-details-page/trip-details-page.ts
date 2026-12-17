@@ -27,6 +27,7 @@ import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { GpsStatusCard } from '../../../shared/components/gps-status-card/gps-status-card';
 import { Icon } from '../../../shared/components/icon/icon';
 import { LoadingState } from '../../../shared/components/loading-state/loading-state';
+import { PhotoAttachment } from '../../../shared/components/photo-attachment/photo-attachment';
 import { StatusTimeline, TimelineItem, TimelineState } from '../../../shared/components/status-timeline/status-timeline';
 import { SyncStateBadge } from '../../../shared/components/sync-state-badge/sync-state-badge';
 import { TripStatusBadge } from '../../../shared/components/trip-status-badge/trip-status-badge';
@@ -81,6 +82,7 @@ const EVENT_ICONS: Partial<Record<TripEventType, AppIconName>> = {
     SyncStateBadge,
     StatusTimeline,
     GpsStatusCard,
+    PhotoAttachment,
     TripActionPanel,
     LoadingState,
     EmptyState,
@@ -119,6 +121,10 @@ export class TripDetailsPage {
   protected readonly inspection = signal<TripInspectionState | null>(null);
   protected readonly events = signal<TripEvent[]>([]);
   protected readonly delivery = signal<DeliveryConfirmation | null>(null);
+  protected readonly deliveryFiles = computed(() => {
+    const delivery = this.delivery();
+    return delivery ? [...(delivery.signature ? [delivery.signature] : []), ...delivery.photos] : [];
+  });
   protected readonly vehicle = signal<Vehicle | null>(null);
   protected readonly trailer = signal<Trailer | null>(null);
 

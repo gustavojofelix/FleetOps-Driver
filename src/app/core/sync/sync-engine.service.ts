@@ -155,7 +155,7 @@ export class SyncEngine {
         .operations()
         .filter((op) => op.status === 'pending' || (op.status === 'failed' && op.error?.retryable && op.nextAttemptAt !== null))
         // Dispatch follows the trip live; a receipt photo on a weak signal must not hold it up.
-        .sort((a, b) => Number(b.entityType === 'trip') - Number(a.entityType === 'trip'));
+        .sort((a, b) => sendingOrder(a) - sendingOrder(b));
 
       for (const op of candidates) {
         const entityKey = `${op.entityType}:${op.entityId}`;
@@ -176,6 +176,8 @@ export class SyncEngine {
         if (refused && op.operationType === 'transition') {
           tripRefused = true;
         } else if (status !== 'synced') {
+          // The office's proof of delivery comes with the trips.
+          tripRefused ||= refused && op.entityType === 'delivery';
           blockedEntities.add(entityKey);
         }
       }
@@ -246,4 +248,9 @@ export class SyncEngine {
     const jitter = raw * 0.2 * (Math.random() * 2 - 1);
     return Math.round(raw + jitter);
   }
+}
+
+/** Trip steps, then proof of delivery, then the rest; each in the order it was recorded. */
+function sendingOrder({ entityType }: SyncOperation): number {
+  return entityType === 'trip' ? 0 : entityType === 'delivery' ? 1 : 2;
 }

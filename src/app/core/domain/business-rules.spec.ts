@@ -132,6 +132,13 @@ describe('delivery prerequisites', () => {
     expect(validateDelivery(input({ lines: [line(100, 5)] }), true).map((i) => i.code)).toEqual(['quantityInvalid', 'fullHasShortfall']);
   });
 
+  it('asks what is missing in words when the trip has no quantities', () => {
+    const codes = (notes: string) => validateDelivery(input({ outcome: 'partial', lines: [], notes }), true).map((i) => i.code);
+    expect(codes('')).toEqual(['partialNotesRequired']);
+    expect(codes('Faltam 3 sacos')).toEqual([]);
+    expect(validateDelivery(input({ lines: [] }), true)).toEqual([]);
+  });
+
   it('requires reason and notes for a failed delivery but no signature', () => {
     const failed = validateDelivery(input({ outcome: 'failed', hasSignature: false, receiverName: '' }), true).map((i) => i.code);
     expect(failed).toEqual(['failureReasonRequired', 'failureNotesRequired']);

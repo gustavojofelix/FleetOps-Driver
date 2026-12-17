@@ -16,6 +16,7 @@ export type DeliveryIssueCode =
   | 'quantityInvalid'
   | 'fullHasShortfall'
   | 'partialHasNoShortfall'
+  | 'partialNotesRequired'
   | 'shortfallExplanationRequired'
   | 'failureReasonRequired'
   | 'failureNotesRequired';
@@ -73,7 +74,12 @@ export function validateDelivery(input: DeliveryInput, requireSignature: boolean
   if (input.outcome === 'full' && linesWithGap.length > 0) {
     issues.push({ code: 'fullHasShortfall', lineId: null });
   }
-  if (input.outcome === 'partial') {
+  if (input.outcome === 'partial' && input.lines.length === 0) {
+    // The trip does not say how much of what it carries: the driver's words have to.
+    if (input.notes.trim().length < 5) {
+      issues.push({ code: 'partialNotesRequired', lineId: null });
+    }
+  } else if (input.outcome === 'partial') {
     if (linesWithGap.length === 0) {
       issues.push({ code: 'partialHasNoShortfall', lineId: null });
     }

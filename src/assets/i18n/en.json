@@ -241,7 +241,7 @@
       "noExpenses": "No expenses recorded for this trip.",
       "events": "Trip log",
       "noEvents": "No events recorded yet.",
-      "partial": "Incidents and delivery documents cannot be recorded in the app yet — keep reporting them to dispatch as usual.",
+      "partial": "Incidents cannot be recorded in the app yet — keep reporting them to dispatch as usual.",
       "refused": "A step was not accepted"
     },
     "trailerTypes": {
@@ -293,6 +293,8 @@
       "resume": "Resume trip",
       "resumeAfterIncident": "Resume trip",
       "confirmDelivery": "Confirm delivery",
+      "retryDelivery": "Record a new delivery attempt",
+      "addProof": "Add proof of delivery",
       "complete": "Complete trip"
     },
     "blocked": {
@@ -684,6 +686,7 @@
       "other": "Other"
     },
     "notes": "Delivery notes",
+    "partialNotes": "What is missing or damaged?",
     "signature": "Receiver's signature",
     "photos": "Photos of goods or documents",
     "localEvidence": "Signature and photos are stored on this phone until they are synchronised.",
@@ -692,7 +695,7 @@
     "fixIssues": "Please complete the highlighted information.",
     "confirmDialog": {
       "title": "Save proof of delivery?",
-      "message": "The delivery will be recorded with the quantities, signature and photos you provided.",
+      "message": "The delivery will be recorded with the information, signature and photos you provided.",
       "failedMessage": "The failed delivery will be recorded and dispatch will need to give instructions."
     },
     "issues": {
@@ -701,6 +704,7 @@
       "quantityInvalid": "Delivered plus damaged cannot exceed the expected quantity.",
       "fullHasShortfall": "Quantities show a difference — choose partial delivery.",
       "partialHasNoShortfall": "All quantities are complete — choose full delivery.",
+      "partialNotesRequired": "Describe what is missing or damaged.",
       "shortfallExplanationRequired": "Explain each difference in the line or in the notes.",
       "failureReasonRequired": "Choose why the delivery failed.",
       "failureNotesRequired": "Describe what happened."
@@ -1044,9 +1048,12 @@
       "fuelNeedsVehicle": "Choose the trip: the office does not know which vehicle was filled.",
       "categoryInvalid": "The category was not accepted.",
       "categoryLocked": "Fuel and other expenses cannot be swapped. Create a new record.",
+      "deliveryExists": "The office already has a proof of delivery for this trip.",
+      "deliveryInvalid": "The proof of delivery was not accepted.",
       "receiptMissing": "The receipt has not arrived yet. The app keeps trying.",
       "other": "The server did not accept this."
     },
+    "deliveryRefusedExplain": "Call the office and tell them who received the goods.",
     "expenseRefusedExplain": "The expense is back in your drafts. Correct it and submit it again.",
     "expenseClosedExplain": "The office's version is the one that counts and is already shown. Call the office if it is wrong."
   },

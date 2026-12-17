@@ -3,7 +3,7 @@
     <app-loading-state [rows]="3" />
   } @else if (!trip()) {
     <app-empty-state icon="route" titleKey="trips.details.notFound" />
-  } @else if (trip()!.status !== 'arrived') {
+  } @else if (!available()) {
     <app-empty-state icon="package" titleKey="delivery.notAvailable" messageKey="delivery.notAvailableHint" />
   } @else if (trip(); as trip) {
     <section class="card">
@@ -25,6 +25,7 @@
 
     <!-- Quantities -->
     @if (!isFailed()) {
+      @if (lines().length) {
       <section class="stack" aria-labelledby="lines-title">
         <h2 id="lines-title" class="section-title">{{ 'delivery.quantities' | translate }}</h2>
         @for (line of lines(); track line.cargoLineId; let i = $index) {
@@ -54,6 +55,7 @@
           </div>
         }
       </section>
+      }
 
       <div class="field">
         <label class="field__label" for="receiver-name">{{ 'delivery.receiverName' | translate }}</label>
@@ -83,12 +85,15 @@
 
     <div class="field">
       <label class="field__label" for="delivery-notes">
-        {{ 'delivery.notes' | translate }}
-        @if (!isFailed()) {
+        {{ (outcome() === 'partial' && !lines().length ? 'delivery.partialNotes' : 'delivery.notes') | translate }}
+        @if (!notesRequired()) {
           <span class="text-muted">({{ 'common.optional' | translate }})</span>
         }
       </label>
-      <textarea id="delivery-notes" class="textarea" [value]="notes()" (input)="setText('notes', $event)" [attr.aria-invalid]="issue('failureNotesRequired')"></textarea>
+      <textarea id="delivery-notes" class="textarea" [value]="notes()" (input)="setText('notes', $event)" [attr.aria-invalid]="issue('failureNotesRequired') || issue('partialNotesRequired')"></textarea>
+      @if (issue('partialNotesRequired')) {
+        <p class="field__error">{{ 'delivery.issues.partialNotesRequired' | translate }}</p>
+      }
       @if (issue('failureNotesRequired')) {
         <p class="field__error">{{ 'delivery.issues.failureNotesRequired' | translate }}</p>
       }

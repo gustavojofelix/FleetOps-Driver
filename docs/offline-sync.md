@@ -36,21 +36,21 @@ Viewing trips and details, inspections and odometer readings, expenses with rece
 - **Deduplication.** Enqueueing an existing operation ID is a no-op. Trip events, deliveries, incidents and inspection submissions use deterministic IDs (`op-<entityId>`), so retries and double taps never create duplicates.
 - **Coalescing.** An unsent `update` replaces the payload of an unsent `create` or `update` for the same record. `transition` operations are never merged, because each one is an audit event.
 - **Recovery.** An operation left `inProgress` by a crash returns to `pending` on load. Resending is safe because operations are idempotent.
-- **Scope.** Only the operations of the signed-in driver are loaded. Unsent operations, and drafts and unsent expenses with their photos, survive sign-out. Operations are sent after that driver signs in again. They are wiped when the company takes the driver's access away.
+- **Scope.** Only the operations of the signed-in driver are loaded. Unsent operations, unsent deliveries and expenses with their files, and drafts, survive sign-out. Operations are sent after that driver signs in again. They are wiped when the company takes the driver's access away.
 - **Pruning.** Synchronised operations older than 7 days are removed.
 
 ## Engine ([`sync-engine.service.ts`](../src/app/core/sync/sync-engine.service.ts))
 
 **Triggers:** a new operation, connectivity restored, app resumed (`App` plugin), a 60-second sweep while in the foreground, sign-in, and manual "Send now" or retry.
 
-The engine sends operations one at a time, trip steps first and then oldest-first, so a receipt photo on a weak signal does not hold up the trip. If one operation fails, later operations for the same record are held so the server never sees changes out of order.
+The engine sends operations one at a time, trip steps first, then proof of delivery, then the rest oldest-first, so a receipt photo on a weak signal does not hold up the trip. If one operation fails, later operations for the same record are held so the server never sees changes out of order.
 
 | Transport result | Queue status | Behaviour |
 | --- | --- | --- |
 | `accepted` / `duplicate` | `synced` | Done |
 | `retryable` (network, 5xx) | `failed`, `retryable: true` | Exponential backoff (5 s × 2ⁿ, max 5 min, ±20 % jitter). In the demo build, after 6 attempts it stays `failed` with `retryable: false` and needs a manual retry; with the backend it keeps trying. |
-| `rejected` (validation, authorisation) | `rejected` | No automatic retry; the driver is notified. With the backend a refused expense becomes a draft again, with the reason, for the driver to correct. |
-| `conflict` | `conflict` | Local version kept; the driver may "Send my version again", and the server decides. For a trip step the decision is final: the trip is read again, later steps of the trip are still sent, and the driver dismisses the notice. The same goes for an expense the office already approved, recorded or deleted. |
+| `rejected` (validation, authorisation) | `rejected` | No automatic retry; the driver is notified. With the backend a refused expense becomes a draft again, with the reason, for the driver to correct; a refused delivery stays on the phone until the driver dismisses the notice. |
+| `conflict` | `conflict` | Local version kept; the driver may "Send my version again", and the server decides. For a trip step the decision is final: the trip is read again, later steps of the trip are still sent, and the driver dismisses the notice. The same goes for an expense the office already approved, recorded or deleted, and for a second proof of delivery of the same trip. |
 
 Permanent failures and conflicts create a `syncFailed` notification.
 
@@ -71,7 +71,7 @@ Photos, receipts and signatures are files:
 - **Native:** `Directory.Data/evidence/*`.
 - **Web:** IndexedDB blobs.
 
-Records hold only an `AttachmentRef`. Base64 is used only as the transport format of the Filesystem bridge and is never stored in records. With the backend, the transport sends the expense, uploads the receipt and confirms it. If any part fails, all three are repeated later; the server recognises what it already has.
+Records hold only an `AttachmentRef`. Base64 is used only as the transport format of the Filesystem bridge and is never stored in records. With the backend, the transport sends the expense, uploads the receipt and confirms it. If any part fails, all three are repeated later; the server recognises what it already has. A delivery works the same way with its signature and photos, and only the files still missing are uploaded again.
 
 ## Known gaps before production
 

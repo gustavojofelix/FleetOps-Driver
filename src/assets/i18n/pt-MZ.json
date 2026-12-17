@@ -241,7 +241,7 @@
       "noExpenses": "Sem despesas registadas nesta viagem.",
       "events": "Registo da viagem",
       "noEvents": "Ainda sem eventos registados.",
-      "partial": "Os incidentes e os documentos de entrega ainda não podem ser registados na aplicação — continue a comunicá-los ao despacho como habitualmente.",
+      "partial": "Os incidentes ainda não podem ser registados na aplicação — continue a comunicá-los ao despacho como habitualmente.",
       "refused": "Uma etapa não foi aceite"
     },
     "trailerTypes": {
@@ -293,6 +293,8 @@
       "resume": "Retomar viagem",
       "resumeAfterIncident": "Retomar viagem",
       "confirmDelivery": "Confirmar entrega",
+      "retryDelivery": "Registar nova tentativa de entrega",
+      "addProof": "Juntar comprovativo de entrega",
       "complete": "Concluir viagem"
     },
     "blocked": {
@@ -684,6 +686,7 @@
       "other": "Outro"
     },
     "notes": "Observações da entrega",
+    "partialNotes": "O que falta ou está danificado?",
     "signature": "Assinatura de quem recebe",
     "photos": "Fotos da mercadoria ou documentos",
     "localEvidence": "A assinatura e as fotos ficam guardadas neste telemóvel até serem sincronizadas.",
@@ -692,7 +695,7 @@
     "fixIssues": "Complete a informação assinalada.",
     "confirmDialog": {
       "title": "Guardar comprovativo de entrega?",
-      "message": "A entrega será registada com as quantidades, a assinatura e as fotos indicadas.",
+      "message": "A entrega será registada com os dados, a assinatura e as fotos indicados.",
       "failedMessage": "A entrega falhada será registada e o despacho terá de dar instruções."
     },
     "issues": {
@@ -701,6 +704,7 @@
       "quantityInvalid": "Entregue mais danificado não pode exceder a quantidade prevista.",
       "fullHasShortfall": "As quantidades mostram diferenças — escolha entrega parcial.",
       "partialHasNoShortfall": "Todas as quantidades estão completas — escolha entrega completa.",
+      "partialNotesRequired": "Descreva o que falta ou está danificado.",
       "shortfallExplanationRequired": "Explique cada diferença na linha ou nas observações.",
       "failureReasonRequired": "Escolha porque falhou a entrega.",
       "failureNotesRequired": "Descreva o que aconteceu."
@@ -1044,9 +1048,12 @@
       "fuelNeedsVehicle": "Escolha a viagem: o escritório não sabe que viatura foi abastecida.",
       "categoryInvalid": "A categoria não foi aceite.",
       "categoryLocked": "Não é possível trocar combustível por outra despesa. Crie um novo registo.",
+      "deliveryExists": "O escritório já tem um comprovativo de entrega desta viagem.",
+      "deliveryInvalid": "O comprovativo de entrega não foi aceite.",
       "receiptMissing": "O recibo ainda não chegou. A aplicação continua a tentar.",
       "other": "O servidor não aceitou este registo."
     },
+    "deliveryRefusedExplain": "Ligue ao escritório e diga quem recebeu a mercadoria.",
     "expenseRefusedExplain": "A despesa voltou aos seus rascunhos. Corrija-a e submeta novamente.",
     "expenseClosedExplain": "Vale a versão do escritório, que já está à vista. Ligue ao escritório se estiver errada."
   },

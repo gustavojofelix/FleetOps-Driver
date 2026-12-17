@@ -1,3 +1,5 @@
+import { AttachmentKind, AttachmentRef } from '../../core/models/attachment-ref';
+import { DELIVERY_FAILURE_REASONS, DeliveryConfirmation, DeliveryFailureReason } from '../../core/models/delivery-confirmation';
 import { Driver } from '../../core/models/driver';
 import { Expense, EXPENSE_CATEGORIES, ExpenseCategory, ExpenseStatus } from '../../core/models/expense';
 import { CURRENCY_CODES, CurrencyCode } from '../../core/models/money';
@@ -10,6 +12,8 @@ import { Vehicle, VehicleType } from '../../core/models/vehicle';
 import { extensionFor } from '../../core/storage/attachment-store';
 import { toMajorUnits, toMinorUnits } from '../../shared/utils/money';
 import {
+  RemoteDelivery,
+  RemoteDeliverySubmission,
   RemoteExpense,
   RemoteExpenseSubmission,
   RemoteLocation,
@@ -280,10 +284,15 @@ const EXPENSE_STATUS: Record<RemoteExpense['status'], ExpenseStatus> = {
 };
 
 /** The app's ids carry a prefix; what follows is the id of the record on the server. */
-const EXPENSE_ID = /^exp-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+const LOCAL_ID = /^(exp|dlv)-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+
+function remoteId(id: string, prefix: 'exp' | 'dlv'): string | null {
+  const match = LOCAL_ID.exec(id);
+  return match?.[1] === prefix ? match[2] : null;
+}
 
 export function remoteExpenseId(id: string): string | null {
-  return EXPENSE_ID.exec(id)?.[1] ?? null;
+  return remoteId(id, 'exp');
 }
 
 export function localExpenseId(remoteId: string): string {
@@ -301,12 +310,13 @@ export function receiptPath(
 
 /** The name a receipt has, or will have, on the server. */
 export function receiptFileName(receipt: Expense['receipt']): string | null {
-  if (!receipt) {
-    return null;
-  }
-  return receipt.storage === 'remote'
-    ? (receipt.path?.split('/').pop() ?? null)
-    : `receipt-${receipt.id}.${extensionFor(receipt.mimeType)}`;
+  return receipt && storedName(receipt, 'receipt');
+}
+
+function storedName(file: AttachmentRef, kind: AttachmentKind): string | null {
+  return file.storage === 'remote'
+    ? (file.path?.split('/').pop() ?? null)
+    : `${kind}-${file.id}.${extensionFor(file.mimeType)}`;
 }
 
 /** `local` is the copy on this phone: its photo is used as long as it is the one the office has. */
@@ -389,5 +399,90 @@ export function toRemoteExpense(expense: Expense, operationId: string): RemoteEx
       fullTank: expense.fuel.fullTank ?? true,
       station: expense.fuel.station,
     }),
+  };
+}
+
+export function localDeliveryId(remoteId: string): string {
+  return `dlv-${remoteId}`;
+}
+
+/** `{organization}/deliveries/{delivery}/{file}`, as the storage policies expect it. */
+export function deliveryFilePath(delivery: Pick<DeliveryConfirmation, 'id' | 'organizationId'>, fileName: string): string {
+  return `${delivery.organizationId}/deliveries/${remoteId(delivery.id, 'dlv')}/${fileName}`;
+}
+
+/** The signature and the photos with the names they have, or will have, on the server. */
+export function deliveryFiles(
+  delivery: Pick<DeliveryConfirmation, 'signature' | 'photos'>,
+): { name: string; file: AttachmentRef }[] {
+  return [delivery.signature, ...delivery.photos].flatMap((file) => {
+    const name = file && storedName(file, file.kind === 'signature' ? 'signature' : 'photo');
+    return file && name ? [{ name, file }] : [];
+  });
+}
+
+/** `local` is the copy on this phone: its files are shown without asking the server. */
+export function mapDelivery(
+  remote: RemoteDelivery,
+  owner: { driverId: string; organizationId: string },
+  local: DeliveryConfirmation | null = null,
+): DeliveryConfirmation {
+  const record = { id: localDeliveryId(remote.id), organizationId: owner.organizationId };
+  const onPhone = new Map(local ? deliveryFiles(local).map(({ name, file }) => [name, file]) : []);
+  const fileRef = (name: string, kind: AttachmentKind): AttachmentRef =>
+    onPhone.get(name) ?? {
+      id: `remote-${remote.id}-${name}`,
+      kind,
+      mimeType: /\.png$/i.test(name) ? 'image/png' : 'image/jpeg',
+      sizeBytes: 0,
+      createdAt: remote.deliveredAt,
+      storage: 'remote',
+      path: deliveryFilePath(record, name),
+    };
+  return {
+    ...record,
+    tripId: remote.tripId,
+    stopId: `${remote.tripId}:destination`,
+    driverId: owner.driverId,
+    outcome: remote.outcome,
+    receiverName: remote.receiverName,
+    receiverRole: remote.receiverRole,
+    deliveredAt: new Date(remote.deliveredAt).toISOString(),
+    notes: remote.notes,
+    lines: local?.lines ?? [],
+    failureReason: (DELIVERY_FAILURE_REASONS as readonly string[]).includes(remote.failureReason ?? '')
+      ? (remote.failureReason as DeliveryFailureReason)
+      : null,
+    signature: remote.signatureFileName ? fileRef(remote.signatureFileName, 'signature') : null,
+    photos: remote.photoFileNames.map((name) => fileRef(name, 'photo')),
+    location:
+      local?.location ?? (remote.location ? { source: 'manual', description: remote.location } : { source: 'none' }),
+    createdAt: remote.createdAt,
+    updatedAt: remote.createdAt,
+    version: 1,
+  };
+}
+
+export function toRemoteDelivery(delivery: DeliveryConfirmation, location: string): RemoteDeliverySubmission | null {
+  const id = remoteId(delivery.id, 'dlv');
+  if (!id) {
+    return null;
+  }
+  const names = (signature: boolean) =>
+    deliveryFiles(delivery)
+      .filter(({ file }) => (file.kind === 'signature') === signature)
+      .map(({ name }) => name);
+  return {
+    id,
+    tripId: delivery.tripId,
+    outcome: delivery.outcome,
+    failureReason: delivery.failureReason,
+    receiverName: delivery.receiverName,
+    receiverRole: delivery.receiverRole,
+    notes: delivery.notes,
+    location,
+    deliveredAt: delivery.deliveredAt,
+    signatureFileName: names(true)[0] ?? null,
+    photoFileNames: names(false),
   };
 }

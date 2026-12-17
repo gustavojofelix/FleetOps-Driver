@@ -48,7 +48,7 @@ export interface FeatureFlags {
   stopProgress: boolean;
   inspections: boolean;
   expenses: boolean;
-  /** Receiver, signature, photos and quantities. Without it a delivery is simply confirmed. */
+  /** Receiver, signature and photos. Without it a delivery is simply confirmed. */
   proofOfDelivery: boolean;
   incidents: boolean;
   documents: boolean;
@@ -74,7 +74,7 @@ export const BACKEND_FEATURES: FeatureFlags = {
   stopProgress: false,
   inspections: false,
   expenses: true,
-  proofOfDelivery: false,
+  proofOfDelivery: true,
   incidents: false,
   documents: false,
   notifications: false,

@@ -133,11 +133,8 @@ export function evaluateTransition(trip: Trip, action: TripAction, context: Tran
         reasons.push('deliveryNotFailed');
       }
       break;
-    case 'complete': {
-      const delivery = context.latestDelivery;
-      if (context.features.proofOfDelivery && (!delivery || delivery.outcome === 'failed')) {
-        reasons.push('deliveryRequired');
-      }
+    case 'complete':
+      // A trip is "delivered" with its proof, or because dispatch said so: no proof is asked again.
       if (context.prerequisites.requireEndOdometer) {
         if (context.endOdometerKm === null) {
           reasons.push('endOdometerRequired');
@@ -146,7 +143,6 @@ export function evaluateTransition(trip: Trip, action: TripAction, context: Tran
         }
       }
       break;
-    }
     default:
       break;
   }

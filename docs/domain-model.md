@@ -42,17 +42,19 @@ Implemented in [`trip-state-machine.ts`](../src/app/core/domain/trip-state-machi
 | resume | delayed, incidentReported | `resumeStatus` | — |
 | arrive | inTransit, delayed | arrived | All intermediate stops departed or skipped |
 | confirmDelivery | arrived | delivered | Latest delivery is full or partial and signed (configurable) |
-| recordFailedDelivery | arrived | (unchanged) | Latest delivery is failed; awaits dispatch |
-| complete | delivered | completed | Delivery confirmed; final odometer ≥ start odometer (configurable) |
+| recordFailedDelivery | arrived | (unchanged) | Latest delivery is failed; awaits dispatch, then a new attempt can be recorded |
+| complete | delivered | completed | Final odometer ≥ start odometer (configurable) |
 
-With the backend, features that are off (`features` in `app-config.ts`) are not prerequisites: stops in between do not hold back `arrive`, and `confirmDelivery` needs no delivery record.
+With the backend, features that are off (`features` in `app-config.ts`) are not prerequisites: stops in between do not hold back `arrive`.
+
+A trip can also become `delivered` because dispatch said so. It can then be completed without a proof of delivery, and the driver can still add one.
 
 `cancelled` is set only by dispatch. The UI never sets a status directly. `TripWorkflowService.perform` evaluates the transition, saves with a version check, appends an event and queues one idempotent `transition` operation.
 
 ## Exceptional cases
 
-- **Partial delivery.** Per line: delivered + damaged ≤ expected, and every gap must be explained.
-- **Failed delivery.** Needs a reason and notes. No signature is required. The trip stays `arrived`.
+- **Partial delivery.** Per line: delivered + damaged ≤ expected, and every gap must be explained. A trip without cargo lines (every trip of the backend) needs notes that say what is missing or damaged.
+- **Failed delivery.** Needs a reason and notes. No signature is required. The trip stays `arrived` and the driver can try again.
 - **Breakdown or accident.** Reported as an incident. If "vehicle cannot continue" is ticked, the trip moves to `incidentReported`.
 - **Safety-critical inspection failure.** Creates an incident, moves the trip to `inspectionRequired` and blocks departure. A later passing inspection, or the demo override, unblocks it.
 

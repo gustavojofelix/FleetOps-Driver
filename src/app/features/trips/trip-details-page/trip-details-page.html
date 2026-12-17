@@ -207,6 +207,12 @@
         @if (pod.receiverName) {
           <p class="text-sm text-muted">{{ 'delivery.receivedBy' | translate: { name: pod.receiverName } }}</p>
         }
+        @if (pod.notes) {
+          <p class="text-sm">{{ pod.notes }}</p>
+        }
+        @if (deliveryFiles().length) {
+          <app-photo-attachment [photos]="deliveryFiles()" [disabled]="true" />
+        }
         <app-sync-state-badge entityType="delivery" [entityId]="pod.id" />
       </section>
     }

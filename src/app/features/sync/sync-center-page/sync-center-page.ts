@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslationKey } from '../../../core/i18n/translation-key';
 import { TranslationService } from '../../../core/i18n/translation.service';
+import { DeliveryConfirmation } from '../../../core/models/delivery-confirmation';
 import { Expense } from '../../../core/models/expense';
 import { SyncError, SyncOperation, SyncOperationStatus } from '../../../core/models/sync-operation';
 import { TripTransitionPayload } from '../../../core/models/trip-transition';
@@ -61,9 +62,14 @@ export class SyncCenterPage {
   }
 
   protected entityName(op: SyncOperation): string {
-    const supplier = op.entityType === 'expense' ? (op.payload as Partial<Expense> | null)?.supplier : null;
+    const detail =
+      op.entityType === 'expense'
+        ? (op.payload as Partial<Expense> | null)?.supplier
+        : op.entityType === 'delivery'
+          ? (op.payload as Partial<DeliveryConfirmation> | null)?.receiverName
+          : null;
     const entity = this.i18n.translate(`sync.entities.${op.entityType}`);
-    return this.transition(op)?.trip?.reference ?? (supplier ? `${entity} · ${supplier}` : entity);
+    return this.transition(op)?.trip?.reference ?? (detail ? `${entity} · ${detail}` : entity);
   }
 
   protected problem(error: SyncError): string {
@@ -73,11 +79,14 @@ export class SyncCenterPage {
 
   /** The server's decision is final: there is nothing to send again as it is. */
   protected isFinal(op: SyncOperation): boolean {
-    const decided = op.operationType === 'transition' || (op.entityType === 'expense' && this.engine.transportKind === 'remote');
+    const decided = op.operationType === 'transition' || ((op.entityType === 'expense' || op.entityType === 'delivery') && this.engine.transportKind === 'remote');
     return decided && (op.status === 'conflict' || op.status === 'rejected');
   }
 
   protected finalKey(op: SyncOperation): TranslationKey {
+    if (op.entityType === 'delivery') {
+      return 'sync.deliveryRefusedExplain';
+    }
     if (op.entityType !== 'expense') {
       return 'sync.refusedExplain';
     }

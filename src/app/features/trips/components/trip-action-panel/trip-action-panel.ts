@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, si
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { APP_CONFIG } from '../../../../core/config/app-config';
+import { isReceived } from '../../../../core/domain/delivery.service';
 import { evaluateTransition, TransitionBlockReason, TransitionContext, TripAction } from '../../../../core/domain/trip-state-machine';
 import { StopAction, TripWorkflowService } from '../../../../core/domain/trip-workflow.service';
 import { TranslationKey } from '../../../../core/i18n/translation-key';
@@ -115,17 +116,22 @@ export class TripActionPanel {
       case 'incidentReported':
         list.push(this.action('resume', 'trips.actions.resumeAfterIncident', 'play', 'success', () => this.resumeAfterIncident(), blocked('resume')));
         break;
-      case 'arrived':
-        if (!this.failedDelivery()) {
-          // With proof of delivery there is a form to fill in; without it, a question is enough.
-          const confirm = this.config.features.proofOfDelivery ? () => this.navigate('delivery') : () => this.deliver();
-          list.push(this.action('delivery', 'trips.actions.confirmDelivery', 'package', 'success', confirm, null));
-        }
+      case 'arrived': {
+        // With proof of delivery there is a form to fill in; without it, a question is enough.
+        const confirm = this.config.features.proofOfDelivery ? () => this.navigate('delivery') : () => this.deliver();
+        // After a failed attempt the driver can try again, once dispatch has called.
+        const label = this.failedDelivery() ? 'trips.actions.retryDelivery' : 'trips.actions.confirmDelivery';
+        list.push(this.action('delivery', label, 'package', 'success', confirm, null));
         break;
+      }
       case 'delivered':
         list.push(
           this.action('complete', 'trips.actions.complete', 'checkCheck', 'success', () => this.complete(), blocked('complete', this.endOdometer())),
         );
+        if (this.config.features.proofOfDelivery && !isReceived(ctx.latestDelivery)) {
+          // Dispatch marked the trip as delivered before the driver recorded it.
+          list.push(this.action('delivery', 'trips.actions.addProof', 'package', 'secondary', () => this.navigate('delivery'), null));
+        }
         break;
       default:
         break;

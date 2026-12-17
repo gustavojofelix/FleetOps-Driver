@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { DeliveryRepository } from '../../data-access/repositories/delivery.repository';
+import { TripRepository } from '../../data-access/repositories/trip.repository';
 import { DomainRuleError } from '../../shared/utils/errors';
 import { newId } from '../../shared/utils/id';
 import { SessionStore } from '../auth/session-store';
@@ -24,6 +25,7 @@ export interface DeliverySubmission extends DeliveryInput {
 @Injectable({ providedIn: 'root' })
 export class DeliveryService {
   private readonly repository = inject(DeliveryRepository);
+  private readonly trips = inject(TripRepository);
   private readonly workflow = inject(TripWorkflowService);
   private readonly location = inject(TripLocationService);
   private readonly queue = inject(SyncQueueService);
@@ -33,6 +35,11 @@ export class DeliveryService {
 
   listForTrip(tripId: string): Promise<DeliveryConfirmation[]> {
     return this.repository.listForTrip(tripId);
+  }
+
+  /** At the destination, or afterwards when dispatch marked the trip as delivered without a proof. */
+  async canRecord(trip: Trip): Promise<boolean> {
+    return trip.status === 'arrived' || (trip.status === 'delivered' && !isReceived((await this.listForTrip(trip.id))[0]));
   }
 
   /** Expected quantities come from the trip's cargo lines. */
@@ -49,8 +56,10 @@ export class DeliveryService {
   }
 
   /** Saves proof of delivery locally, queues it, then applies the matching trip transition. */
-  async submit(trip: Trip, input: DeliverySubmission): Promise<DeliveryConfirmation> {
-    if (trip.status !== 'arrived') {
+  async submit(shown: Trip, input: DeliverySubmission): Promise<DeliveryConfirmation> {
+    // Dispatch may have changed the trip while the form was open.
+    const trip = (await this.trips.getById(shown.id)) ?? shown;
+    if (!(await this.canRecord(trip))) {
       throw new DomainRuleError(['invalidStatus']);
     }
     // An empty signature canvas never produces an attachment, so `hasSignature` reflects real evidence.
@@ -84,6 +93,9 @@ export class DeliveryService {
     const saved = await this.repository.save(delivery, null);
     await this.queue.enqueue({ entityType: 'delivery', entityId: saved.id, operationType: 'create', payload: saved, baseVersion: null, operationId: `op-${saved.id}` });
 
+    if (trip.status === 'delivered') {
+      return saved;
+    }
     await this.workflow.perform(trip.id, saved.outcome === 'failed' ? 'recordFailedDelivery' : 'confirmDelivery', {
       relatedEntityId: saved.id,
       reasonCode: saved.failureReason,
@@ -92,4 +104,9 @@ export class DeliveryService {
     });
     return saved;
   }
+}
+
+/** Whether the goods were handed over, in full or in part. */
+export function isReceived(delivery: DeliveryConfirmation | null | undefined): boolean {
+  return !!delivery && delivery.outcome !== 'failed';
 }

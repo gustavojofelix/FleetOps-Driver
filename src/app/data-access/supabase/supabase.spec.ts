@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BACKEND_FEATURES } from '../../core/config/app-config';
+import { DeliveryService, DeliverySubmission } from '../../core/domain/delivery.service';
 import { ExpenseDraftInput, ExpenseService } from '../../core/domain/expense.service';
 import { TripAction } from '../../core/domain/trip-state-machine';
 import { TripActionInput, TripWorkflowService } from '../../core/domain/trip-workflow.service';
-import { DialogService } from '../../core/services/dialog.service';
 import { SyncEngine } from '../../core/sync/sync-engine.service';
 import { SyncQueueService } from '../../core/sync/sync-queue.service';
 import { SessionService } from '../../core/auth/session.service';
@@ -15,6 +15,7 @@ import { DriverContextService } from '../../core/services/driver-context.service
 import { TripStore } from '../../core/services/trip-store.service';
 import { AttachmentStore } from '../../core/storage/attachment-store';
 import { LocalDatabase } from '../../core/storage/local-database';
+import { DeliveryPage } from '../../features/delivery/delivery-page/delivery-page';
 import { ExpenseDetailPage } from '../../features/expenses/expense-detail-page/expense-detail-page';
 import { MemoryAttachmentStore } from '../../../testing/fakes';
 import { fixedClock, provideTestEnvironment, useTranslations } from '../../../testing/test-providers';
@@ -24,6 +25,9 @@ import { provideSupabaseDataAccess } from '../providers';
 import {
   BackendError,
   DriverBackend,
+  RemoteDelivery,
+  RemoteDeliveryAnswer,
+  RemoteDeliverySubmission,
   RemoteExpense,
   RemoteExpenseAnswer,
   RemoteExpenseSubmission,
@@ -237,6 +241,43 @@ class FakeBackend extends DriverBackend {
     return { result: 'accepted' };
   }
 
+  /** Proofs of delivery the office has, by id. */
+  readonly proofs = new Map<string, RemoteDelivery>();
+  readonly deliveriesSent: RemoteDeliverySubmission[] = [];
+  deliveryAnswers: (RemoteDeliveryAnswer | BackendError)[] = [];
+  /** Runs while a request for the deliveries is under way. */
+  duringDeliveries: () => Promise<void> = async () => undefined;
+
+  async deliveries(): Promise<RemoteDelivery[]> {
+    const proofs = [...this.proofs.values()].map((proof) => ({ ...proof }));
+    await this.duringDeliveries();
+    return proofs;
+  }
+
+  async submitDelivery(sent: RemoteDeliverySubmission): Promise<RemoteDeliveryAnswer> {
+    this.deliveriesSent.push(sent);
+    this.calls.push(`delivery:${sent.outcome}`);
+    const scripted = this.deliveryAnswers.shift();
+    if (scripted) {
+      return answer(scripted);
+    }
+    const known = this.proofs.get(sent.id);
+    if (known) {
+      return { result: 'duplicate', receivedFiles: known.receivedFiles };
+    }
+    this.proofs.set(sent.id, { ...sent, receivedFiles: [], createdAt: sent.deliveredAt });
+    return { result: 'accepted', receivedFiles: [] };
+  }
+
+  async confirmDeliveryFiles(deliveryId: string): Promise<RemoteDeliveryAnswer> {
+    this.calls.push('confirmFiles');
+    const proof = this.proofs.get(deliveryId)!;
+    proof.receivedFiles = [...this.files.keys()]
+      .filter((path) => path.includes(`/deliveries/${deliveryId}/`))
+      .map((path) => path.split('/').pop()!);
+    return { result: 'accepted', receivedFiles: proof.receivedFiles };
+  }
+
   async fileUrl(path: string): Promise<string | null> {
     return this.files.has(path) ? `https://files.test/${path}` : null;
   }
@@ -423,6 +464,32 @@ describe('expenses of the backend', () => {
     expect(isAlreadyStored({ message: 'new row violates row-level security policy' })).toBe(false);
   });
 });
+
+/** What the driver fills in at the destination; the signature is not a stored file. */
+function proof(patch: Partial<DeliverySubmission> = {}): DeliverySubmission {
+  const signature = {
+    id: 'sig',
+    kind: 'signature',
+    mimeType: 'image/png',
+    sizeBytes: 10,
+    createdAt: '',
+    storage: 'indexeddb',
+    path: null,
+  } as const;
+  return {
+    outcome: 'full',
+    receiverName: 'Rui Nhantumbo',
+    receiverRole: 'Storekeeper',
+    notes: '',
+    lines: [],
+    failureReason: null,
+    hasSignature: true,
+    signature,
+    photos: [],
+    locationNote: '',
+    ...patch,
+  };
+}
 
 describe('driver app on the backend', () => {
   let backend: FakeBackend;
@@ -796,6 +863,251 @@ describe('driver app on the backend', () => {
     });
   });
 
+  describe('proof of delivery', () => {
+    const arrived = () =>
+      remoteTrip({ driverStep: 'arrived', driverStepAt: '2026-10-25T11:00:00+02:00' });
+    const trip = () => TestBed.inject(TripStore).byId('trip-1')!;
+    const queue = () => TestBed.inject(SyncQueueService);
+    const photos = () => TestBed.inject(AttachmentStore) as MemoryAttachmentStore;
+    const local = () => TestBed.inject(LocalDatabase).getAll('deliveries');
+    const online = (value: boolean) => TestBed.inject(ConnectivityService).deviceOnline.set(value);
+    const sync = () => TestBed.inject(SyncEngine).syncNow({ manual: true });
+    const refresh = () => {
+      later();
+      return TestBed.inject(TripStore).load();
+    };
+    const submit = (input = proof()) => TestBed.inject(DeliveryService).submit(trip(), input);
+    const signed = async (patch: Partial<DeliverySubmission> = {}) =>
+      proof({
+        signature: await photos().save(new Blob(['png'], { type: 'image/png' }), 'signature'),
+        photos: [await photos().save(new Blob(['jpeg'], { type: 'image/jpeg' }), 'photo')],
+        ...patch,
+      });
+    const failedAttempt = (patch: Partial<DeliverySubmission> = {}) =>
+      proof({
+        outcome: 'failed',
+        receiverName: '',
+        signature: null,
+        hasSignature: false,
+        failureReason: 'siteClosed',
+        notes: 'Gate closed',
+        ...patch,
+      });
+    const officeProof = () => [...backend.proofs.values()][0];
+
+    beforeEach(async () => {
+      useTranslations('en');
+      backend.tripsAnswer = [arrived()];
+      online(true);
+      await signIn();
+      await sync();
+    });
+
+    it('records without coverage; sends the step, the record and each file', async () => {
+      online(false);
+      const input = await signed({ locationNote: 'Gate 2' });
+      const saved = await submit(input);
+      expect(trip().status).toBe('delivered');
+      expect(queue().stateFor('delivery', saved.id)).toBe('pending');
+
+      online(true);
+      await sync();
+      expect(backend.calls.slice(-6)).toEqual(['trip:deliver', 'delivery:full', 'upload', 'confirmFiles', 'upload', 'confirmFiles']);
+      const id = saved.id.replace('dlv-', '');
+      const files = [`signature-${input.signature!.id}.png`, `photo-${input.photos[0].id}.jpg`];
+      expect(backend.deliveriesSent[0]).toMatchObject({
+        id,
+        tripId: 'trip-1',
+        receiverName: 'Rui Nhantumbo',
+        location: 'Gate 2',
+        signatureFileName: files[0],
+        photoFileNames: [files[1]],
+      });
+      expect([...backend.files.keys()]).toEqual(files.map((name) => `org-1/deliveries/${id}/${name}`));
+      expect(queue().stateFor('delivery', saved.id)).toBe('synced');
+
+      // The files on this phone are still the ones shown.
+      backend.tripsAnswer = [remoteTrip({ status: 'delivered' })];
+      await refresh();
+      expect((await local())[0]).toMatchObject({ id: saved.id, signature: { storage: 'indexeddb' } });
+    });
+
+    it('goes on with the missing files after the signal was lost', async () => {
+      online(false);
+      const saved = await submit(await signed());
+      online(true);
+      const upload = backend.uploadFile.bind(backend);
+      let uploads = 0;
+      vi.spyOn(backend, 'uploadFile').mockImplementation((path, file) => {
+        uploads += 1;
+        return uploads === 2 ? Promise.reject(new BackendError('unavailable')) : upload(path, file);
+      });
+      await sync();
+      expect(queue().stateFor('delivery', saved.id)).toBe('pending');
+      expect(officeProof().receivedFiles).toHaveLength(1);
+      await sync();
+      expect(queue().stateFor('delivery', saved.id)).toBe('synced');
+      expect(officeProof().receivedFiles).toHaveLength(2);
+      expect(uploads).toBe(3);
+      expect(backend.proofs.size).toBe(1);
+    });
+
+    it('sends a failed delivery once and lets the driver try again', async () => {
+      await submit(failedAttempt());
+      await sync();
+      expect(trip().status).toBe('arrived');
+      expect(backend.operations).toEqual([]);
+      expect(officeProof()).toMatchObject({ outcome: 'failed', failureReason: 'siteClosed', notes: 'Gate closed' });
+      expect(queue().openOperations()).toEqual([]);
+
+      const page = TestBed.createComponent(TripDetailsPage);
+      page.componentRef.setInput('tripId', 'trip-1');
+      await vi.waitFor(() => {
+        page.detectChanges();
+        expect(page.nativeElement.textContent).toContain('Record a new delivery attempt');
+      });
+      fixedClock().advance(60_000);
+      await submit();
+      expect(trip().status).toBe('delivered');
+    });
+
+    it('adds the proof of a trip that dispatch had already marked as delivered', async () => {
+      backend.tripsAnswer = [remoteTrip({ status: 'delivered' })];
+      await refresh();
+      const page = TestBed.createComponent(TripDetailsPage);
+      page.componentRef.setInput('tripId', 'trip-1');
+      await vi.waitFor(() => {
+        page.detectChanges();
+        expect(page.nativeElement.textContent).toContain('Add proof of delivery');
+      });
+      await submit();
+      await sync();
+      expect(backend.calls.at(-1)).toBe('delivery:full');
+      expect(backend.operations).toEqual([]);
+      await expect(submit()).rejects.toThrow();
+    });
+
+    it('does not record a delivery on a trip that changed while the form was open', async () => {
+      const shown = trip();
+      backend.tripsAnswer = [remoteTrip({ status: 'cancelled' })];
+      await refresh();
+      await expect(TestBed.inject(DeliveryService).submit(shown, proof())).rejects.toThrow();
+      expect(await local()).toEqual([]);
+      expect(queue().operations()).toEqual([]);
+    });
+
+    it('asks in the form what is missing when the trip has no quantities', async () => {
+      const page = TestBed.createComponent(DeliveryPage);
+      page.componentRef.setInput('tripId', 'trip-1');
+      const text = () => page.nativeElement.textContent as string;
+      const click = (label: string) =>
+        [...(page.nativeElement as HTMLElement).querySelectorAll('button')]
+          .find((button) => button.textContent?.includes(label))
+          ?.click();
+      await vi.waitFor(() => {
+        page.detectChanges();
+        expect(text()).toContain('Partial delivery');
+      });
+      expect(text()).not.toContain('Quantities');
+      click('Partial delivery');
+      page.detectChanges();
+      expect(text()).toContain('What is missing or damaged?');
+      click('Confirm delivery');
+      page.detectChanges();
+      expect(text()).toContain('Describe what is missing or damaged.');
+    });
+
+    it('shows the proof the office has when another one is refused', async () => {
+      const theirs = '3f2c8a52-7b1d-4c1e-9a53-0f4a5b6c7d8e';
+      online(false);
+      await submit();
+      backend.deliveryAnswers = [{ result: 'conflict', code: 'deliveryExists' }];
+      backend.tripsAnswer = [remoteTrip({ status: 'delivered' })];
+      backend.proofs.set(theirs, {
+        id: theirs,
+        tripId: 'trip-1',
+        outcome: 'full',
+        failureReason: null,
+        receiverName: 'Ana',
+        receiverRole: '',
+        notes: '',
+        location: '',
+        deliveredAt: '2026-10-25T11:30:00+02:00',
+        signatureFileName: 'signature-x.png',
+        photoFileNames: [],
+        receivedFiles: ['signature-x.png'],
+        createdAt: '2026-10-25T11:30:00+02:00',
+      });
+      online(true);
+      await sync();
+      expect(await local()).toMatchObject([
+        { receiverName: 'Ana', signature: { storage: 'remote', path: `org-1/deliveries/${theirs}/signature-x.png` } },
+      ]);
+      const center = TestBed.createComponent(SyncCenterPage);
+      await center.whenStable();
+      expect(center.nativeElement.textContent).toContain('already has a proof of delivery');
+      expect(center.nativeElement.textContent).toContain('Call the office');
+      expect(center.nativeElement.textContent).not.toContain('Send my version again');
+    });
+
+    it('keeps on the phone what the server refused until the driver has read it', async () => {
+      online(false);
+      const saved = await submit(await signed());
+      backend.deliveryAnswers = [{ result: 'rejected', code: 'deliveryInvalid' }];
+      online(true);
+      await sync();
+      await refresh();
+      expect(await local()).toHaveLength(1);
+      await TestBed.inject(SyncEngine).dismiss(`op-${saved.id}`);
+      await refresh();
+      expect(await local()).toEqual([]);
+    });
+
+    it('does not lose a delivery recorded while the list was being read', async () => {
+      backend.duringDeliveries = async () => {
+        backend.duringDeliveries = async () => undefined;
+        await submit();
+        await sync();
+      };
+      await refresh();
+      expect(await local()).toHaveLength(1);
+    });
+
+    it('keeps an unsent delivery with its files through a sign-out, for its own driver', async () => {
+      online(false);
+      await submit(await signed());
+      const session = TestBed.inject(AppSessionService);
+      await session.signOut();
+      expect(photos().files.size).toBe(2);
+
+      online(true);
+      backend.profileAnswer = { ...PROFILE, driver: { ...PROFILE.driver, id: 'drv-2' } };
+      backend.tripsAnswer = [];
+      await signIn();
+      await sync();
+      expect(backend.deliveriesSent).toEqual([]);
+      expect(await TestBed.inject(DeliveryService).listForTrip('trip-1')).toEqual([]);
+      await session.signOut();
+
+      backend.profileAnswer = PROFILE;
+      backend.tripsAnswer = [arrived()];
+      await signIn();
+      await sync();
+      expect(officeProof().receivedFiles).toHaveLength(2);
+    });
+
+    it('leaves no delivery, signature or photo behind once access is taken away', async () => {
+      online(false);
+      await submit(await signed());
+      online(true);
+      backend.profileAnswer = new BackendError('noDriverAccess');
+      later();
+      await TestBed.inject(DriverContextService).load();
+      expect(await local()).toEqual([]);
+      expect(photos().files.size).toBe(0);
+    });
+  });
+
   describe('trip steps', () => {
     const planned = () => remoteTrip({ status: 'planned', actualDeparture: null });
     const store = () => TestBed.inject(TripStore);
@@ -832,7 +1144,7 @@ describe('driver app on the backend', () => {
       await perform('resume');
       // The places on the route are not tapped one by one and do not hold the arrival back.
       await perform('arrive');
-      await perform('confirmDelivery', { note: 'Received by Rui' });
+      await TestBed.inject(DeliveryService).submit(store().byId('trip-1')!, proof({ notes: 'Received by Rui' }));
       await perform('complete', { endOdometerKm: 120_300 });
       expect(status()).toBe('completed');
       expect(backend.operations).toEqual([]);
@@ -856,6 +1168,8 @@ describe('driver app on the backend', () => {
       });
       expect(backend.operations[6].note).toBe('Received by Rui');
       expect(backend.operations[7].endOdometerKm).toBe(120_300);
+      // The proof follows the steps: dispatch is waiting for those.
+      expect(backend.calls.slice(-2)).toEqual(['trip:complete', 'delivery:full']);
       expect(queue().openOperations()).toEqual([]);
     });
 
@@ -945,19 +1259,13 @@ describe('driver app on the backend', () => {
       expect(text()).not.toContain('Report incident');
       expect(text()).not.toContain('Arrived at stop');
 
-      // Without proof of delivery a question is enough to confirm it.
       await perform('arrive');
       await shows('Confirm delivery');
-      vi.spyOn(TestBed.inject(DialogService), 'open').mockResolvedValue({
-        confirmed: true,
-        choice: null,
-        note: 'Rui',
-      });
-      [...element.querySelectorAll('button')]
-        .find((button) => button.textContent?.includes('Confirm delivery'))
-        ?.click();
+      await TestBed.inject(DeliveryService).submit(store().byId('trip-1')!, proof());
       await shows('Enter the final odometer reading');
       expect(status()).toBe('delivered');
+      expect(text()).toContain('Received by Rui Nhantumbo');
+      expect(text()).not.toContain('Add proof of delivery');
 
       // The trip is given to someone else.
       await sync();

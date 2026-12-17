@@ -136,6 +136,8 @@ describe('trip state machine', () => {
     expect(evaluateTransition(delivered, 'complete', ctx({ latestDelivery: delivery('full') })).reasons).toEqual(['endOdometerRequired']);
     expect(evaluateTransition(delivered, 'complete', ctx({ latestDelivery: delivery('full'), endOdometerKm: 900 })).reasons).toEqual(['endOdometerInvalid']);
     expect(evaluateTransition(delivered, 'complete', ctx({ latestDelivery: delivery('full'), endOdometerKm: 1590 })).nextStatus).toBe('completed');
+    // Dispatch may have marked it as delivered: the driver is not stuck without a proof.
+    expect(evaluateTransition(delivered, 'complete', ctx({ endOdometerKm: 1590 })).allowed).toBe(true);
     expect(evaluateTransition(trip('inTransit'), 'complete', ctx({ latestDelivery: delivery('full'), endOdometerKm: 1590 })).allowed).toBe(false);
   });
 

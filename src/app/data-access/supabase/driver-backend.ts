@@ -190,6 +190,31 @@ export interface RemoteExpenseAnswer extends RemoteOperationAnswer {
   receiptFileName?: string | null;
 }
 
+/** A delivery of the driver, as `driver_deliveries()` answers it. */
+export interface RemoteDelivery {
+  id: string;
+  tripId: string;
+  outcome: 'full' | 'partial' | 'failed';
+  failureReason: string | null;
+  receiverName: string;
+  receiverRole: string;
+  notes: string;
+  location: string;
+  deliveredAt: string;
+  signatureFileName: string | null;
+  photoFileNames: string[];
+  /** The files the office already has. */
+  receivedFiles: string[];
+  createdAt: string;
+}
+
+/** What `driver_submit_delivery()` takes. It names the files that will follow; the id recognises a repeat. */
+export type RemoteDeliverySubmission = Omit<RemoteDelivery, 'receivedFiles' | 'createdAt'>;
+
+export interface RemoteDeliveryAnswer extends RemoteOperationAnswer {
+  receivedFiles?: string[];
+}
+
 export type BackendFailure =
   /** No connection, a timeout, or the server is failing: what is on the device stays in use. */
   | 'unavailable'
@@ -224,6 +249,10 @@ export abstract class DriverBackend extends RemoteFiles {
   abstract applyOperation(operation: RemoteOperation): Promise<RemoteOperationAnswer>;
   abstract expenses(): Promise<RemoteExpense[]>;
   abstract submitExpense(expense: RemoteExpenseSubmission): Promise<RemoteExpenseAnswer>;
+  abstract deliveries(): Promise<RemoteDelivery[]>;
+  abstract submitDelivery(delivery: RemoteDeliverySubmission): Promise<RemoteDeliveryAnswer>;
+  /** Tells the office that files of a delivery have arrived. */
+  abstract confirmDeliveryFiles(deliveryId: string): Promise<RemoteDeliveryAnswer>;
   /** Stores a file. One already stored under the same name counts as done. */
   abstract uploadFile(path: string, file: Blob): Promise<void>;
   /** Tells the office the receipt of an expense has arrived. */

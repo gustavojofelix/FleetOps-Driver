@@ -51,9 +51,33 @@ export class LocalDatabase {
     await (await this.db()).put(store, value);
   }
 
+  /** Writes a record only if it is still there. Returns whether it was. */
+  async putExisting<S extends StoreName>(store: S, value: StoreRecordMap[S]): Promise<boolean> {
+    const tx = (await this.db()).transaction(store, 'readwrite');
+    const exists = (await tx.store.getKey(value.id)) !== undefined;
+    if (exists) {
+      await tx.store.put(value);
+    }
+    await tx.done;
+    return exists;
+  }
+
   async putMany<S extends StoreName>(store: S, values: readonly StoreRecordMap[S][]): Promise<void> {
     const tx = (await this.db()).transaction(store, 'readwrite');
     await Promise.all([...values.map((value) => tx.store.put(value)), tx.done]);
+  }
+
+  /** Replaces everything in a store at once: no reader finds it empty in between. */
+  async replaceAll<S extends StoreName>(
+    store: S,
+    values: readonly StoreRecordMap[S][],
+  ): Promise<void> {
+    const tx = (await this.db()).transaction(store, 'readwrite');
+    await Promise.all([
+      tx.store.clear(),
+      ...values.map((value) => tx.store.put(value)),
+      tx.done,
+    ]);
   }
 
   async delete(store: StoreName, id: string): Promise<void> {

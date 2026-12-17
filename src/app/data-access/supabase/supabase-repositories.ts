@@ -2,10 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { APP_CONFIG } from '../../core/config/app-config';
 import { Driver } from '../../core/models/driver';
 import { Organization } from '../../core/models/organization';
-import { SyncOperation } from '../../core/models/sync-operation';
-import { Trip } from '../../core/models/trip';
 import { Vehicle } from '../../core/models/vehicle';
-import { SyncSendResult, SyncTransport } from '../../core/sync/sync-transport';
 import { MockDriverRepository } from '../mock/mock-driver.repository';
 import { MockTripRepository } from '../mock/mock-trip.repository';
 import { MockVehicleRepository } from '../mock/mock-vehicle.repository';
@@ -112,26 +109,7 @@ export class SupabaseVehicleRepository extends MockVehicleRepository {
 export class SupabaseTripRepository extends MockTripRepository {
   private readonly data = inject(LiveData);
 
-  override async listMine(): Promise<Trip[]> {
-    await this.data.refreshTrips();
-    return super.listMine();
-  }
-}
-
-/**
- * The backend has no endpoint for what a driver records yet. Nothing is queued while the app is
- * read-only; should an operation exist anyway it is kept, never reported as sent.
- */
-@Injectable()
-export class PendingSyncTransport extends SyncTransport {
-  readonly kind = 'remote';
-
-  async send(operation: SyncOperation): Promise<SyncSendResult> {
-    void operation;
-    return {
-      kind: 'retryable',
-      code: 'notSupportedYet',
-      message: 'The backend does not accept driver records yet.',
-    };
+  override refresh(force = false): Promise<void> {
+    return force ? this.data.reloadTrips() : this.data.refreshTrips();
   }
 }

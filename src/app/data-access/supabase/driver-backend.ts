@@ -68,6 +68,9 @@ export interface RemoteCargo {
 export type RemoteTripStatus =
   'planned' | 'preparing' | 'in_transit' | 'delayed' | 'delivered' | 'completed' | 'cancelled';
 
+/** The steps a driver records in between; dispatch's status stays planned, preparing or in transit. */
+export type RemoteDriverStep = 'accepted' | 'ready_to_depart' | 'arrived';
+
 export interface RemoteTrip {
   id: string;
   reference: string;
@@ -87,6 +90,12 @@ export interface RemoteTrip {
   plannedArrival: string;
   actualDeparture: string | null;
   actualArrival: string | null;
+  driverStep: RemoteDriverStep | null;
+  driverStepAt: string | null;
+  /** The driver reported not being able to take the trip; it waits for dispatch. */
+  declineReason: string | null;
+  declinedAt: string | null;
+  endOdometerKm: number | null;
   delayReason: string | null;
   notes: string | null;
   vehicle: RemoteVehicle;
@@ -94,11 +103,41 @@ export interface RemoteTrip {
   updatedAt: string;
 }
 
+export type RemoteTripAction =
+  | 'accept'
+  | 'decline'
+  | 'ready'
+  | 'depart'
+  | 'delay'
+  | 'resume'
+  | 'arrive'
+  | 'deliver'
+  | 'complete';
+
+/** One step of a trip, as `driver_apply_operation()` takes it. */
+export interface RemoteOperation {
+  /** Recognises an operation sent twice. */
+  id: string;
+  tripId: string;
+  action: RemoteTripAction;
+  occurredAt: string;
+  note?: string;
+  location?: string;
+  endOdometerKm?: number;
+}
+
+export interface RemoteOperationAnswer {
+  result: 'accepted' | 'duplicate' | 'conflict' | 'rejected' | 'retryable';
+  code?: string;
+}
+
 export type BackendFailure =
   /** No connection, a timeout, or the server is failing: what is on the device stays in use. */
   | 'unavailable'
   /** The login is not (or no longer) a driver with access to the app. */
   | 'noDriverAccess'
+  /** The login on this device is no longer good: the driver signs in again. */
+  | 'loginExpired'
   | 'invalidCredentials'
   | 'samePin'
   | 'rejected';
@@ -123,4 +162,5 @@ export abstract class DriverBackend {
   abstract changePin(pin: string): Promise<void>;
   abstract profile(): Promise<RemoteProfile>;
   abstract trips(): Promise<RemoteTrip[]>;
+  abstract applyOperation(operation: RemoteOperation): Promise<RemoteOperationAnswer>;
 }

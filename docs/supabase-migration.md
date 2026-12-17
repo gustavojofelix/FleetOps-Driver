@@ -1,8 +1,8 @@
 # Migrating from mock data to Supabase
 
-> **Status:** the read side is implemented; everything a driver records is not.
+> **Status:** the read side and trip steps are implemented; the rest of what a driver records is not.
 >
-> Done (`src/app/data-access/supabase/`): sign-in with phone number and PIN, forced PIN change, the driver's profile and trips read through `driver_profile()` and `driver_trips()` and kept in IndexedDB for offline use. The app is read-only on the backend (`readOnly`) until the write side below exists.
+> Done (`src/app/data-access/supabase/`): sign-in with phone number and PIN, forced PIN change, the driver's profile and trips read through `driver_profile()` and `driver_trips()` and kept in IndexedDB for offline use. Trip steps are sent by `SupabaseSyncTransport` to `driver_apply_operation(jsonb)`, which applies each operation once. A trip with unsent steps keeps the phone's version when trips are read; after a refusal the server's version replaces it. Everything else stays closed by `BACKEND_FEATURES` until it has an endpoint.
 >
 > The backend that was built differs from sections 3 and 4 of this guide: a driver is linked by `drivers.user_id` (there is no `driver_memberships` table), is **not** an organisation member, and reads nothing straight from the tables — only through the two functions. See `docs/BACKEND_INTEGRATION.md` ("Driver app") in the web project. Sections 5 to 9 still describe work to do.
 

@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Routes } from '@angular/router';
 import en from '../assets/i18n/en.json';
 import ptMZ from '../assets/i18n/pt-MZ.json';
-import { APP_CONFIG, AppConfig, DEFAULT_APP_CONFIG } from '../app/core/config/app-config';
+import { ALL_FEATURES, APP_CONFIG, AppConfig, DEFAULT_APP_CONFIG } from '../app/core/config/app-config';
 import { LocationService } from '../app/core/gps/location-service';
 import { Dictionary } from '../app/core/i18n/translation-key';
 import { TranslationService } from '../app/core/i18n/translation.service';
@@ -21,7 +21,7 @@ export const TEST_CONFIG: AppConfig = {
   // The suites run the demo data layer, whatever backend the build is configured for.
   demoMode: true,
   backend: null,
-  readOnly: false,
+  features: ALL_FEATURES,
   allowDemoInspectionOverride: true,
   sync: { ...DEFAULT_APP_CONFIG.sync, baseBackoffMs: 1_000, maxAutomaticRetries: 3, sweepIntervalMs: 3_600_000 },
 };

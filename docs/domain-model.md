@@ -45,6 +45,8 @@ Implemented in [`trip-state-machine.ts`](../src/app/core/domain/trip-state-machi
 | recordFailedDelivery | arrived | (unchanged) | Latest delivery is failed; awaits dispatch |
 | complete | delivered | completed | Delivery confirmed; final odometer ≥ start odometer (configurable) |
 
+With the backend, features that are off (`features` in `app-config.ts`) are not prerequisites: stops in between do not hold back `arrive`, and `confirmDelivery` needs no delivery record.
+
 `cancelled` is set only by dispatch. The UI never sets a status directly. `TripWorkflowService.perform` evaluates the transition, saves with a version check, appends an event and queues one idempotent `transition` operation.
 
 ## Exceptional cases

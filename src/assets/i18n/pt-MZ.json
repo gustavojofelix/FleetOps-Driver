@@ -239,7 +239,8 @@
       "noExpenses": "Sem despesas registadas nesta viagem.",
       "events": "Registo da viagem",
       "noEvents": "Ainda sem eventos registados.",
-      "readOnly": "Estas são as suas viagens tal como planeadas pelo despacho. O registo das etapas da viagem na aplicação ainda não está disponível — continue a informar o despacho como habitualmente."
+      "partial": "As despesas, os incidentes e os documentos de entrega ainda não podem ser registados na aplicação — continue a comunicá-los ao despacho como habitualmente.",
+      "refused": "Uma etapa não foi aceite"
     },
     "trailerTypes": {
       "flatbed": "Plataforma",
@@ -352,7 +353,8 @@
       "reasonRequired": "Escolha um motivo.",
       "expectedMinutes": "Atraso previsto (minutos)",
       "expectedMinutesHint": "A sua estimativa. A aplicação não calcula atrasos.",
-      "submit": "Comunicar atraso"
+      "submit": "Comunicar atraso",
+      "estimate": "atraso previsto: {{minutes}} min"
     },
     "delayReasons": {
       "borderQueue": "Fila na fronteira",
@@ -387,7 +389,8 @@
         "completed": "Viagem concluída",
         "cancelled": "Viagem cancelada",
         "note": "Nota"
-      }
+      },
+      "refused": "Não aceite"
     },
     "toasts": {
       "accepted": "Viagem aceite.",
@@ -402,7 +405,13 @@
         "arrive": "Chegada a {{name}} registada.",
         "depart": "Saída de {{name}} registada.",
         "skip": "{{name}} saltada."
-      }
+      },
+      "delivered": "Entrega confirmada."
+    },
+    "deliverConfirm": {
+      "title": "Confirmar a entrega?",
+      "message": "A entrega a {{name}} será registada agora.",
+      "note": "Nota para o despacho"
     }
   },
   "inspection": {
@@ -1004,6 +1013,19 @@
       "create": "novo",
       "update": "actualização",
       "transition": "mudança de estado"
+    },
+    "refusedExplain": "Vale a versão do despacho, que já está à vista. Ligue ao despacho se estiver errada.",
+    "understood": "Entendi",
+    "problems": {
+      "tripChanged": "O despacho alterou esta viagem antes de a sua etapa chegar.",
+      "tripCancelled": "O despacho cancelou esta viagem.",
+      "tripNotAssigned": "Esta viagem já não lhe está atribuída.",
+      "companyReadOnly": "A conta FleetOps da sua empresa não pode registar alterações neste momento. A aplicação continua a tentar.",
+      "endOdometerInvalid": "A leitura final do conta-quilómetros não foi aceite.",
+      "unavailable": "O servidor não respondeu. A aplicação continua a tentar.",
+      "loginExpired": "A sua sessão terminou. Entre novamente para enviar.",
+      "noDriverAccess": "O seu acesso à aplicação foi retirado. Contacte a sua empresa.",
+      "other": "O servidor não aceitou este registo."
     }
   },
   "gps": {

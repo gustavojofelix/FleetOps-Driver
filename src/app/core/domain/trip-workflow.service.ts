@@ -11,6 +11,7 @@ import { EventLocation } from '../models/event-location';
 import { DeclineReasonCode, Trip } from '../models/trip';
 import { TripEvent, TripEventType } from '../models/trip-event';
 import { ON_ROAD_TRIP_STATUSES } from '../models/trip-status';
+import { TripTransitionPayload } from '../models/trip-transition';
 import { Clock } from '../services/clock';
 import { TripStore } from '../services/trip-store.service';
 import { SyncQueueService } from '../sync/sync-queue.service';
@@ -78,6 +79,7 @@ export class TripWorkflowService {
       latestDelivery: deliveries[0] ?? null,
       endOdometerKm,
       prerequisites: this.config.trip,
+      features: this.config.features,
     };
   }
 
@@ -124,9 +126,13 @@ export class TripWorkflowService {
         break;
       case 'arrive':
         next.actualArrival = now;
-        next.stops = trip.stops.map((stop, index) =>
-          index === trip.stops.length - 1 ? { ...stop, status: 'arrived', actualArrival: now } : stop,
-        );
+        next.stops = trip.stops.map((stop, index) => {
+          if (index === trip.stops.length - 1) {
+            return { ...stop, status: 'arrived', actualArrival: now };
+          }
+          // Stops that are not recorded one by one lie behind a trip that has arrived.
+          return stop.status === 'pending' && !this.config.features.stopProgress ? { ...stop, status: 'departed' } : stop;
+        });
         break;
       case 'complete':
         next.completedAt = now;
@@ -230,11 +236,12 @@ export class TripWorkflowService {
     const saved = await this.trips.save(next, previous.version);
     const event = this.buildEvent(saved, eventType, now, input, location, stopId);
     await this.trips.addEvent(event);
+    const payload: TripTransitionPayload = { action, fromStatus: previous.status, toStatus: saved.status, event, trip: saved };
     await this.queue.enqueue({
       entityType: 'trip',
       entityId: saved.id,
       operationType: 'transition',
-      payload: { action, fromStatus: previous.status, toStatus: saved.status, event, trip: saved },
+      payload,
       baseVersion: previous.version,
       operationId: `op-${event.id}`,
     });

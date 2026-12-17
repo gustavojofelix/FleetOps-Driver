@@ -4,6 +4,13 @@ import { TripEvent } from '../../core/models/trip-event';
 
 /** Trips assigned to the signed-in driver, their event log and position records. */
 export abstract class TripRepository {
+  /**
+   * Brings the copy on this device up to date, if there is a backend and a connection. The reads
+   * below never wait for the network.
+   */
+  async refresh(force = false): Promise<void> {
+    void force;
+  }
   abstract listMine(): Promise<Trip[]>;
   abstract getById(id: string): Promise<Trip | null>;
   /**

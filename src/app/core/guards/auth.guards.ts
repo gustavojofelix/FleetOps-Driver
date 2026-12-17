@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, CanDeactivateFn, Router } from '@angular/router';
 import { SessionStore } from '../auth/session-store';
-import { APP_CONFIG } from '../config/app-config';
+import { APP_CONFIG, Feature } from '../config/app-config';
 import { DialogService } from '../services/dialog.service';
 import { OnboardingService } from '../services/onboarding.service';
 
@@ -25,10 +25,13 @@ export const pinChangeGuard: CanActivateFn = () => {
 };
 
 /**
- * Screens that record or show what the backend does not handle yet. While the app is read-only
- * they are closed, so a driver never fills in something dispatch will not receive.
+ * Closes the screens of a feature the backend does not handle yet, so a driver never fills in
+ * something dispatch will not receive.
  */
-export const recordingGuard: CanActivateFn = () => (inject(APP_CONFIG).readOnly ? inject(Router).createUrlTree(['/home']) : true);
+export const featureGuard =
+  (feature: Feature): CanActivateFn =>
+  () =>
+    inject(APP_CONFIG).features[feature] ? true : inject(Router).createUrlTree(['/home']);
 
 /** Keeps signed-in drivers away from the login screen and sends first-time users to onboarding. */
 export const guestGuard: CanActivateFn = () => {

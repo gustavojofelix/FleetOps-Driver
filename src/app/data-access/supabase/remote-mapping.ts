@@ -17,13 +17,12 @@ import {
 
 /**
  * Dispatch keeps seven trip statuses in the web application; the app shows them with its own.
- * `preparing` (dispatch is getting the trip ready) is shown as "accepted": confirmed, not yet
- * on the road. The finer steps a driver records (inspection, ready to depart, arrived) have no
- * counterpart on the server yet.
+ * What the driver recorded in between (`driverStep`) refines them: until the trip leaves, it is
+ * "assigned" while the driver has not accepted it, whether or not dispatch is preparing it.
  */
 const TRIP_STATUS: Record<RemoteTripStatus, TripStatus> = {
   planned: 'assigned',
-  preparing: 'accepted',
+  preparing: 'assigned',
   in_transit: 'inTransit',
   delayed: 'delayed',
   delivered: 'delivered',
@@ -43,9 +42,19 @@ const TRAILER_TYPE: Record<string, TrailerType> = {
   tipper: 'tipper',
 };
 
-export function mapTripStatus(status: string): TripStatus {
+export function mapTripStatus(trip: Pick<RemoteTrip, 'status' | 'driverStep'>): TripStatus {
   // A status this version does not know is shown as assigned, not dropped with the trip.
-  return TRIP_STATUS[status as RemoteTripStatus] ?? 'assigned';
+  const status = TRIP_STATUS[trip.status] ?? 'assigned';
+  if (status === 'assigned') {
+    return trip.driverStep === 'ready_to_depart'
+      ? 'readyToDepart'
+      : trip.driverStep === 'accepted'
+        ? 'accepted'
+        : 'assigned';
+  }
+  return (status === 'inTransit' || status === 'delayed') && trip.driverStep === 'arrived'
+    ? 'arrived'
+    : status;
 }
 
 export function mapDriver(profile: RemoteProfile): Driver {
@@ -121,13 +130,15 @@ export function mapTrailer(trailer: RemoteTrailer, organizationId: string): Trai
 }
 
 const DEPARTED: readonly RemoteTripStatus[] = ['in_transit', 'delayed', 'delivered', 'completed'];
-const REACHED: readonly RemoteTripStatus[] = ['delivered', 'completed'];
+const REACHED: readonly TripStatus[] = ['arrived', 'delivered', 'completed'];
 
 export function mapTrip(
   trip: RemoteTrip,
   owner: { driverId: string; organizationId: string },
 ): Trip {
   const cargo = trip.cargo ?? {};
+  const status = mapTripStatus(trip);
+  const actualArrival = trip.actualArrival ?? (status === 'arrived' ? trip.driverStepAt : null);
   return {
     id: trip.id,
     organizationId: owner.organizationId,
@@ -136,8 +147,8 @@ export function mapTrip(
     vehicleId: trip.vehicle.id,
     trailerId: trip.trailer?.id ?? null,
     customerName: trip.customerName,
-    status: mapTripStatus(trip.status),
-    resumeStatus: trip.status === 'delayed' ? 'inTransit' : null,
+    status,
+    resumeStatus: status === 'delayed' ? 'inTransit' : null,
     cargo: {
       description: cargo.description ?? '',
       weightKg:
@@ -150,11 +161,11 @@ export function mapTrip(
       sealNumbers: cargo.sealNumber ? [cargo.sealNumber] : [],
       lines: [],
     },
-    stops: mapStops(trip),
+    stops: mapStops(trip, status, actualArrival),
     plannedDeparture: trip.plannedDeparture,
     plannedArrival: trip.plannedArrival,
     actualDeparture: trip.actualDeparture,
-    actualArrival: trip.actualArrival,
+    actualArrival,
     completedAt: trip.status === 'completed' ? (trip.actualArrival ?? trip.updatedAt) : null,
     instructions: (trip.notes ?? '')
       .split(/\r?\n/)
@@ -166,8 +177,10 @@ export function mapTrip(
     plannedDistanceKm: trip.plannedDistanceKm,
     budget: { fuel: null, tolls: null, allowances: null },
     startOdometerKm: null,
-    endOdometerKm: null,
-    declineRequest: null,
+    endOdometerKm: trip.endOdometerKm ?? null,
+    declineRequest: trip.declinedAt
+      ? { reasonCode: 'other', note: trip.declineReason ?? '', requestedAt: trip.declinedAt }
+      : null,
     inspectionOverride: null,
     cancellationReason: null,
     createdAt: trip.updatedAt,
@@ -180,9 +193,9 @@ export function mapTrip(
  * Origin, the places in between, destination. The backend knows when the trip left and arrived,
  * not where it is in between: the places in between stay pending until the trip has arrived.
  */
-function mapStops(trip: RemoteTrip): TripStop[] {
+function mapStops(trip: RemoteTrip, status: TripStatus, actualArrival: string | null): TripStop[] {
   const departed = DEPARTED.includes(trip.status) || trip.actualDeparture !== null;
-  const reached = REACHED.includes(trip.status);
+  const reached = REACHED.includes(status);
   const between = placesBetween(trip);
   const stop = (
     key: string,
@@ -215,7 +228,7 @@ function mapStops(trip: RemoteTrip): TripStop[] {
       type: 'delivery',
       ...place(trip.destination),
       plannedArrival: trip.plannedArrival,
-      actualArrival: trip.actualArrival,
+      actualArrival,
       actualDeparture: null,
       status: trip.status === 'completed' ? 'departed' : reached ? 'arrived' : 'pending',
     }),

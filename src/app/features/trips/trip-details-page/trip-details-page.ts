@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AiAssistantService } from '../../../core/ai/ai-assistant.service';
 import { APP_CONFIG } from '../../../core/config/app-config';
@@ -15,6 +15,7 @@ import { Trailer } from '../../../core/models/trailer';
 import { Trip } from '../../../core/models/trip';
 import { TripEvent, TripEventType } from '../../../core/models/trip-event';
 import { ON_ROAD_TRIP_STATUSES } from '../../../core/models/trip-status';
+import { TripTransitionPayload } from '../../../core/models/trip-transition';
 import { TripStop, TripStopType } from '../../../core/models/trip-stop';
 import { Vehicle } from '../../../core/models/vehicle';
 import { TripStore } from '../../../core/services/trip-store.service';
@@ -31,7 +32,8 @@ import { SyncStateBadge } from '../../../shared/components/sync-state-badge/sync
 import { TripStatusBadge } from '../../../shared/components/trip-status-badge/trip-status-badge';
 import { AppIconName } from '../../../shared/icons';
 import { AppDatePipe, AppNumberPipe, MoneyPipe } from '../../../shared/pipes/format.pipes';
-import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
+import { TranslateDynamicPipe, TranslatePipe } from '../../../shared/pipes/translate.pipe';
+import { syncProblemKey } from '../../../shared/utils/sync-problem';
 import { sumByCurrency } from '../../../shared/utils/money';
 import { TripActionPanel } from '../components/trip-action-panel/trip-action-panel';
 
@@ -83,6 +85,7 @@ const EVENT_ICONS: Partial<Record<TripEventType, AppIconName>> = {
     LoadingState,
     EmptyState,
     TranslatePipe,
+    TranslateDynamicPipe,
     AppDatePipe,
     AppNumberPipe,
     MoneyPipe,
@@ -103,8 +106,9 @@ export class TripDetailsPage {
   private readonly documentService = inject(DocumentService);
   private readonly queue = inject(SyncQueueService);
   protected readonly ai = inject(AiAssistantService);
-  /** With the backend, trips are shown as dispatch keeps them; recording comes later. */
-  protected readonly readOnly = inject(APP_CONFIG).readOnly;
+  protected readonly features = inject(APP_CONFIG).features;
+  /** Part of what happens on a trip cannot be recorded here yet; the driver is told so. */
+  protected readonly partial = !this.features.expenses || !this.features.incidents || !this.features.proofOfDelivery;
 
   readonly tripId = input.required<string>();
 
@@ -145,6 +149,15 @@ export class TripDetailsPage {
     });
   });
 
+  /** Steps of this trip the server refused, until the driver dismisses them in the sync centre. */
+  protected readonly refusedOps = computed(() => {
+    const id = this.tripId();
+    return this.queue
+      .operations()
+      .filter((op) => op.entityId === id && op.operationType === 'transition' && (op.status === 'conflict' || op.status === 'rejected'));
+  });
+  protected readonly refusal = computed(() => this.refusedOps()[0]?.error?.code ?? null);
+
   protected readonly eventItems = computed<TimelineItem[]>(() =>
     [...this.events()].reverse().map((event) => {
       const location =
@@ -154,13 +167,14 @@ export class TripDetailsPage {
             ? this.i18n.t('trips.events.locationManual', { description: event.location.description })
             : null;
       const reason = event.reasonCode && this.i18n.has(`trips.delayReasons.${event.reasonCode}`) ? this.i18n.translate(`trips.delayReasons.${event.reasonCode}`) : null;
+      const refused = this.refusedOps().some((op) => (op.payload as TripTransitionPayload).event?.id === event.id);
       return {
         id: event.id,
         icon: EVENT_ICONS[event.type] ?? 'dot',
         title: this.i18n.translate(`trips.events.types.${event.type}`),
-        subtitle: [reason, event.note].filter(Boolean).join(' — ') || null,
+        subtitle: [refused ? this.i18n.t('trips.events.refused') : null, reason, event.note].filter(Boolean).join(' — ') || null,
         meta: [this.format.date(event.occurredAt, 'dateTimeShort'), location].filter(Boolean).join(' · '),
-        state: event.type === 'inspectionFailed' || event.type === 'incidentReported' || event.type === 'delayReported' ? 'alert' : 'done',
+        state: refused || event.type === 'inspectionFailed' || event.type === 'incidentReported' || event.type === 'delayReported' ? 'alert' : 'done',
         stateLabel: '',
       };
     }),
@@ -181,13 +195,28 @@ export class TripDetailsPage {
       return 0;
     }
     const eventIds = new Set(this.events().map((e) => e.id));
-    return this.queue.openOperations().filter((op) => op.entityId === trip.id || eventIds.has(op.entityId)).length;
+    return this.queue.openOperations().filter((op) => op.status !== 'conflict' && op.status !== 'rejected').filter((op) => op.entityId === trip.id || eventIds.has(op.entityId)).length;
   });
 
   constructor() {
     effect(() => {
       void this.load(this.tripId());
     });
+    // Dispatch changed the trip, or it is no longer this driver's, while it is on the screen.
+    effect(() => {
+      const stored = this.store.byId(this.tripId());
+      const shown = untracked(this.trip);
+      if (!shown || shown.id !== untracked(this.tripId) || !untracked(this.store.loaded)) {
+        return;
+      }
+      if (!stored || stored.version !== shown.version || stored.updatedAt !== shown.updatedAt || stored.status !== shown.status) {
+        untracked(() => void this.load(shown.id, false));
+      }
+    });
+  }
+
+  protected problemKey(code: string): string {
+    return syncProblemKey(this.i18n, code);
   }
 
   protected docTypeKey(type: string): TranslationKey {

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { APP_CONFIG } from '../../../core/config/app-config';
+import { APP_CONFIG, Feature } from '../../../core/config/app-config';
 import { daysUntil, documentStatus } from '../../../core/domain/document-status';
 import { LocaleFormatService } from '../../../core/i18n/locale-format.service';
 import { TranslationKey } from '../../../core/i18n/translation-key';
@@ -16,10 +16,19 @@ import { AppDatePipe, AppNumberPipe } from '../../../shared/pipes/format.pipes';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 
 interface ProfileLink {
+  feature?: Feature;
   path: string;
   icon: AppIconName;
   labelKey: TranslationKey;
 }
+
+const PROFILE_LINKS: readonly ProfileLink[] = [
+  { feature: 'documents', path: '/documents', icon: 'document', labelKey: 'profile.links.documents' },
+  { feature: 'incidents', path: '/incidents', icon: 'siren', labelKey: 'profile.links.incidents' },
+  { path: '/sync', icon: 'cloudUpload', labelKey: 'profile.links.sync' },
+  { feature: 'locationSharing', path: '/location', icon: 'mapPin', labelKey: 'profile.links.location' },
+  { path: '/settings', icon: 'settings', labelKey: 'profile.links.settings' },
+];
 
 @Component({
   selector: 'app-profile-page',
@@ -38,14 +47,7 @@ export class ProfilePage {
   private readonly clock = inject(Clock);
   private readonly config = inject(APP_CONFIG);
 
-  /** With the backend only the settings are left: the other screens need what it does not serve yet. */
-  protected readonly links: readonly ProfileLink[] = [
-    { path: '/documents', icon: 'document', labelKey: 'profile.links.documents' },
-    { path: '/incidents', icon: 'siren', labelKey: 'profile.links.incidents' },
-    { path: '/sync', icon: 'cloudUpload', labelKey: 'profile.links.sync' },
-    { path: '/location', icon: 'mapPin', labelKey: 'profile.links.location' },
-    { path: '/settings', icon: 'settings', labelKey: 'profile.links.settings' },
-  ].filter((link): link is ProfileLink => !this.config.readOnly || link.path === '/settings');
+  protected readonly links = PROFILE_LINKS.filter((link) => !link.feature || this.config.features[link.feature]);
 
   protected readonly initials = computed(() =>
     (this.context.driver()?.fullName ?? '')

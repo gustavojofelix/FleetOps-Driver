@@ -16,6 +16,8 @@ export interface SyncOperation {
   /** Stable, client-generated ID; doubles as the idempotency key sent to the server. */
   id: string;
   organizationId: string;
+  /** Who recorded it. Missing on operations queued by earlier versions of the app. */
+  driverId?: string;
   entityType: EntityType;
   entityId: string;
   operationType: SyncOperationType;

@@ -8,6 +8,7 @@ import { SyncOperation } from '../models/sync-operation';
 import { Clock } from '../services/clock';
 import { ConnectivityService } from '../services/connectivity.service';
 import { NotificationCenter } from '../services/notification-center.service';
+import { TripStore } from '../services/trip-store.service';
 import { SyncQueueService } from './sync-queue.service';
 import { SyncSendResult, SyncTransport } from './sync-transport';
 
@@ -18,7 +19,8 @@ export type SyncEngineState = 'idle' | 'syncing';
  * Triggers: connectivity restored, app resumed, periodic sweep, new work enqueued, manual retry.
  *
  * Ordering: operations are sent oldest-first; if one fails for a record, later operations
- * for the same record wait so the server never sees changes out of order.
+ * for the same record wait so the server never sees changes out of order. A trip step the server
+ * refused is settled: the steps after it are sent too, and the server judges each one.
  */
 @Injectable({ providedIn: 'root' })
 export class SyncEngine {
@@ -29,8 +31,11 @@ export class SyncEngine {
   private readonly clock = inject(Clock);
   private readonly config = inject(APP_CONFIG).sync;
   private readonly notifications = inject(NotificationCenter);
+  private readonly trips = inject(TripStore);
 
   private running: Promise<void> | null = null;
+  /** Work may have been added after the running pass took its list: one more pass follows. */
+  private runAgain = false;
   private sweepTimer: ReturnType<typeof setInterval> | null = null;
   private appStateListener: PluginListenerHandle | null = null;
 
@@ -44,6 +49,12 @@ export class SyncEngine {
       const online = this.connectivity.online();
       const authenticated = this.sessions.isAuthenticated();
       if (online && authenticated) {
+        untracked(() => void this.syncNow());
+      }
+    });
+    // Something new was recorded → send it now, not at the next sweep.
+    effect(() => {
+      if (this.queue.unattemptedIds()) {
         untracked(() => void this.syncNow());
       }
     });
@@ -77,8 +88,16 @@ export class SyncEngine {
     if (!this.connectivity.online() || !this.sessions.isAuthenticated()) {
       return Promise.resolve();
     }
-    this.running ??= this.drain(options.manual ?? false).finally(() => {
+    if (this.running) {
+      this.runAgain = true;
+      return this.running;
+    }
+    this.running = this.drain(options.manual ?? false).finally(() => {
       this.running = null;
+      if (this.runAgain) {
+        this.runAgain = false;
+        void this.syncNow();
+      }
     });
     return this.running;
   }
@@ -114,10 +133,20 @@ export class SyncEngine {
     }
   }
 
+  /** The driver has read why the server refused a trip step; dispatch's version is already shown. */
+  async dismiss(operationId: string): Promise<void> {
+    const op = this.queue.operations().find((candidate) => candidate.id === operationId);
+    if (op?.status === 'conflict' || op?.status === 'rejected') {
+      await this.queue.discard(operationId);
+    }
+  }
+
   private async drain(manual: boolean): Promise<void> {
     this.state.set('syncing');
     try {
       const blockedEntities = new Set<string>();
+      let tripRefused = false;
+      const driverId = this.sessions.session()?.driverId;
       const now = this.clock.now().getTime();
       const candidates = this.queue
         .operations()
@@ -132,13 +161,21 @@ export class SyncEngine {
           blockedEntities.add(entityKey);
           continue;
         }
-        if (!this.connectivity.online()) {
+        // Someone else may have signed in meanwhile: steps go out only under their own driver.
+        if (!this.connectivity.online() || this.sessions.session()?.driverId !== driverId) {
           break;
         }
-        const succeeded = await this.sendOne(op);
-        if (!succeeded) {
+        const { status } = await this.sendOne(op);
+        const refused = status === 'conflict' || status === 'rejected';
+        if (refused && op.operationType === 'transition') {
+          tripRefused = true;
+        } else if (status !== 'synced') {
           blockedEntities.add(entityKey);
         }
+      }
+      if (tripRefused) {
+        // The phone shows a step that did not happen: take the trip as dispatch has it.
+        await this.trips.load({ force: true });
       }
       this.lastCompletedAt.set(this.clock.nowIso());
       await this.queue.prune();
@@ -147,10 +184,12 @@ export class SyncEngine {
     }
   }
 
-  private async sendOne(op: SyncOperation): Promise<boolean> {
+  private async sendOne(op: SyncOperation): Promise<SyncOperation> {
     const attemptAt = this.clock.nowIso();
     const inProgress: SyncOperation = { ...op, status: 'inProgress', lastAttemptAt: attemptAt, updatedAt: attemptAt };
-    await this.queue.persist(inProgress);
+    if (!(await this.queue.update(inProgress))) {
+      return op;
+    }
 
     let result: SyncSendResult;
     try {
@@ -159,12 +198,12 @@ export class SyncEngine {
       result = { kind: 'retryable', code: 'NETWORK_ERROR', message: errorMessage(error) };
     }
     const next = this.applyResult(inProgress, result);
-    await this.queue.persist(next);
+    const kept = await this.queue.update(next);
 
-    if ((next.status === 'failed' && !next.error?.retryable) || next.status === 'rejected' || next.status === 'conflict') {
+    if (kept && ((next.status === 'failed' && !next.error?.retryable) || next.status === 'rejected' || next.status === 'conflict')) {
       await this.notifications.notifySyncProblem(next);
     }
-    return next.status === 'synced';
+    return next;
   }
 
   private applyResult(op: SyncOperation, result: SyncSendResult): SyncOperation {
@@ -176,7 +215,7 @@ export class SyncEngine {
       case 'rejected':
         return { ...op, status: 'rejected', error: { code: result.code, message: result.message, retryable: false }, nextAttemptAt: null };
       case 'conflict':
-        return { ...op, status: 'conflict', error: { code: 'CONFLICT', message: result.message, retryable: false }, nextAttemptAt: null };
+        return { ...op, status: 'conflict', error: { code: result.code ?? 'CONFLICT', message: result.message, retryable: false }, nextAttemptAt: null };
       case 'retryable': {
         const retryCount = op.retryCount + 1;
         const exhausted = retryCount >= this.config.maxAutomaticRetries;

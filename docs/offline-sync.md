@@ -36,21 +36,21 @@ Viewing trips and details, inspections and odometer readings, expenses with rece
 - **Deduplication.** Enqueueing an existing operation ID is a no-op. Trip events, deliveries, incidents and inspection submissions use deterministic IDs (`op-<entityId>`), so retries and double taps never create duplicates.
 - **Coalescing.** An unsent `update` replaces the payload of an unsent `create` or `update` for the same record. `transition` operations are never merged, because each one is an audit event.
 - **Recovery.** An operation left `inProgress` by a crash returns to `pending` on load. Resending is safe because operations are idempotent.
-- **Scope.** Only the current organisation's operations are loaded. Operations survive sign-out and are sent after the next sign-in.
+- **Scope.** Only the operations of the signed-in driver are loaded. Unsent operations survive sign-out and are sent after that driver signs in again. They are wiped when the company takes the driver's access away.
 - **Pruning.** Synchronised operations older than 7 days are removed.
 
 ## Engine ([`sync-engine.service.ts`](../src/app/core/sync/sync-engine.service.ts))
 
-**Triggers:** connectivity restored, app resumed (`App` plugin), a 60-second sweep while in the foreground, sign-in, and manual "Send now" or retry.
+**Triggers:** a new operation, connectivity restored, app resumed (`App` plugin), a 60-second sweep while in the foreground, sign-in, and manual "Send now" or retry.
 
 The engine sends operations oldest-first and one at a time. If one operation fails, later operations for the same record are held so the server never sees changes out of order.
 
 | Transport result | Queue status | Behaviour |
 | --- | --- | --- |
 | `accepted` / `duplicate` | `synced` | Done |
-| `retryable` (network, 5xx) | `failed`, `retryable: true` | Exponential backoff (5 s × 2ⁿ, max 5 min, ±20 % jitter). After 6 attempts it stays `failed` with `retryable: false` and needs a manual retry. |
+| `retryable` (network, 5xx) | `failed`, `retryable: true` | Exponential backoff (5 s × 2ⁿ, max 5 min, ±20 % jitter). In the demo build, after 6 attempts it stays `failed` with `retryable: false` and needs a manual retry; with the backend it keeps trying. |
 | `rejected` (validation, authorisation) | `rejected` | No automatic retry; the driver is notified |
-| `conflict` | `conflict` | Local version kept; the driver may "Send my version again", and the server decides |
+| `conflict` | `conflict` | Local version kept; the driver may "Send my version again", and the server decides. For a trip step the decision is final: the trip is read again, later steps of the trip are still sent, and the driver dismisses the notice. |
 
 Permanent failures and conflicts create a `syncFailed` notification.
 
@@ -76,4 +76,4 @@ Records hold only an `AttachmentRef`. Base64 is used only as the transport forma
 ## Known gaps before production
 
 - Writing a record and enqueueing its operation are two IndexedDB writes, not one transaction. A crash between them leaves a saved-but-unqueued record. A remote implementation should use a single transaction or a reconciliation pass.
-- Pull-sync (fetching server changes) is not implemented. The mock only seeds. See [supabase-migration.md](supabase-migration.md).
+- Pull-sync covers the driver's profile and trips only. See [supabase-migration.md](supabase-migration.md).

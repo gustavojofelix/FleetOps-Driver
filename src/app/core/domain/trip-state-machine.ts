@@ -1,4 +1,4 @@
-import { TripPrerequisites } from '../config/app-config';
+import { FeatureFlags, TripPrerequisites } from '../config/app-config';
 import { DeliveryConfirmation } from '../models/delivery-confirmation';
 import { Trip } from '../models/trip';
 import { TripStatus } from '../models/trip-status';
@@ -44,6 +44,8 @@ export interface TransitionContext {
   /** Only for `complete`. */
   endOdometerKm: number | null;
   prerequisites: TripPrerequisites;
+  /** What cannot be recorded cannot be required either. */
+  features: Pick<FeatureFlags, 'stopProgress' | 'proofOfDelivery'>;
 }
 
 export interface TransitionCheck {
@@ -109,12 +111,15 @@ export function evaluateTransition(trip: Trip, action: TripAction, context: Tran
       break;
     case 'arrive': {
       const intermediate = trip.stops.slice(0, -1);
-      if (intermediate.some((stop) => stop.status === 'pending' || stop.status === 'arrived')) {
+      if (context.features.stopProgress && intermediate.some((stop) => stop.status === 'pending' || stop.status === 'arrived')) {
         reasons.push('stopsPending');
       }
       break;
     }
     case 'confirmDelivery': {
+      if (!context.features.proofOfDelivery) {
+        break;
+      }
       const delivery = context.latestDelivery;
       if (!delivery || delivery.outcome === 'failed') {
         reasons.push('deliveryRequired');
@@ -130,7 +135,7 @@ export function evaluateTransition(trip: Trip, action: TripAction, context: Tran
       break;
     case 'complete': {
       const delivery = context.latestDelivery;
-      if (!delivery || delivery.outcome === 'failed') {
+      if (context.features.proofOfDelivery && (!delivery || delivery.outcome === 'failed')) {
         reasons.push('deliveryRequired');
       }
       if (context.prerequisites.requireEndOdometer) {

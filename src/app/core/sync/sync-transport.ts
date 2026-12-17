@@ -9,12 +9,13 @@ export type SyncSendResult =
   | { kind: 'retryable'; code: string; message: string }
   /** The server rejected the data (validation, authorisation): retrying will not help. */
   | { kind: 'rejected'; code: string; message: string }
-  /** The record changed on the server since `baseVersion`. */
-  | { kind: 'conflict'; serverVersion: number; message: string };
+  /** The record changed on the server and the operation no longer fits it. */
+  | { kind: 'conflict'; serverVersion: number | null; code?: string; message: string };
 
 /**
- * Sends queued operations to the backend. The mock adapter simulates a server locally;
- * a Supabase adapter will call an RPC / Edge Function that applies operations idempotently.
+ * Sends queued operations to the backend. The mock adapter simulates a server locally; the
+ * Supabase adapter calls `driver_apply_operation()`, which applies each operation once.
+ * `code` values with a text under `sync.problems` are shown to the driver in their language.
  */
 export abstract class SyncTransport {
   /** Human-readable adapter name shown in the sync centre ("Demo simulator", "Supabase"). */

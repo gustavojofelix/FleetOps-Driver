@@ -25,8 +25,10 @@ export class TripStore {
         .sort((a, b) => a.plannedDeparture.localeCompare(b.plannedDeparture))[0] ?? null,
   );
 
-  async load(): Promise<void> {
+  /** `force` asks the backend even if the trips were read a moment ago. */
+  async load(options: { force?: boolean } = {}): Promise<void> {
     try {
+      await this.repository.refresh(options.force ?? false);
       this.trips.set(await this.repository.listMine());
       this.error.set(false);
     } catch {

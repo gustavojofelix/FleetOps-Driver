@@ -13,9 +13,7 @@
       <h2 class="summary__route">{{ trip.stops[0].city }} → {{ trip.stops[trip.stops.length - 1].city }}</h2>
       <p class="text-muted">{{ trip.customerName }}</p>
       <div class="row row--wrap">
-        @if (!readOnly) {
-          <app-sync-state-badge entityType="trip" [entityId]="trip.id" />
-        }
+        <app-sync-state-badge entityType="trip" [entityId]="trip.id" />
         @if (trip.crossBorder) {
           <span class="badge badge--info"><app-icon name="flag" [size]="12" /> {{ 'trips.card.crossBorder' | translate }}</span>
         }
@@ -31,13 +29,22 @@
       }
     </section>
 
-    @if (readOnly) {
+    @if (refusal(); as code) {
+      <a class="banner banner--warning" routerLink="/sync" role="status">
+        <app-icon name="warning" [size]="18" />
+        <span><span class="banner__title">{{ 'trips.details.refused' | translate }}</span><br />{{ problemKey(code) | translateDynamic }}</span>
+      </a>
+    }
+
+    @if (context(); as ctx) {
+      <app-trip-action-panel [trip]="trip" [context]="ctx" (changed)="refresh()" />
+    }
+
+    @if (partial && trip.status !== 'completed' && trip.status !== 'cancelled') {
       <p class="banner banner--info">
         <app-icon name="info" [size]="18" />
-        <span>{{ 'trips.details.readOnly' | translate }}</span>
+        <span>{{ 'trips.details.partial' | translate }}</span>
       </p>
-    } @else if (context(); as ctx) {
-      <app-trip-action-panel [trip]="trip" [context]="ctx" (changed)="refresh()" />
     }
 
     @if (ai.enabled() && trip.status !== 'completed' && trip.status !== 'cancelled') {
@@ -142,9 +149,8 @@
       }
     </section>
 
-    <!-- What the driver records: hidden until the backend receives it -->
-    @if (!readOnly) {
     <!-- Documents -->
+    @if (features.documents) {
     <section class="card">
       <div class="row row--between">
         <h3 class="card__title">{{ 'trips.details.requiredDocuments' | translate }}</h3>
@@ -166,8 +172,10 @@
       </ul>
       <p class="text-xs text-muted">{{ 'documents.disclaimer' | translate }}</p>
     </section>
+    }
 
     <!-- Inspection -->
+    @if (features.inspections) {
     <section class="card">
       <div class="row row--between">
         <h3 class="card__title">{{ 'trips.details.inspection' | translate }}</h3>
@@ -187,6 +195,7 @@
         <p class="text-sm text-muted">{{ 'inspection.summary.notRequired' | translate }}</p>
       }
     </section>
+    }
 
     <!-- Delivery -->
     @if (delivery(); as pod) {
@@ -203,6 +212,7 @@
     }
 
     <!-- Expenses -->
+    @if (features.expenses) {
     <section class="card">
       <div class="row row--between">
         <h3 class="card__title">{{ 'trips.details.expenses' | translate }}</h3>
@@ -221,11 +231,14 @@
         <p class="text-sm text-muted">{{ 'trips.details.noExpenses' | translate }}</p>
       }
     </section>
+    }
 
     <!-- GPS -->
-    <app-gps-status-card [tripId]="trip.id" [trackingAllowed]="onRoad()" />
+    @if (features.locationSharing) {
+      <app-gps-status-card [tripId]="trip.id" [trackingAllowed]="onRoad()" />
+    }
 
-    <!-- Event log -->
+    <!-- Event log: what this phone recorded -->
     <section class="card">
       <h3 class="card__title">{{ 'trips.details.events' | translate }}</h3>
       @if (eventItems().length) {
@@ -234,6 +247,5 @@
         <p class="text-sm text-muted">{{ 'trips.details.noEvents' | translate }}</p>
       }
     </section>
-    }
   }
 </div>

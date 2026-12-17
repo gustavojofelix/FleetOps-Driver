@@ -30,7 +30,7 @@
     @for (op of open(); track op.id) {
       <article class="card op">
         <div class="row row--between row--wrap">
-          <span class="text-strong">{{ entityKey(op) | translateDynamic }} · {{ operationKey(op) | translate }}</span>
+          <span class="text-strong">{{ entityName(op) }} · {{ operationKey(op) | translateDynamic }}</span>
           <span [class]="'badge badge--' + statusView[op.status].tone"><app-icon [name]="statusView[op.status].icon" [size]="12" /> {{ statusKey(op) | translate }}</span>
         </div>
         <p class="text-xs text-muted">{{ 'sync.createdAt' | translate: { time: (op.createdAt | appDate: 'dateTimeShort') } }}</p>
@@ -42,13 +42,15 @@
           </p>
         }
         @if (op.error; as error) {
-          <p class="text-sm op__error">{{ error.message }}</p>
+          <p class="text-sm op__error">{{ problem(error) }}</p>
         }
         <div class="row row--wrap">
-          @if (op.status === 'failed' || op.status === 'rejected') {
+          @if (isFinal(op)) {
+            <p class="text-sm">{{ 'sync.refusedExplain' | translate }}</p>
+            <button type="button" class="btn btn--secondary btn--sm" (click)="dismiss(op)">{{ 'sync.understood' | translate }}</button>
+          } @else if (op.status === 'failed' || op.status === 'rejected') {
             <button type="button" class="btn btn--secondary btn--sm" [disabled]="!connectivity.online()" (click)="retry(op)"><app-icon name="refresh" [size]="16" /> {{ 'common.actions.retry' | translate }}</button>
-          }
-          @if (op.status === 'conflict') {
+          } @else if (op.status === 'conflict') {
             <p class="text-sm">{{ 'sync.conflictExplain' | translate }}</p>
             <button type="button" class="btn btn--secondary btn--sm" [disabled]="!connectivity.online()" (click)="keepLocal(op)">{{ 'sync.keepLocal' | translate }}</button>
           }
@@ -66,7 +68,7 @@
         @for (op of recent(); track op.id) {
           <li class="list-item text-sm">
             <app-icon name="cloudCheck" [size]="16" />
-            <span class="grow">{{ entityKey(op) | translateDynamic }} · {{ operationKey(op) | translate }}</span>
+            <span class="grow">{{ entityName(op) }} · {{ operationKey(op) | translateDynamic }}</span>
             <span class="text-xs text-muted">{{ op.syncedAt | appDate: 'time' }}</span>
           </li>
         }

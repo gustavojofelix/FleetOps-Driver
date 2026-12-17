@@ -46,9 +46,10 @@ describe('driver forms', () => {
     setInputValue(root.querySelector('#odometer') as HTMLInputElement, '412900', 'change');
     await settle(fixture);
     buttonByText(fixture, 'Submit inspection').click();
-    await settle(fixture, 8);
-
-    expect(text(fixture)).toContain('No safety-critical failures');
+    await vi.waitFor(async () => {
+      await settle(fixture);
+      expect(text(fixture)).toContain('No safety-critical failures');
+    });
     expect(TestBed.inject(SyncQueueService).operations().some((op) => op.entityType === 'inspection')).toBe(true);
   });
 
@@ -68,9 +69,12 @@ describe('driver forms', () => {
     setInputValue(root.querySelector('#exp-supplier') as HTMLInputElement, 'Portagem de Inchope');
     await settle(fixture);
     buttonByText(fixture, 'Submit for review').click();
-    await settle(fixture, 8);
-
-    const saved = (await TestBed.inject(ExpenseRepository).listMine()).find((e) => e.supplier === 'Portagem de Inchope');
+    const saved = await vi.waitFor(async () => {
+      await settle(fixture);
+      const expense = (await TestBed.inject(ExpenseRepository).listMine()).find((e) => e.supplier === 'Portagem de Inchope');
+      expect(TestBed.inject(SyncQueueService).stateFor('expense', expense!.id)).toBe('pending');
+      return expense;
+    });
     expect(saved).toMatchObject({ status: 'submitted', category: 'tolls', amount: { amountMinor: 25_000, currency: 'MZN' }, tripId: 'trp-001' });
     expect(TestBed.inject(SyncQueueService).stateFor('expense', saved!.id)).toBe('pending');
   });
@@ -100,9 +104,10 @@ describe('driver forms', () => {
     (fixture.componentInstance as unknown as { signature: WritableSignal<AttachmentRef | null> }).signature.set(signature);
     await settle(fixture);
     buttonByText(fixture, 'Confirm delivery').click();
-    await settle(fixture, 8);
-
-    expect((await trips.getById('trp-001'))!.status).toBe('delivered');
+    await vi.waitFor(async () => {
+      await settle(fixture);
+      expect((await trips.getById('trp-001'))!.status).toBe('delivered');
+    });
     const [delivery] = await db.getAll('deliveries').then((all) => all.filter((d) => d.tripId === 'trp-001'));
     expect(delivery).toMatchObject({ outcome: 'partial', receiverName: 'R. Nhantumbo', signature: { id: 'sig-1' } });
   });
@@ -123,9 +128,11 @@ describe('driver forms', () => {
     expect((root.querySelector('#inc-description') as HTMLTextAreaElement).value).toBe('Camião avariado, motor sobreaquecido na EN7.');
 
     buttonByText(fixture, 'Save incident report').click();
-    await settle(fixture, 8);
+    await vi.waitFor(async () => {
+      await settle(fixture);
+      expect((await TestBed.inject(TripRepository).getById('trp-001'))!.status).toBe('incidentReported');
+    });
     const saved = (await TestBed.inject(IncidentRepository).listMine()).find((i) => i.description.startsWith('Camião avariado'));
     expect(saved).toMatchObject({ type: 'breakdown', tripId: 'trp-001', assistantUsed: true });
-    expect((await TestBed.inject(TripRepository).getById('trp-001'))!.status).toBe('incidentReported');
   });
 });

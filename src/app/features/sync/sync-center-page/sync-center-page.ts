@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslationKey } from '../../../core/i18n/translation-key';
-import { SyncOperation, SyncOperationStatus } from '../../../core/models/sync-operation';
+import { TranslationService } from '../../../core/i18n/translation.service';
+import { SyncError, SyncOperation, SyncOperationStatus } from '../../../core/models/sync-operation';
+import { TripTransitionPayload } from '../../../core/models/trip-transition';
 import { ConnectivityService } from '../../../core/services/connectivity.service';
 import { SyncEngine } from '../../../core/sync/sync-engine.service';
 import { SyncQueueService } from '../../../core/sync/sync-queue.service';
@@ -9,6 +11,7 @@ import { Icon } from '../../../shared/components/icon/icon';
 import { AppIconName } from '../../../shared/icons';
 import { AppDatePipe } from '../../../shared/pipes/format.pipes';
 import { TranslateDynamicPipe, TranslatePipe } from '../../../shared/pipes/translate.pipe';
+import { syncProblemKey } from '../../../shared/utils/sync-problem';
 
 const STATUS_VIEW: Record<SyncOperationStatus, { icon: AppIconName; tone: string }> = {
   pending: { icon: 'cloudUpload', tone: 'info' },
@@ -32,6 +35,7 @@ export class SyncCenterPage {
   protected readonly engine = inject(SyncEngine);
   protected readonly connectivity = inject(ConnectivityService);
   protected readonly statusView = STATUS_VIEW;
+  private readonly i18n = inject(TranslationService);
 
   protected readonly open = computed(() => [...this.queue.openOperations()].reverse());
   protected readonly recent = computed(() =>
@@ -49,12 +53,24 @@ export class SyncCenterPage {
     return `sync.status.${op.status}`;
   }
 
-  protected entityKey(op: SyncOperation): string {
-    return `sync.entities.${op.entityType}`;
+  /** A trip step is named after what the driver did: "Departed", "Delay reported". */
+  protected operationKey(op: SyncOperation): string {
+    const step = `trips.events.types.${this.transition(op)?.event?.type}`;
+    return this.i18n.has(step) ? step : `sync.operations.${op.operationType}`;
   }
 
-  protected operationKey(op: SyncOperation): TranslationKey {
-    return `sync.operations.${op.operationType}`;
+  protected entityName(op: SyncOperation): string {
+    return this.transition(op)?.trip?.reference ?? this.i18n.translate(`sync.entities.${op.entityType}`);
+  }
+
+  protected problem(error: SyncError): string {
+    // The demo simulator explains itself; the backend answers with codes.
+    return this.engine.transportKind === 'mock' ? error.message : this.i18n.translate(syncProblemKey(this.i18n, error.code));
+  }
+
+  /** The server's decision on a trip step is final: there is nothing to send again. */
+  protected isFinal(op: SyncOperation): boolean {
+    return op.operationType === 'transition' && (op.status === 'conflict' || op.status === 'rejected');
   }
 
   protected syncNow(): void {
@@ -63,6 +79,14 @@ export class SyncCenterPage {
 
   protected retry(op: SyncOperation): void {
     void this.engine.retry(op.id);
+  }
+
+  protected dismiss(op: SyncOperation): void {
+    void this.engine.dismiss(op.id);
+  }
+
+  private transition(op: SyncOperation): Partial<TripTransitionPayload> | null {
+    return op.operationType === 'transition' ? (op.payload as Partial<TripTransitionPayload> | null) : null;
   }
 
   protected keepLocal(op: SyncOperation): void {

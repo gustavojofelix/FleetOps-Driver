@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { DocumentService } from '../../../core/domain/document.service';
-import { APP_CONFIG } from '../../../core/config/app-config';
+import { APP_CONFIG, Feature } from '../../../core/config/app-config';
 import { ExpenseService } from '../../../core/domain/expense.service';
 import { IncidentService } from '../../../core/domain/incident.service';
 import { TransitionContext } from '../../../core/domain/trip-state-machine';
@@ -27,6 +27,7 @@ import { AppDatePipe } from '../../../shared/pipes/format.pipes';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 
 interface QuickAction {
+  feature?: Feature;
   icon: AppIconName;
   labelKey: TranslationKey;
   link: string;
@@ -64,7 +65,7 @@ export class HomePage {
   protected readonly expenses = inject(ExpenseService);
   protected readonly documents = inject(DocumentService);
   private readonly incidents = inject(IncidentService);
-  protected readonly readOnly = inject(APP_CONFIG).readOnly;
+  private readonly features = inject(APP_CONFIG).features;
 
   protected readonly now = signal(this.clock.now());
   protected readonly activeTrip = this.trips.activeTrip;
@@ -84,7 +85,7 @@ export class HomePage {
   protected readonly progress = computed(() => {
     const trip = this.focusTrip();
     // The backend knows when a trip left and arrived, not which stop it has reached.
-    if (!trip || this.readOnly) {
+    if (!trip || !this.features.stopProgress) {
       return null;
     }
     const done = trip.stops.filter((stop) => stop.status === 'departed' || stop.status === 'skipped').length;
@@ -107,21 +108,18 @@ export class HomePage {
   protected readonly topDocumentAlerts = computed(() => this.documents.alerts().slice(0, 2));
 
   protected readonly quickActions = computed<QuickAction[]>(() => {
-    if (this.readOnly) {
-      return [];
-    }
     const trip = this.focusTrip();
     const tripQuery: Record<string, string> = trip ? { tripId: trip.id } : {};
     const actions: QuickAction[] = [
-      { icon: 'receipt', labelKey: 'home.quick.addExpense', link: '/expenses/new', query: tripQuery },
-      { icon: 'fuel', labelKey: 'home.quick.addFuel', link: '/expenses/new', query: { ...tripQuery, category: 'fuel' } },
-      { icon: 'siren', labelKey: 'home.quick.reportIncident', link: '/incidents/new', query: tripQuery },
-      { icon: 'document', labelKey: 'home.quick.documents', link: '/documents' },
+      { feature: 'expenses', icon: 'receipt', labelKey: 'home.quick.addExpense', link: '/expenses/new', query: tripQuery },
+      { feature: 'expenses', icon: 'fuel', labelKey: 'home.quick.addFuel', link: '/expenses/new', query: { ...tripQuery, category: 'fuel' } },
+      { feature: 'incidents', icon: 'siren', labelKey: 'home.quick.reportIncident', link: '/incidents/new', query: tripQuery },
+      { feature: 'documents', icon: 'document', labelKey: 'home.quick.documents', link: '/documents' },
     ];
     if (trip && (trip.status === 'inTransit')) {
       actions.splice(2, 0, { icon: 'hourglass', labelKey: 'home.quick.reportDelay', link: `/trips/${trip.id}/delay` });
     }
-    return actions;
+    return actions.filter((action) => !action.feature || this.features[action.feature]);
   });
 
   constructor() {

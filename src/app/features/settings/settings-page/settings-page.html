@@ -23,7 +23,7 @@
     </div>
   </section>
 
-  @if (!config.readOnly) {
+  @if (config.features.documents) {
   <!-- Notifications -->
   <section class="card stack" aria-labelledby="notif-title">
     <h2 id="notif-title" class="card__title row"><app-icon name="bell" [size]="18" /> {{ 'settings.reminders.title' | translate }}</h2>
@@ -51,7 +51,7 @@
   </section>
 
   <!-- Privacy -->
-  @if (!config.readOnly) {
+  @if (config.features.locationSharing) {
   <a class="card card--interactive row" routerLink="/location">
     <app-icon name="mapPin" [size]="20" />
     <span class="grow">

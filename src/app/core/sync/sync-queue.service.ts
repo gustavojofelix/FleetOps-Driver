@@ -3,6 +3,7 @@ import { newId } from '../../shared/utils/id';
 import { SessionStore } from '../auth/session-store';
 import { EntityType } from '../models/entity-ref';
 import { RecordSyncState, SyncOperation, SyncOperationType } from '../models/sync-operation';
+import { TripTransitionPayload } from '../models/trip-transition';
 import { Clock } from '../services/clock';
 import { LocalDatabase } from '../storage/local-database';
 import { partitionValid } from '../storage/record-guards';
@@ -41,13 +42,22 @@ export class SyncQueueService {
   readonly attentionCount = computed(
     () => this.operations().filter((op) => op.status === 'rejected' || op.status === 'conflict' || (op.status === 'failed' && !op.error?.retryable)).length,
   );
+  /** Never tried yet. A change here means there is something new to send. */
+  readonly unattemptedIds = computed(() =>
+    this.operations()
+      .filter((op) => op.status === 'pending' && op.lastAttemptAt === null)
+      .map((op) => op.id)
+      .join(),
+  );
   readonly openOperations = computed(() => this.operations().filter((op) => op.status !== 'synced'));
 
   async load(): Promise<void> {
     const { valid } = partitionValid('syncQueue', await this.db.getAll('syncQueue'));
     const session = this.sessions.session();
-    // Operations survive sign-out but are only shown/sent for their own organisation.
-    const visible = session ? valid.filter((op) => op.organizationId === session.organizationId) : [];
+    // Operations survive sign-out but are only shown/sent for the driver who recorded them.
+    const visible = session
+      ? valid.filter((op) => op.organizationId === session.organizationId && (op.driverId === undefined || op.driverId === session.driverId))
+      : [];
     // An operation stuck "in progress" means the app stopped mid-send; it is safe to resend (idempotent).
     const recovered = visible.map((op) => (op.status === 'inProgress' ? { ...op, status: 'pending' as const } : op));
     this.operations.set(recovered.sort((a, b) => a.createdAt.localeCompare(b.createdAt)));
@@ -88,6 +98,7 @@ export class SyncQueueService {
     const operation: SyncOperation = {
       id: request.operationId ?? newId('op'),
       organizationId: session.organizationId,
+      driverId: session.driverId,
       entityType: request.entityType,
       entityId: request.entityId,
       operationType: request.operationType,
@@ -106,6 +117,18 @@ export class SyncQueueService {
     return operation;
   }
 
+  /**
+   * Records how sending went. An operation removed meanwhile (access taken away while it was on
+   * its way) stays removed. Returns whether it was still there.
+   */
+  async update(operation: SyncOperation): Promise<boolean> {
+    if (!(await this.db.putExisting('syncQueue', operation))) {
+      return false;
+    }
+    this.operations.update((list) => list.map((op) => (op.id === operation.id ? operation : op)));
+    return true;
+  }
+
   async persist(operation: SyncOperation): Promise<void> {
     await this.db.put('syncQueue', operation);
     this.operations.update((list) => {
@@ -117,6 +140,18 @@ export class SyncQueueService {
       next[index] = operation;
       return next;
     });
+  }
+
+  /** Drops an operation the server refused for good, once the driver has seen it. */
+  async discard(operationId: string): Promise<void> {
+    const operation = this.operations().find((op) => op.id === operationId);
+    const event = (operation?.payload as Partial<TripTransitionPayload> | null | undefined)?.event;
+    if (operation?.operationType === 'transition' && event) {
+      // A step that did not count does not belong in the trip log either.
+      await this.db.delete('tripEvents', event.id);
+    }
+    await this.db.delete('syncQueue', operationId);
+    this.operations.update((list) => list.filter((op) => op.id !== operationId));
   }
 
   /** Returns `null` when the record has no queued history (seeded/synchronised data). */

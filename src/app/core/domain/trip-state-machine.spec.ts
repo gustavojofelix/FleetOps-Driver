@@ -1,4 +1,4 @@
-import { DEFAULT_APP_CONFIG } from '../config/app-config';
+import { ALL_FEATURES, DEFAULT_APP_CONFIG } from '../config/app-config';
 import { DeliveryConfirmation } from '../models/delivery-confirmation';
 import { Trip } from '../models/trip';
 import { TripStatus } from '../models/trip-status';
@@ -55,6 +55,7 @@ function ctx(overrides: Partial<TransitionContext> = {}): TransitionContext {
     latestDelivery: null,
     endOdometerKm: null,
     prerequisites: DEFAULT_APP_CONFIG.trip,
+    features: ALL_FEATURES,
     ...overrides,
   };
 }

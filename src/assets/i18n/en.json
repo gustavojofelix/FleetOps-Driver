@@ -239,7 +239,8 @@
       "noExpenses": "No expenses recorded for this trip.",
       "events": "Trip log",
       "noEvents": "No events recorded yet.",
-      "readOnly": "These are your trips as planned by dispatch. Recording trip steps in the app is not available yet — keep reporting to dispatch as usual."
+      "partial": "Expenses, incidents and delivery documents cannot be recorded in the app yet — keep reporting them to dispatch as usual.",
+      "refused": "A step was not accepted"
     },
     "trailerTypes": {
       "flatbed": "Flatbed",
@@ -352,7 +353,8 @@
       "reasonRequired": "Choose a reason.",
       "expectedMinutes": "Expected delay (minutes)",
       "expectedMinutesHint": "Your own estimate. The app does not calculate delays.",
-      "submit": "Report delay"
+      "submit": "Report delay",
+      "estimate": "expected delay: {{minutes}} min"
     },
     "delayReasons": {
       "borderQueue": "Border queue",
@@ -387,7 +389,8 @@
         "completed": "Trip completed",
         "cancelled": "Trip cancelled",
         "note": "Note"
-      }
+      },
+      "refused": "Not accepted"
     },
     "toasts": {
       "accepted": "Trip accepted.",
@@ -402,7 +405,13 @@
         "arrive": "Arrival at {{name}} recorded.",
         "depart": "Departure from {{name}} recorded.",
         "skip": "{{name}} skipped."
-      }
+      },
+      "delivered": "Delivery confirmed."
+    },
+    "deliverConfirm": {
+      "title": "Confirm the delivery?",
+      "message": "The delivery to {{name}} will be recorded now.",
+      "note": "Note for dispatch"
     }
   },
   "inspection": {
@@ -1004,6 +1013,19 @@
       "create": "new",
       "update": "update",
       "transition": "status change"
+    },
+    "refusedExplain": "Dispatch's version of the trip is the one that counts and is already shown. Call dispatch if it is wrong.",
+    "understood": "Understood",
+    "problems": {
+      "tripChanged": "Dispatch changed this trip before your step arrived.",
+      "tripCancelled": "Dispatch cancelled this trip.",
+      "tripNotAssigned": "This trip is no longer assigned to you.",
+      "companyReadOnly": "Your company's FleetOps account cannot record changes right now. The app keeps trying.",
+      "endOdometerInvalid": "The final odometer reading was not accepted.",
+      "unavailable": "No answer from the server. The app keeps trying.",
+      "loginExpired": "Your session has ended. Sign in again to send this.",
+      "noDriverAccess": "Your access to the app was removed. Contact your company.",
+      "other": "The server did not accept this."
     }
   },
   "gps": {

@@ -57,7 +57,7 @@ export class TripActionPanel {
   /** The next intermediate stop the driver can act on while on the road. */
   protected readonly nextStop = computed<TripStop | null>(() => {
     const trip = this.trip();
-    if (trip.status !== 'inTransit' && trip.status !== 'delayed') {
+    if (!this.config.features.stopProgress || (trip.status !== 'inTransit' && trip.status !== 'delayed')) {
       return null;
     }
     return trip.stops.slice(1, -1).find((stop) => stop.status === 'pending' || stop.status === 'arrived') ?? null;
@@ -117,7 +117,9 @@ export class TripActionPanel {
         break;
       case 'arrived':
         if (!this.failedDelivery()) {
-          list.push(this.action('delivery', 'trips.actions.confirmDelivery', 'package', 'success', () => this.navigate('delivery'), null));
+          // With proof of delivery there is a form to fill in; without it, a question is enough.
+          const confirm = this.config.features.proofOfDelivery ? () => this.navigate('delivery') : () => this.deliver();
+          list.push(this.action('delivery', 'trips.actions.confirmDelivery', 'package', 'success', confirm, null));
         }
         break;
       case 'delivered':
@@ -129,7 +131,7 @@ export class TripActionPanel {
         break;
     }
 
-    if (['readyToDepart', 'inTransit', 'delayed', 'arrived', 'incidentReported'].includes(trip.status)) {
+    if (this.config.features.incidents && ['readyToDepart', 'inTransit', 'delayed', 'arrived', 'incidentReported'].includes(trip.status)) {
       list.push(this.action('incident', 'trips.actions.reportIncident', 'siren', 'secondary', () => this.reportIncident(), null));
     }
     return list;
@@ -260,6 +262,20 @@ export class TripActionPanel {
     });
     if (confirmed) {
       await this.perform('arrive', 'trips.toasts.arrived');
+    }
+  }
+
+  private async deliver(): Promise<void> {
+    const result = await this.dialogs.open({
+      titleKey: 'trips.deliverConfirm.title',
+      messageKey: 'trips.deliverConfirm.message',
+      params: { name: this.trip().customerName },
+      withNote: true,
+      noteLabelKey: 'trips.deliverConfirm.note',
+      confirmKey: 'trips.actions.confirmDelivery',
+    });
+    if (result.confirmed) {
+      await this.perform('confirmDelivery', 'trips.toasts.delivered', { note: result.note });
     }
   }
 

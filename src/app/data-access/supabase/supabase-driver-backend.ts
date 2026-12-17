@@ -6,6 +6,8 @@ import {
   BackendError,
   BackendFailure,
   DriverBackend,
+  RemoteOperation,
+  RemoteOperationAnswer,
   RemoteProfile,
   RemoteTrip,
 } from './driver-backend';
@@ -19,6 +21,7 @@ const loginStorage = {
 
 interface RpcError {
   code?: string;
+  message?: string;
 }
 
 /** `DriverBackend` over supabase-js. The library is loaded on first use, never in demo builds. */
@@ -78,11 +81,15 @@ export class SupabaseDriverBackend extends DriverBackend {
     return (await this.rpc<RemoteTrip[] | null>('driver_trips')) ?? [];
   }
 
-  private async rpc<T>(name: string): Promise<T> {
+  applyOperation(operation: RemoteOperation): Promise<RemoteOperationAnswer> {
+    return this.rpc<RemoteOperationAnswer>('driver_apply_operation', { p_operation: operation });
+  }
+
+  private async rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
     const client = await this.client();
     let answer: { data: unknown; error: RpcError | null; status: number };
     try {
-      answer = await client.rpc(name);
+      answer = await client.rpc(name, args);
     } catch {
       throw new BackendError('unavailable');
     }
@@ -112,12 +119,20 @@ export class SupabaseDriverBackend extends DriverBackend {
 }
 
 /**
- * `42501` is how the database says "this login has no driver access" (revoked, driver inactive,
- * or no login at all). An expired or unknown token is the same to the driver: sign in again.
+ * `42501` with its own message is how the functions say "this login has no driver access" (revoked
+ * or driver inactive). Any other refusal of the login means it is no longer good. The difference
+ * matters: only the first one wipes what has not been sent yet.
  */
-function rpcFailure(error: RpcError, status: number): BackendFailure {
-  if (error.code === '42501' || status === 401 || status === 403) {
+export function rpcFailure(error: RpcError, status: number): BackendFailure {
+  if (error.code === '42501' && error.message?.includes('no driver access')) {
     return 'noDriverAccess';
+  }
+  if (error.code === '42501' || status === 401 || status === 403) {
+    return 'loginExpired';
+  }
+  // Data the database cannot take (22: malformed value, 23: constraint, P0001: a rule).
+  if (/^(22|23)/.test(error.code ?? '') || error.code === 'P0001') {
+    return 'rejected';
   }
   return 'unavailable';
 }

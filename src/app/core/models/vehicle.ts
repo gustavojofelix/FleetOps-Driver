@@ -8,7 +8,7 @@ export interface Vehicle extends TenantOwned {
   fleetNumber: string;
   make: string;
   model: string;
-  year: number;
+  year: number | null;
   type: VehicleType;
   fuelTankLitres: number;
   lastKnownOdometerKm: number | null;

@@ -2,7 +2,10 @@
   <h3 id="emergency-title" class="row"><app-icon name="siren" [size]="18" /> {{ 'emergency.title' | translate }}</h3>
   @if (dispatch(); as contact) {
     <p class="text-sm">
-      <span class="text-strong">{{ contact.teamName }}</span> · {{ 'emergency.hours' | translate: { hours: contact.hours } }}
+      <span class="text-strong">{{ contact.teamName }}</span>
+      @if (contact.hours) {
+        · {{ 'emergency.hours' | translate: { hours: contact.hours } }}
+      }
     </p>
     @if (telHref(); as href) {
       <a class="btn btn--danger btn--block" [href]="href">

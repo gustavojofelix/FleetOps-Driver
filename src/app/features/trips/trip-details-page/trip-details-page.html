@@ -13,7 +13,9 @@
       <h2 class="summary__route">{{ trip.stops[0].city }} → {{ trip.stops[trip.stops.length - 1].city }}</h2>
       <p class="text-muted">{{ trip.customerName }}</p>
       <div class="row row--wrap">
-        <app-sync-state-badge entityType="trip" [entityId]="trip.id" />
+        @if (!readOnly) {
+          <app-sync-state-badge entityType="trip" [entityId]="trip.id" />
+        }
         @if (trip.crossBorder) {
           <span class="badge badge--info"><app-icon name="flag" [size]="12" /> {{ 'trips.card.crossBorder' | translate }}</span>
         }
@@ -29,7 +31,12 @@
       }
     </section>
 
-    @if (context(); as ctx) {
+    @if (readOnly) {
+      <p class="banner banner--info">
+        <app-icon name="info" [size]="18" />
+        <span>{{ 'trips.details.readOnly' | translate }}</span>
+      </p>
+    } @else if (context(); as ctx) {
       <app-trip-action-panel [trip]="trip" [context]="ctx" (changed)="refresh()" />
     }
 
@@ -102,7 +109,10 @@
         <dt>{{ 'trips.details.vehicle' | translate }}</dt>
         <dd>
           @if (vehicle(); as v) {
-            {{ v.registration }} · {{ v.make }} {{ v.model }} ({{ v.fleetNumber }})
+            {{ v.registration }} · {{ v.make }} {{ v.model }}
+            @if (v.fleetNumber) {
+              ({{ v.fleetNumber }})
+            }
           } @else {
             —
           }
@@ -132,6 +142,8 @@
       }
     </section>
 
+    <!-- What the driver records: hidden until the backend receives it -->
+    @if (!readOnly) {
     <!-- Documents -->
     <section class="card">
       <div class="row row--between">
@@ -222,5 +234,6 @@
         <p class="text-sm text-muted">{{ 'trips.details.noEvents' | translate }}</p>
       }
     </section>
+    }
   }
 </div>

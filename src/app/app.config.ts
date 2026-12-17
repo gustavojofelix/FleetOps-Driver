@@ -2,7 +2,8 @@ import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalE
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling, withViewTransitions } from '@angular/router';
 import { routes } from './app.routes';
 import { AppBootstrap } from './core/services/app-bootstrap.service';
-import { provideMockDataAccess, providePlatformServices } from './data-access/providers';
+import { provideMockDataAccess, providePlatformServices, provideSupabaseDataAccess } from './data-access/providers';
+import { environment } from '../environments/environment';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -14,7 +15,7 @@ export const appConfig: ApplicationConfig = {
       withViewTransitions({ skipInitialTransition: true }),
     ),
     providePlatformServices(),
-    provideMockDataAccess(),
+    environment.backend ? provideSupabaseDataAccess() : provideMockDataAccess(),
     provideAppInitializer(() => inject(AppBootstrap).init()),
   ],
 };

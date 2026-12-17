@@ -38,13 +38,14 @@ export class ProfilePage {
   private readonly clock = inject(Clock);
   private readonly config = inject(APP_CONFIG);
 
+  /** With the backend only the settings are left: the other screens need what it does not serve yet. */
   protected readonly links: readonly ProfileLink[] = [
     { path: '/documents', icon: 'document', labelKey: 'profile.links.documents' },
     { path: '/incidents', icon: 'siren', labelKey: 'profile.links.incidents' },
     { path: '/sync', icon: 'cloudUpload', labelKey: 'profile.links.sync' },
     { path: '/location', icon: 'mapPin', labelKey: 'profile.links.location' },
     { path: '/settings', icon: 'settings', labelKey: 'profile.links.settings' },
-  ];
+  ].filter((link): link is ProfileLink => !this.config.readOnly || link.path === '/settings');
 
   protected readonly initials = computed(() =>
     (this.context.driver()?.fullName ?? '')
@@ -66,7 +67,7 @@ export class ProfilePage {
       today,
       this.config.documentExpiryWarningDays,
     );
-    return { ...driver.licence, status, days: daysUntil(driver.licence.expiresOn, today), statusKey: `documents.status.${status}` as TranslationKey };
+    return { ...driver.licence, status, days: driver.licence.expiresOn ? daysUntil(driver.licence.expiresOn, today) : 0, statusKey: `documents.status.${status}` as TranslationKey };
   });
 
   protected async signOut(): Promise<void> {

@@ -20,6 +20,7 @@ export class AppHeader {
   private readonly router = inject(Router);
   protected readonly tracking = inject(TripLocationService);
   protected readonly demoMode = inject(APP_CONFIG).demoMode;
+  protected readonly readOnly = inject(APP_CONFIG).readOnly;
 
   readonly titleKey = input.required<TranslationKey>();
   readonly showBack = input(false);

@@ -88,12 +88,38 @@
       "email": "Enter a valid email address.",
       "password": "Enter your password.",
       "invalidCredentials": "Email or password is incorrect.",
-      "unavailable": "Sign-in is not available right now. Please try again."
+      "unavailable": "Sign-in is not available right now. Please try again.",
+      "phone": "Enter your phone number.",
+      "pin": "Enter your 6-digit PIN.",
+      "invalidPhoneOrPin": "Phone number or PIN is incorrect.",
+      "noDriverAccess": "This number has no access to the app. Ask your company to give you access."
     },
     "demo": {
       "title": "Demo accounts",
       "explain": "Tap an account to fill in the form. All demo accounts use the password {{password}}.",
       "security": "Demo sign-in is checked on this device only. It is not production authentication."
+    },
+    "subtitlePhone": "Use your phone number and the PIN your transport company gave you.",
+    "phone": "Phone number",
+    "phoneHint": "The number your company has on record, for example 84 123 4567.",
+    "pin": "PIN",
+    "showPin": "Show PIN",
+    "hidePin": "Hide PIN",
+    "forgotPin": "Forgot your PIN? Ask your company for a new one."
+  },
+  "changePin": {
+    "title": "Choose your PIN",
+    "subtitle": "The PIN your company gave you only works once. Choose a new one that only you know.",
+    "pin": "New PIN",
+    "pinHint": "6 digits.",
+    "confirmation": "Repeat the new PIN",
+    "submit": "Save PIN",
+    "errors": {
+      "pin": "The PIN must have 6 digits.",
+      "mismatch": "The two PINs are not the same.",
+      "samePin": "Choose a PIN different from the one you were given.",
+      "rejected": "This PIN was not accepted. Choose another one.",
+      "unavailable": "The PIN could not be saved right now. Check your connection and try again."
     }
   },
   "home": {
@@ -212,14 +238,17 @@
       "expenseCount": "{{count}} expense(s) recorded",
       "noExpenses": "No expenses recorded for this trip.",
       "events": "Trip log",
-      "noEvents": "No events recorded yet."
+      "noEvents": "No events recorded yet.",
+      "readOnly": "These are your trips as planned by dispatch. Recording trip steps in the app is not available yet — keep reporting to dispatch as usual."
     },
     "trailerTypes": {
       "flatbed": "Flatbed",
       "container": "Container chassis",
       "tanker": "Tanker",
       "curtainside": "Curtain-side",
-      "refrigerated": "Refrigerated"
+      "refrigerated": "Refrigerated",
+      "lowbed": "Lowbed",
+      "tipper": "Tipper"
     },
     "stopTypes": {
       "pickup": "Collection",

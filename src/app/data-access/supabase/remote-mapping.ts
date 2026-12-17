@@ -1,0 +1,255 @@
+import { Driver } from '../../core/models/driver';
+import { CURRENCY_CODES, CurrencyCode } from '../../core/models/money';
+import { Organization } from '../../core/models/organization';
+import { Trailer, TrailerType } from '../../core/models/trailer';
+import { Trip } from '../../core/models/trip';
+import { TripStatus } from '../../core/models/trip-status';
+import { TripStop, TripStopStatus } from '../../core/models/trip-stop';
+import { Vehicle, VehicleType } from '../../core/models/vehicle';
+import {
+  RemoteLocation,
+  RemoteProfile,
+  RemoteTrailer,
+  RemoteTrip,
+  RemoteTripStatus,
+  RemoteVehicle,
+} from './driver-backend';
+
+/**
+ * Dispatch keeps seven trip statuses in the web application; the app shows them with its own.
+ * `preparing` (dispatch is getting the trip ready) is shown as "accepted": confirmed, not yet
+ * on the road. The finer steps a driver records (inspection, ready to depart, arrived) have no
+ * counterpart on the server yet.
+ */
+const TRIP_STATUS: Record<RemoteTripStatus, TripStatus> = {
+  planned: 'assigned',
+  preparing: 'accepted',
+  in_transit: 'inTransit',
+  delayed: 'delayed',
+  delivered: 'delivered',
+  completed: 'completed',
+  cancelled: 'cancelled',
+};
+
+const VEHICLE_TYPE: Record<string, VehicleType> = { truck_tractor: 'tractor' };
+
+const TRAILER_TYPE: Record<string, TrailerType> = {
+  flatbed: 'flatbed',
+  skeletal: 'container',
+  tautliner: 'curtainside',
+  tanker: 'tanker',
+  refrigerated: 'refrigerated',
+  lowbed: 'lowbed',
+  tipper: 'tipper',
+};
+
+export function mapTripStatus(status: string): TripStatus {
+  // A status this version does not know is shown as assigned, not dropped with the trip.
+  return TRIP_STATUS[status as RemoteTripStatus] ?? 'assigned';
+}
+
+export function mapDriver(profile: RemoteProfile): Driver {
+  const driver = profile.driver;
+  return {
+    id: driver.id,
+    organizationId: driver.organizationId,
+    employeeNumber: driver.employeeNumber ?? '',
+    fullName: [driver.firstName, driver.lastName].filter(Boolean).join(' '),
+    preferredName: driver.firstName,
+    phone: driver.phone ?? '',
+    // Not part of what the backend tells the app about a driver.
+    email: '',
+    homeDepot: '',
+    licence: {
+      number: driver.licenceNumber ?? '',
+      categories: driver.licenceCategory ? [driver.licenceCategory] : [],
+      issuingCountry: '',
+      issuedOn: null,
+      expiresOn: driver.licenceExpiry,
+    },
+    assignedVehicleId: profile.vehicle?.id ?? null,
+    assignedTrailerId: profile.trailer?.id ?? null,
+  };
+}
+
+export function mapOrganization(profile: RemoteProfile): Organization | null {
+  const organization = profile.organization;
+  if (!organization) {
+    return null;
+  }
+  const currency = organization.reportingCurrency as CurrencyCode;
+  return {
+    id: organization.id,
+    name: organization.displayName,
+    country: '',
+    timezone: organization.timeZone ?? 'Africa/Maputo',
+    defaultCurrency: CURRENCY_CODES.includes(currency) ? currency : 'MZN',
+    // The company's own number: the backend has no separate dispatch contact.
+    dispatch: {
+      teamName: organization.displayName,
+      phone: organization.phone?.trim() || null,
+      hours: '',
+      isDemoValue: false,
+    },
+  };
+}
+
+export function mapVehicle(vehicle: RemoteVehicle, organizationId: string): Vehicle {
+  return {
+    id: vehicle.id,
+    organizationId,
+    registration: vehicle.plateNumber,
+    fleetNumber: vehicle.fleetNumber ?? '',
+    make: vehicle.make ?? '',
+    model: vehicle.model ?? '',
+    year: null,
+    type: VEHICLE_TYPE[vehicle.type ?? ''] ?? 'rigid',
+    fuelTankLitres: vehicle.tankCapacityL ?? 0,
+    lastKnownOdometerKm: vehicle.odometerKm,
+  };
+}
+
+export function mapTrailer(trailer: RemoteTrailer, organizationId: string): Trailer {
+  return {
+    id: trailer.id,
+    organizationId,
+    registration: trailer.plateNumber,
+    type: TRAILER_TYPE[trailer.type ?? ''] ?? 'flatbed',
+    axles: null,
+    capacityTonnes: trailer.capacityTonnes ?? 0,
+  };
+}
+
+const DEPARTED: readonly RemoteTripStatus[] = ['in_transit', 'delayed', 'delivered', 'completed'];
+const REACHED: readonly RemoteTripStatus[] = ['delivered', 'completed'];
+
+export function mapTrip(
+  trip: RemoteTrip,
+  owner: { driverId: string; organizationId: string },
+): Trip {
+  const cargo = trip.cargo ?? {};
+  return {
+    id: trip.id,
+    organizationId: owner.organizationId,
+    reference: trip.reference,
+    driverId: owner.driverId,
+    vehicleId: trip.vehicle.id,
+    trailerId: trip.trailer?.id ?? null,
+    customerName: trip.customerName,
+    status: mapTripStatus(trip.status),
+    resumeStatus: trip.status === 'delayed' ? 'inTransit' : null,
+    cargo: {
+      description: cargo.description ?? '',
+      weightKg:
+        typeof cargo.weightTonnes === 'number' && cargo.weightTonnes > 0
+          ? Math.round(cargo.weightTonnes * 1000)
+          : null,
+      // The backend does not record dangerous goods; the badge is shown only when it is known.
+      hazardous: false,
+      containerNumbers: cargo.containerRef ? [cargo.containerRef] : [],
+      sealNumbers: cargo.sealNumber ? [cargo.sealNumber] : [],
+      lines: [],
+    },
+    stops: mapStops(trip),
+    plannedDeparture: trip.plannedDeparture,
+    plannedArrival: trip.plannedArrival,
+    actualDeparture: trip.actualDeparture,
+    actualArrival: trip.actualArrival,
+    completedAt: trip.status === 'completed' ? (trip.actualArrival ?? trip.updatedAt) : null,
+    instructions: (trip.notes ?? '')
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean),
+    requiredDocumentTypes: [],
+    requiresPreTripInspection: false,
+    crossBorder: trip.crossBorder,
+    plannedDistanceKm: trip.plannedDistanceKm,
+    budget: { fuel: null, tolls: null, allowances: null },
+    startOdometerKm: null,
+    endOdometerKm: null,
+    declineRequest: null,
+    inspectionOverride: null,
+    cancellationReason: null,
+    createdAt: trip.updatedAt,
+    updatedAt: trip.updatedAt,
+    version: 1,
+  };
+}
+
+/**
+ * Origin, the places in between, destination. The backend knows when the trip left and arrived,
+ * not where it is in between: the places in between stay pending until the trip has arrived.
+ */
+function mapStops(trip: RemoteTrip): TripStop[] {
+  const departed = DEPARTED.includes(trip.status) || trip.actualDeparture !== null;
+  const reached = REACHED.includes(trip.status);
+  const between = placesBetween(trip);
+  const stop = (
+    key: string,
+    sequence: number,
+    fields: Omit<TripStop, 'id' | 'sequence'>,
+  ): TripStop => ({ id: `${trip.id}:${key}`, sequence, ...fields });
+
+  return [
+    stop('origin', 1, {
+      type: 'pickup',
+      ...place(trip.origin),
+      plannedArrival: trip.plannedDeparture,
+      actualArrival: null,
+      actualDeparture: trip.actualDeparture,
+      status: departed ? 'departed' : 'pending',
+    }),
+    ...between.map((name, index) =>
+      stop(`via-${index + 1}`, index + 2, {
+        type: isBorderPost(name, trip.borderPost) ? ('border' as const) : ('waypoint' as const),
+        name,
+        city: name,
+        countryCode: '',
+        plannedArrival: null,
+        actualArrival: null,
+        actualDeparture: null,
+        status: (reached ? 'departed' : 'pending') as TripStopStatus,
+      }),
+    ),
+    stop('destination', between.length + 2, {
+      type: 'delivery',
+      ...place(trip.destination),
+      plannedArrival: trip.plannedArrival,
+      actualArrival: trip.actualArrival,
+      actualDeparture: null,
+      status: trip.status === 'completed' ? 'departed' : reached ? 'arrived' : 'pending',
+    }),
+  ];
+}
+
+function place(location: RemoteLocation): Pick<TripStop, 'name' | 'city' | 'countryCode'> {
+  return {
+    name: location.site || location.city,
+    city: location.city,
+    countryCode: location.country ?? '',
+  };
+}
+
+/** The waypoints without the two ends, which the route usually repeats. */
+function placesBetween(trip: RemoteTrip): string[] {
+  const names = (trip.waypoints ?? []).filter(
+    (name) => typeof name === 'string' && name.trim().length > 0,
+  );
+  const same = (a: string, b: string) =>
+    a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+  if (names.length && same(names[0], trip.origin.city)) {
+    names.shift();
+  }
+  if (names.length && same(names[names.length - 1], trip.destination.city)) {
+    names.pop();
+  }
+  return names;
+}
+
+/** A border post is written as its two sides, e.g. "Machipanda / Forbes". */
+function isBorderPost(name: string, borderPost: string | null): boolean {
+  return (borderPost ?? '')
+    .split('/')
+    .map((side) => side.trim().toLocaleLowerCase())
+    .includes(name.trim().toLocaleLowerCase());
+}

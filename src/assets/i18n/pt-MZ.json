@@ -88,12 +88,38 @@
       "email": "Introduza um email válido.",
       "password": "Introduza a palavra-passe.",
       "invalidCredentials": "Email ou palavra-passe incorrectos.",
-      "unavailable": "Não é possível entrar neste momento. Tente novamente."
+      "unavailable": "Não é possível entrar neste momento. Tente novamente.",
+      "phone": "Introduza o seu número de telefone.",
+      "pin": "Introduza o seu PIN de 6 dígitos.",
+      "invalidPhoneOrPin": "O número de telefone ou o PIN está incorrecto.",
+      "noDriverAccess": "Este número não tem acesso à aplicação. Peça à sua empresa que lhe dê acesso."
     },
     "demo": {
       "title": "Contas de demonstração",
       "explain": "Toque numa conta para preencher o formulário. Todas as contas de demonstração usam a palavra-passe {{password}}.",
       "security": "O acesso de demonstração é verificado apenas neste telemóvel. Não é autenticação de produção."
+    },
+    "subtitlePhone": "Use o seu número de telefone e o PIN que a sua transportadora lhe deu.",
+    "phone": "Número de telefone",
+    "phoneHint": "O número que a empresa tem registado, por exemplo 84 123 4567.",
+    "pin": "PIN",
+    "showPin": "Mostrar PIN",
+    "hidePin": "Ocultar PIN",
+    "forgotPin": "Esqueceu-se do PIN? Peça um novo à sua empresa."
+  },
+  "changePin": {
+    "title": "Escolha o seu PIN",
+    "subtitle": "O PIN que a empresa lhe deu só serve uma vez. Escolha um novo que só você conheça.",
+    "pin": "Novo PIN",
+    "pinHint": "6 dígitos.",
+    "confirmation": "Repita o novo PIN",
+    "submit": "Guardar PIN",
+    "errors": {
+      "pin": "O PIN tem de ter 6 dígitos.",
+      "mismatch": "Os dois PIN não são iguais.",
+      "samePin": "Escolha um PIN diferente do que lhe foi dado.",
+      "rejected": "Este PIN não foi aceite. Escolha outro.",
+      "unavailable": "Não foi possível guardar o PIN agora. Verifique a ligação e tente novamente."
     }
   },
   "home": {
@@ -212,14 +238,17 @@
       "expenseCount": "{{count}} despesa(s) registada(s)",
       "noExpenses": "Sem despesas registadas nesta viagem.",
       "events": "Registo da viagem",
-      "noEvents": "Ainda sem eventos registados."
+      "noEvents": "Ainda sem eventos registados.",
+      "readOnly": "Estas são as suas viagens tal como planeadas pelo despacho. O registo das etapas da viagem na aplicação ainda não está disponível — continue a informar o despacho como habitualmente."
     },
     "trailerTypes": {
       "flatbed": "Plataforma",
       "container": "Porta-contentores",
       "tanker": "Cisterna",
       "curtainside": "Cortinas laterais",
-      "refrigerated": "Frigorífico"
+      "refrigerated": "Frigorífico",
+      "lowbed": "Porta-máquinas",
+      "tipper": "Basculante"
     },
     "stopTypes": {
       "pickup": "Carregamento",

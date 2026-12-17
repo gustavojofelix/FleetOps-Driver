@@ -14,10 +14,14 @@
     <section class="card">
       <h3 class="card__title">{{ 'profile.details' | translate }}</h3>
       <dl class="kv">
-        <dt>{{ 'profile.depot' | translate }}</dt>
-        <dd>{{ driver.homeDepot }}</dd>
-        <dt>{{ 'profile.email' | translate }}</dt>
-        <dd>{{ driver.email }}</dd>
+        @if (driver.homeDepot) {
+          <dt>{{ 'profile.depot' | translate }}</dt>
+          <dd>{{ driver.homeDepot }}</dd>
+        }
+        @if (driver.email) {
+          <dt>{{ 'profile.email' | translate }}</dt>
+          <dd>{{ driver.email }}</dd>
+        }
         <dt>{{ 'profile.phone' | translate }}</dt>
         <dd>{{ driver.phone }}</dd>
       </dl>
@@ -35,7 +39,7 @@
           <dt>{{ 'profile.licence.categories' | translate }}</dt>
           <dd>{{ lic.categories.join(', ') }}</dd>
           <dt>{{ 'profile.licence.expires' | translate }}</dt>
-          <dd>{{ lic.expiresOn | appDate }}</dd>
+          <dd>{{ lic.expiresOn ? (lic.expiresOn | appDate) : '—' }}</dd>
         </dl>
         @if (lic.status === 'expiringSoon') {
           <p class="text-sm text-warning">{{ 'documents.warnings.expiringSoon' | translate: { days: lic.days } }}</p>
@@ -51,7 +55,10 @@
         <dt>{{ 'trips.details.vehicle' | translate }}</dt>
         <dd>
           @if (context.vehicle(); as v) {
-            {{ v.registration }} · {{ v.make }} {{ v.model }} ({{ v.year }})
+            {{ v.registration }} · {{ v.make }} {{ v.model }}
+            @if (v.year) {
+              ({{ v.year }})
+            }
           } @else {
             {{ 'profile.noVehicle' | translate }}
           }

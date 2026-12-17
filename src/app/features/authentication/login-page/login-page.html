@@ -5,51 +5,80 @@
       <app-language-switch />
     </div>
     <h1>{{ 'login.title' | translate }}</h1>
-    <p class="login__subtitle">{{ 'login.subtitle' | translate }}</p>
+    <p class="login__subtitle">
+      {{ (demoMode ? 'login.subtitle' : 'login.subtitlePhone') | translate }}
+    </p>
   </header>
 
   <form class="card login__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <div class="field">
-      <label class="field__label" for="login-email">{{ 'login.email' | translate }}</label>
+      <label class="field__label" for="login-identifier">{{
+        (demoMode ? 'login.email' : 'login.phone') | translate
+      }}</label>
       <input
-        id="login-email"
+        id="login-identifier"
         class="input"
-        type="email"
-        inputmode="email"
-        autocomplete="username"
-        formControlName="email"
-        [attr.aria-invalid]="showError('email')"
-        [attr.aria-describedby]="showError('email') ? 'login-email-error' : null"
+        [type]="demoMode ? 'email' : 'tel'"
+        [attr.inputmode]="demoMode ? 'email' : 'tel'"
+        [attr.autocomplete]="demoMode ? 'username' : 'tel'"
+        formControlName="identifier"
+        [attr.aria-invalid]="showError('identifier')"
+        [attr.aria-describedby]="
+          showError('identifier')
+            ? 'login-identifier-error'
+            : demoMode
+              ? null
+              : 'login-identifier-hint'
+        "
       />
-      @if (showError('email')) {
-        <p id="login-email-error" class="field__error">{{ 'login.errors.email' | translate }}</p>
+      @if (showError('identifier')) {
+        <p id="login-identifier-error" class="field__error">
+          {{ (demoMode ? 'login.errors.email' : 'login.errors.phone') | translate }}
+        </p>
+      } @else if (!demoMode) {
+        <p id="login-identifier-hint" class="field__hint">{{ 'login.phoneHint' | translate }}</p>
       }
     </div>
 
     <div class="field">
-      <label class="field__label" for="login-password">{{ 'login.password' | translate }}</label>
+      <label class="field__label" for="login-secret">{{
+        (demoMode ? 'login.password' : 'login.pin') | translate
+      }}</label>
       <div class="login__password">
         <input
-          id="login-password"
+          id="login-secret"
           class="input"
-          [type]="showPassword() ? 'text' : 'password'"
+          [type]="showSecret() ? 'text' : 'password'"
+          [attr.inputmode]="demoMode ? null : 'numeric'"
+          [attr.maxlength]="demoMode ? null : 6"
           autocomplete="current-password"
-          formControlName="password"
-          [attr.aria-invalid]="showError('password')"
-          [attr.aria-describedby]="showError('password') ? 'login-password-error' : null"
+          formControlName="secret"
+          [attr.aria-invalid]="showError('secret')"
+          [attr.aria-describedby]="showError('secret') ? 'login-secret-error' : null"
         />
         <button
           type="button"
           class="icon-btn login__toggle"
-          [attr.aria-label]="(showPassword() ? 'login.hidePassword' : 'login.showPassword') | translate"
-          [attr.aria-pressed]="showPassword()"
-          (click)="showPassword.set(!showPassword())"
+          [attr.aria-label]="
+            (demoMode
+              ? showSecret()
+                ? 'login.hidePassword'
+                : 'login.showPassword'
+              : showSecret()
+                ? 'login.hidePin'
+                : 'login.showPin'
+            ) | translate
+          "
+          [attr.aria-pressed]="showSecret()"
+          (click)="showSecret.set(!showSecret())"
         >
-          <app-icon [name]="showPassword() ? 'eyeOff' : 'eye'" [size]="20" />
+          <app-icon [name]="showSecret() ? 'eyeOff' : 'eye'" [size]="20" />
         </button>
       </div>
-      @if (showError('password')) {
-        <p id="login-password-error" class="field__error">{{ 'login.errors.password' | translate }}</p>
+      @if (showError('secret')) {
+        <p id="login-secret-error" class="field__error">
+          {{ (demoMode ? 'login.errors.password' : 'login.errors.pin') | translate }}
+        </p>
       }
     </div>
 
@@ -57,26 +86,37 @@
       @if (failure(); as error) {
         <p class="banner banner--danger" role="alert">
           <app-icon name="alert" [size]="18" />
-          <span>{{ (error === 'invalidCredentials' ? 'login.errors.invalidCredentials' : 'login.errors.unavailable') | translate }}</span>
+          <span>{{ failureKey(error) | translate }}</span>
         </p>
       }
     </div>
 
     <app-primary-action-button type="submit" labelKey="login.submit" icon="lock" [busy]="busy()" />
+
+    @if (!demoMode) {
+      <p class="text-sm text-muted">{{ 'login.forgotPin' | translate }}</p>
+    }
   </form>
 
   @if (demoMode) {
     <section class="card login__demo" aria-labelledby="demo-accounts-title">
-      <h2 id="demo-accounts-title" class="row"><app-icon name="info" [size]="18" /> {{ 'login.demo.title' | translate }}</h2>
-      <p class="text-sm text-muted">{{ 'login.demo.explain' | translate: { password: demoPassword } }}</p>
+      <h2 id="demo-accounts-title" class="row">
+        <app-icon name="info" [size]="18" /> {{ 'login.demo.title' | translate }}
+      </h2>
+      <p class="text-sm text-muted">
+        {{ 'login.demo.explain' | translate: { password: demoPassword } }}
+      </p>
       <ul class="list">
         @for (account of demoAccounts; track account.email) {
           <li>
             <button type="button" class="list-item" (click)="useDemoAccount(account)">
               <app-icon name="user" [size]="20" />
               <span class="grow">
-                <span class="text-strong">{{ account.name }}</span><br />
-                <span class="text-sm text-muted">{{ account.email }} · {{ account.organization }}</span>
+                <span class="text-strong">{{ account.name }}</span
+                ><br />
+                <span class="text-sm text-muted"
+                  >{{ account.email }} · {{ account.organization }}</span
+                >
               </span>
               <app-icon name="chevronRight" [size]="18" />
             </button>

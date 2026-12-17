@@ -1,8 +1,11 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { IDBPDatabase, openDB } from 'idb';
+import { APP_CONFIG } from '../config/app-config';
 import { STORE_NAMES, StoreName, StoreRecordMap } from './store-schema';
 
 export const DATABASE_NAME = 'fleetops-driver';
+/** What was read from the backend is kept apart from demo fixtures, so the two never mix. */
+export const LIVE_DATABASE_NAME = 'fleetops-driver-live';
 /** Bump when stores change; add an explicit migration step in `upgrade`. */
 export const DATABASE_VERSION = 1;
 
@@ -15,7 +18,7 @@ export class LocalDatabase {
   private dbPromise: Promise<IDBPDatabase> | null = null;
 
   /** Overridable for tests so each suite gets an isolated database. */
-  databaseName = DATABASE_NAME;
+  databaseName = inject(APP_CONFIG).demoMode ? DATABASE_NAME : LIVE_DATABASE_NAME;
 
   private db(): Promise<IDBPDatabase> {
     this.dbPromise ??= openDB(this.databaseName, DATABASE_VERSION, {

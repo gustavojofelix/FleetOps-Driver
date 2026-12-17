@@ -1,13 +1,21 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { Router } from '@angular/router';
 import { APP_CONFIG } from '../../../core/config/app-config';
+import { TranslationKey } from '../../../core/i18n/translation-key';
 import { AppSessionService } from '../../../core/services/app-session.service';
+import { AuthFailure } from '../../../data-access/repositories/auth.repository';
+import { isValidPin, loginPhone } from '../../../data-access/supabase/login-alias';
 import { Icon } from '../../../shared/components/icon/icon';
 import { LanguageSwitch } from '../../../shared/components/language-switch/language-switch';
 import { PrimaryActionButton } from '../../../shared/components/primary-action-button/primary-action-button';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
-import { AuthFailure } from '../../../data-access/repositories/auth.repository';
 
 interface DemoAccountHint {
   email: string;
@@ -23,6 +31,21 @@ const DEMO_ACCOUNTS: readonly DemoAccountHint[] = [
 ];
 export const DEMO_PASSWORD = 'demo1234';
 
+const phoneNumber = (control: AbstractControl<string>): ValidationErrors | null =>
+  loginPhone(control.value) ? null : { phone: true };
+const pin = (control: AbstractControl<string>): ValidationErrors | null =>
+  isValidPin(control.value) ? null : { pin: true };
+
+const FAILURE_KEYS: Record<AuthFailure, TranslationKey> = {
+  invalidCredentials: 'login.errors.invalidCredentials',
+  noDriverAccess: 'login.errors.noDriverAccess',
+  unavailable: 'login.errors.unavailable',
+};
+
+/**
+ * Sign-in. With the backend a driver uses their phone number and the PIN the company gave them;
+ * the demo build keeps its documented e-mail accounts.
+ */
 @Component({
   selector: 'app-login-page',
   imports: [ReactiveFormsModule, Icon, LanguageSwitch, PrimaryActionButton, TranslatePipe],
@@ -38,16 +61,22 @@ export class LoginPage {
   protected readonly demoPassword = DEMO_PASSWORD;
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(4)]],
+    identifier: [
+      '',
+      this.demoMode ? [Validators.required, Validators.email] : [Validators.required, phoneNumber],
+    ],
+    secret: [
+      '',
+      this.demoMode ? [Validators.required, Validators.minLength(4)] : [Validators.required, pin],
+    ],
   });
   protected readonly busy = signal(false);
   protected readonly failure = signal<AuthFailure | null>(null);
-  protected readonly showPassword = signal(false);
+  protected readonly showSecret = signal(false);
   protected readonly submitted = signal(false);
 
   protected useDemoAccount(account: DemoAccountHint): void {
-    this.form.setValue({ email: account.email, password: DEMO_PASSWORD });
+    this.form.setValue({ identifier: account.email, secret: DEMO_PASSWORD });
     this.failure.set(null);
   }
 
@@ -60,11 +89,12 @@ export class LoginPage {
     this.busy.set(true);
     this.failure.set(null);
     try {
-      const { email, password } = this.form.getRawValue();
-      const result = await this.session.signIn(email, password);
+      const { identifier, secret } = this.form.getRawValue();
+      const result = await this.session.signIn(identifier, secret);
       if (result.ok) {
-        // The password is not kept anywhere after this point.
+        // The password or PIN is not kept anywhere after this point.
         this.form.reset();
+        // A driver with a PIN from the company is sent on to choose their own.
         await this.router.navigateByUrl('/home');
       } else {
         this.failure.set(result.error);
@@ -74,8 +104,15 @@ export class LoginPage {
     }
   }
 
-  protected showError(control: 'email' | 'password'): boolean {
+  protected showError(control: 'identifier' | 'secret'): boolean {
     const field = this.form.controls[control];
     return field.invalid && (field.touched || this.submitted());
+  }
+
+  protected failureKey(error: AuthFailure): TranslationKey {
+    if (error === 'invalidCredentials' && !this.demoMode) {
+      return 'login.errors.invalidPhoneOrPin';
+    }
+    return FAILURE_KEYS[error];
   }
 }

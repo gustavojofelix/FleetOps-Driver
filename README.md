@@ -2,9 +2,22 @@
 
 Driver-facing mobile app for the **FleetOps MZ** transport and fleet-management platform. It's built for professional truck drivers in Mozambique and the Southern African region.
 
-Angular 21 (standalone, signals, zoneless) + Capacitor 8 for Android (iOS-ready). The app runs entirely on **local JSON fixtures, IndexedDB and a simulated sync adapter**. You don't need a backend, API keys or credentials. The data layer sits behind repository interfaces, so it can be replaced with Supabase without rewriting screens (see [docs/supabase-migration.md](docs/supabase-migration.md)).
+Angular 21 (standalone, signals, zoneless) + Capacitor 8 for Android (iOS-ready). The data layer sits behind repository interfaces and has two implementations, chosen at build time:
 
-> **Demo mode.** Authentication, synchronisation and expense approval are simulated on the device and clearly labelled in the UI. None of this is production security.
+| Build | Command | Data |
+| --- | --- | --- |
+| **Backend** (default, and the production build) | `npm start` | The FleetOps MZ Supabase project. A driver signs in with their **phone number and PIN** and sees the trips dispatch planned in the web application. **Read-only for now**: see below. |
+| **Demo** | `npm run start:demo` | Local JSON fixtures, IndexedDB and a simulated sync adapter. No backend, API keys or credentials. Every feature is available. |
+
+### Backend build: what works today
+
+- **Sign-in.** A manager gives access on the driver's page of the web application ("Driver app access") and hands over the phone number and a 6-digit PIN. On the first sign-in the driver must choose their own PIN. Forgotten PIN: the manager resets it.
+- **Profile and trips.** Read from `driver_profile()` and `driver_trips()`, copied into IndexedDB so they stay readable offline, and refreshed on sign-in, when the app returns to the foreground, when the connection returns, and once a minute.
+- **Nothing is recorded yet.** The backend has no endpoint for what a driver records, so trip actions, inspections, expenses, proof of delivery, incidents, documents, notifications, GPS sharing and the sync centre are hidden (`readOnly` in [app-config.ts](src/app/core/config/app-config.ts)). They return as the backend gains each endpoint (see [docs/supabase-migration.md](docs/supabase-migration.md)).
+
+The backend settings are in [src/environments/backend.ts](src/environments/backend.ts). `driverLoginDomain` must match `DRIVER_LOGIN_DOMAIN` of the `driver-access` edge function. The backend itself (migration `driver_access` and the edge function) lives in the web project and must be deployed before anyone can sign in.
+
+> **Demo mode.** In the demo build, authentication, synchronisation and expense approval are simulated on the device and clearly labelled in the UI. None of this is production security.
 
 ## Prerequisites
 
@@ -19,14 +32,15 @@ Angular 21 (standalone, signals, zoneless) + Capacitor 8 for Android (iOS-ready)
 
 ```bash
 npm install
-npm start            # http://localhost:4200
+npm start            # http://localhost:4200, backend build
+npm run start:demo   # http://localhost:4200, demo build
 ```
 
-The first launch shows a short introduction, then the sign-in screen. Data is seeded into IndexedDB on first run.
+The first launch shows a short introduction, then the sign-in screen. In the demo build, data is seeded into IndexedDB on first run.
 
 ## Demo credentials
 
-All accounts use the password **`demo1234`**. You can also tap an account on the sign-in screen to fill the form.
+Demo build only. All accounts use the password **`demo1234`**. You can also tap an account on the sign-in screen to fill the form.
 
 | Email | Driver | Organisation | What's interesting |
 | --- | --- | --- | --- |
@@ -37,6 +51,8 @@ All accounts use the password **`demo1234`**. You can also tap an account on the
 Fixture dates are anchored to 2026-10-25. They are shifted by whole days when seeding, so the demo always looks current: today's trip departs today and documents expire relative to today.
 
 ## Features
+
+Everything below is available in the demo build; the backend build shows the home screen, trips and profile.
 
 - **Home: "My working day".** Current or next trip, progress, next stop, vehicle and trailer, alerts that need action, quick actions, emergency contact.
 - **Trips.** Active, upcoming and completed filters plus search. Trip details cover cargo and containers, stops timeline, instructions, required documents, inspection, expenses, delivery, GPS and the trip log.
@@ -76,7 +92,8 @@ Fixture dates are anchored to 2026-10-25. They are shifted by whole days when se
 
 | Command | Purpose |
 | --- | --- |
-| `npm start` | Dev server |
+| `npm start` | Dev server, backend build |
+| `npm run start:demo` | Dev server, demo build |
 | `npm test` | Unit, component and integration tests (Vitest, single run) |
 | `npm run test:watch` | Tests in watch mode |
 | `npm run lint` | ESLint (TypeScript and template accessibility rules) |
@@ -100,7 +117,8 @@ Go to **Profile → Settings → Demo tools → Reset demo data**. A confirmatio
 
 ## Known limitations
 
-- Authentication, sync and expense approval are **simulated locally**. There is no server, push notifications, or real authorisation.
+- The backend build is read-only: it shows the driver's profile and trips and records nothing. Where a trip is along its route is not known to the backend, so stops in between stay pending until the trip arrives.
+- In the demo build, authentication, sync and expense approval are **simulated locally**. There are no push notifications in either build.
 - Location sharing is foreground only. Background tracking is intentionally not implemented.
 - Routes are shown as planned stops. There is no map, turn-by-turn navigation, live ETA or traffic data.
 - Fixture attachments (receipts and signatures "on server") are metadata only, with no image bytes.

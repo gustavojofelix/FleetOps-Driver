@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { DocumentService } from '../../../core/domain/document.service';
+import { APP_CONFIG } from '../../../core/config/app-config';
 import { ExpenseService } from '../../../core/domain/expense.service';
 import { IncidentService } from '../../../core/domain/incident.service';
 import { TransitionContext } from '../../../core/domain/trip-state-machine';
@@ -63,6 +64,7 @@ export class HomePage {
   protected readonly expenses = inject(ExpenseService);
   protected readonly documents = inject(DocumentService);
   private readonly incidents = inject(IncidentService);
+  protected readonly readOnly = inject(APP_CONFIG).readOnly;
 
   protected readonly now = signal(this.clock.now());
   protected readonly activeTrip = this.trips.activeTrip;
@@ -81,7 +83,8 @@ export class HomePage {
 
   protected readonly progress = computed(() => {
     const trip = this.focusTrip();
-    if (!trip) {
+    // The backend knows when a trip left and arrived, not which stop it has reached.
+    if (!trip || this.readOnly) {
       return null;
     }
     const done = trip.stops.filter((stop) => stop.status === 'departed' || stop.status === 'skipped').length;
@@ -104,6 +107,9 @@ export class HomePage {
   protected readonly topDocumentAlerts = computed(() => this.documents.alerts().slice(0, 2));
 
   protected readonly quickActions = computed<QuickAction[]>(() => {
+    if (this.readOnly) {
+      return [];
+    }
     const trip = this.focusTrip();
     const tripQuery: Record<string, string> = trip ? { tripId: trip.id } : {};
     const actions: QuickAction[] = [

@@ -1,0 +1,70 @@
+<div class="login">
+  <header class="login__brand">
+    <span class="login__mark" aria-hidden="true">FO</span>
+    <h1>{{ 'changePin.title' | translate }}</h1>
+    <p class="login__subtitle">{{ 'changePin.subtitle' | translate }}</p>
+  </header>
+
+  <form class="card login__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label class="field__label" for="new-pin">{{ 'changePin.pin' | translate }}</label>
+      <input
+        id="new-pin"
+        class="input"
+        type="password"
+        inputmode="numeric"
+        maxlength="6"
+        autocomplete="new-password"
+        formControlName="pin"
+        [attr.aria-invalid]="showError('pin')"
+        [attr.aria-describedby]="showError('pin') ? 'new-pin-error' : 'new-pin-hint'"
+      />
+      @if (showError('pin')) {
+        <p id="new-pin-error" class="field__error">{{ 'changePin.errors.pin' | translate }}</p>
+      } @else {
+        <p id="new-pin-hint" class="field__hint">{{ 'changePin.pinHint' | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="confirm-pin">{{
+        'changePin.confirmation' | translate
+      }}</label>
+      <input
+        id="confirm-pin"
+        class="input"
+        type="password"
+        inputmode="numeric"
+        maxlength="6"
+        autocomplete="new-password"
+        formControlName="confirmation"
+        [attr.aria-invalid]="showError('confirmation')"
+        [attr.aria-describedby]="showError('confirmation') ? 'confirm-pin-error' : null"
+      />
+      @if (showError('confirmation')) {
+        <p id="confirm-pin-error" class="field__error">
+          {{ 'changePin.errors.mismatch' | translate }}
+        </p>
+      }
+    </div>
+
+    <div aria-live="assertive">
+      @if (failure(); as error) {
+        <p class="banner banner--danger" role="alert">
+          <app-icon name="alert" [size]="18" />
+          <span>{{ failureKey(error) | translate }}</span>
+        </p>
+      }
+    </div>
+
+    <app-primary-action-button
+      type="submit"
+      labelKey="changePin.submit"
+      icon="lock"
+      [busy]="busy()"
+    />
+    <button type="button" class="btn btn--ghost" [disabled]="busy()" (click)="signOut()">
+      {{ 'profile.signOut.button' | translate }}
+    </button>
+  </form>
+</div>

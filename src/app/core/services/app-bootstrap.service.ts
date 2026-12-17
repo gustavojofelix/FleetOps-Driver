@@ -5,6 +5,7 @@ import { Keyboard, KeyboardResize } from '@capacitor/keyboard';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { FixtureSeeder } from '../../data-access/mock/fixture-seeder';
 import { AiAssistantService } from '../ai/ai-assistant.service';
+import { APP_CONFIG } from '../config/app-config';
 import { TranslationService } from '../i18n/translation.service';
 import { SyncEngine } from '../sync/sync-engine.service';
 import { AppSessionService } from './app-session.service';
@@ -27,6 +28,7 @@ export class AppBootstrap {
   private readonly connectivity = inject(ConnectivityService);
   private readonly appSession = inject(AppSessionService);
   private readonly sync = inject(SyncEngine);
+  private readonly config = inject(APP_CONFIG);
 
   /** Set when local storage could not be initialised (e.g. private browsing quota). */
   readonly storageError = signal(false);
@@ -34,10 +36,15 @@ export class AppBootstrap {
   async init(): Promise<void> {
     await Promise.all([this.demo.init(), this.i18n.init(), this.theme.init(), this.onboarding.init(), this.reminders.init(), this.ai.init()]);
     try {
-      await this.seeder.ensureSeeded();
+      if (this.config.demoMode) {
+        await this.seeder.ensureSeeded();
+      }
       await this.connectivity.init();
       await this.appSession.restore();
       await this.sync.start();
+      if (!this.config.demoMode) {
+        this.appSession.keepFresh();
+      }
     } catch (error) {
       this.storageError.set(true);
       console.error('[bootstrap] Local storage initialisation failed', error instanceof Error ? error.name : 'unknown');

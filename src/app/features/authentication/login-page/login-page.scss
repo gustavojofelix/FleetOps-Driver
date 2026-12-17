@@ -5,7 +5,8 @@
   max-width: 480px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: calc(var(--space-6) + var(--safe-top)) var(--page-gutter) calc(var(--space-8) + var(--safe-bottom));
+  padding: calc(var(--space-6) + var(--safe-top)) var(--page-gutter)
+    calc(var(--space-8) + var(--safe-bottom));
 }
 
 .login__brand {

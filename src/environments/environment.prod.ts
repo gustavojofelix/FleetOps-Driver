@@ -1,9 +1,9 @@
-/**
- * Production environment. Still demo mode until real repositories are wired in.
- * Never place secrets here: everything in this file ships to the device.
- */
-export const environment = {
+import { PRODUCTION_BACKEND } from './backend';
+import { Environment } from './environment.model';
+
+/** Production environment. Never place secrets here: everything in this file ships to the device. */
+export const environment: Environment = {
   production: true,
   appVersion: '0.1.0',
-  demoMode: true,
+  backend: PRODUCTION_BACKEND,
 };

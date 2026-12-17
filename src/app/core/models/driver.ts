@@ -4,8 +4,8 @@ export interface DriverLicence {
   number: string;
   categories: string[];
   issuingCountry: string;
-  issuedOn: IsoDate;
-  expiresOn: IsoDate;
+  issuedOn: IsoDate | null;
+  expiresOn: IsoDate | null;
 }
 
 export interface Driver extends TenantOwned {

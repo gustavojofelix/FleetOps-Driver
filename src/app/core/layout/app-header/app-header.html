@@ -16,7 +16,9 @@
           <app-icon name="locate" [size]="16" />
         </a>
       }
-      <app-sync-status-indicator />
+      @if (!readOnly) {
+        <app-sync-status-indicator />
+      }
     </div>
   </div>
   @if (demoMode) {

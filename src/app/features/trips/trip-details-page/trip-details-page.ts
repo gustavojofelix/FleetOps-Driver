@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AiAssistantService } from '../../../core/ai/ai-assistant.service';
+import { APP_CONFIG } from '../../../core/config/app-config';
 import { DocumentService } from '../../../core/domain/document.service';
 import { ExpenseService } from '../../../core/domain/expense.service';
 import { TripInspectionState } from '../../../core/domain/inspection-rules';
@@ -14,7 +15,7 @@ import { Trailer } from '../../../core/models/trailer';
 import { Trip } from '../../../core/models/trip';
 import { TripEvent, TripEventType } from '../../../core/models/trip-event';
 import { ON_ROAD_TRIP_STATUSES } from '../../../core/models/trip-status';
-import { TripStopType } from '../../../core/models/trip-stop';
+import { TripStop, TripStopType } from '../../../core/models/trip-stop';
 import { Vehicle } from '../../../core/models/vehicle';
 import { TripStore } from '../../../core/services/trip-store.service';
 import { SyncQueueService } from '../../../core/sync/sync-queue.service';
@@ -42,6 +43,12 @@ const STOP_ICONS: Record<TripStopType, AppIconName> = {
   rest: 'clock',
   waypoint: 'mapPin',
 };
+
+/** City and country of a stop, without repeating a name the title already shows. */
+function stopPlace(stop: TripStop): string {
+  const city = stop.city === stop.name ? '' : stop.city;
+  return stop.countryCode ? `${city} (${stop.countryCode})`.trim() : city;
+}
 
 const EVENT_ICONS: Partial<Record<TripEventType, AppIconName>> = {
   accepted: 'badgeCheck',
@@ -96,6 +103,8 @@ export class TripDetailsPage {
   private readonly documentService = inject(DocumentService);
   private readonly queue = inject(SyncQueueService);
   protected readonly ai = inject(AiAssistantService);
+  /** With the backend, trips are shown as dispatch keeps them; recording comes later. */
+  protected readonly readOnly = inject(APP_CONFIG).readOnly;
 
   readonly tripId = input.required<string>();
 
@@ -128,7 +137,7 @@ export class TripDetailsPage {
         id: stop.id,
         icon: STOP_ICONS[stop.type],
         title: stop.name,
-        subtitle: `${this.i18n.translate(`trips.stopTypes.${stop.type}`)} · ${stop.city} (${stop.countryCode})`,
+        subtitle: [this.i18n.translate(`trips.stopTypes.${stop.type}`), stopPlace(stop)].filter(Boolean).join(' · '),
         meta: actual ? `${planned} · ${actual}` : planned,
         state,
         stateLabel: this.i18n.translate(`trips.stopStatus.${stop.status}`),

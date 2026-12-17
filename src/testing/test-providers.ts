@@ -18,6 +18,11 @@ import { FakeLocationService, FixedClock, MemoryAttachmentStore } from './fakes'
 
 export const TEST_CONFIG: AppConfig = {
   ...DEFAULT_APP_CONFIG,
+  // The suites run the demo data layer, whatever backend the build is configured for.
+  demoMode: true,
+  backend: null,
+  readOnly: false,
+  allowDemoInspectionOverride: true,
   sync: { ...DEFAULT_APP_CONFIG.sync, baseBackoffMs: 1_000, maxAutomaticRetries: 3, sweepIntervalMs: 3_600_000 },
 };
 

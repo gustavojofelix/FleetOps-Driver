@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import { environment } from '../../../environments/environment';
+import { BackendEnvironment } from '../../../environments/environment.model';
 
 export interface SyncConfig {
   /** Maximum automatic attempts before an operation needs a manual retry. */
@@ -39,7 +40,16 @@ export interface TripPrerequisites {
 
 export interface AppConfig {
   appVersion: string;
+  /** Local fixtures, simulated sign-in and sync. False when the app talks to the backend. */
   demoMode: boolean;
+  /** The FleetOps MZ backend, or `null` in demo mode. */
+  backend: BackendEnvironment | null;
+  /**
+   * The backend does not accept what a driver records yet (trip steps, inspections, expenses,
+   * deliveries, incidents, positions). While true, those features are hidden so nothing looks
+   * sent that dispatch never receives.
+   */
+  readOnly: boolean;
   defaultLanguage: 'pt-MZ' | 'en';
   /** Initial default; designed to become an organisation-level setting. */
   timeZone: string;
@@ -55,7 +65,9 @@ export interface AppConfig {
 
 export const DEFAULT_APP_CONFIG: AppConfig = {
   appVersion: environment.appVersion,
-  demoMode: environment.demoMode,
+  demoMode: environment.backend === null,
+  backend: environment.backend,
+  readOnly: environment.backend !== null,
   defaultLanguage: 'pt-MZ',
   timeZone: 'Africa/Maputo',
   documentExpiryWarningDays: 30,
@@ -82,7 +94,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
     requireEndOdometer: true,
     requireDeliverySignature: true,
   },
-  allowDemoInspectionOverride: environment.demoMode,
+  allowDemoInspectionOverride: environment.backend === null,
 };
 
 export const APP_CONFIG = new InjectionToken<AppConfig>('APP_CONFIG', {

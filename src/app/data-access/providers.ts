@@ -27,11 +27,20 @@ import { InspectionRepository } from './repositories/inspection.repository';
 import { NotificationRepository } from './repositories/notification.repository';
 import { TripRepository } from './repositories/trip.repository';
 import { VehicleRepository } from './repositories/vehicle.repository';
+import { DriverBackend } from './supabase/driver-backend';
+import { SupabaseDriverBackend } from './supabase/supabase-driver-backend';
+import {
+  PendingSyncTransport,
+  SupabaseAuthRepository,
+  SupabaseDriverRepository,
+  SupabaseTripRepository,
+  SupabaseVehicleRepository,
+} from './supabase/supabase-repositories';
 
 /**
  * Local demo data layer: JSON fixtures + IndexedDB + simulated sync.
- * To move to Supabase, provide `provideSupabaseDataAccess()` instead — screens and domain
- * services only depend on the abstract classes bound here (see docs/supabase-migration.md).
+ * Screens and domain services only depend on the abstract classes bound here, so the same
+ * screens run on `provideSupabaseDataAccess()` (see docs/supabase-migration.md).
  */
 export function provideMockDataAccess(): EnvironmentProviders {
   return makeEnvironmentProviders([
@@ -46,6 +55,29 @@ export function provideMockDataAccess(): EnvironmentProviders {
     { provide: DocumentRepository, useClass: MockDocumentRepository },
     { provide: NotificationRepository, useClass: MockNotificationRepository },
     { provide: SyncTransport, useClass: MockSyncTransport },
+    { provide: AiProvider, useClass: MockAiProvider },
+  ]);
+}
+
+/**
+ * The FleetOps MZ backend: sign-in with phone number and PIN, the driver's own profile and trips.
+ * What the backend does not serve yet (expenses, inspections, deliveries, incidents, documents,
+ * notifications) reads an empty local store; the screens that write are hidden (`readOnly`).
+ */
+export function provideSupabaseDataAccess(): EnvironmentProviders {
+  return makeEnvironmentProviders([
+    { provide: DriverBackend, useClass: SupabaseDriverBackend },
+    { provide: AuthRepository, useClass: SupabaseAuthRepository },
+    { provide: DriverRepository, useClass: SupabaseDriverRepository },
+    { provide: VehicleRepository, useClass: SupabaseVehicleRepository },
+    { provide: TripRepository, useClass: SupabaseTripRepository },
+    { provide: ExpenseRepository, useClass: MockExpenseRepository },
+    { provide: InspectionRepository, useClass: MockInspectionRepository },
+    { provide: DeliveryRepository, useClass: MockDeliveryRepository },
+    { provide: IncidentRepository, useClass: MockIncidentRepository },
+    { provide: DocumentRepository, useClass: MockDocumentRepository },
+    { provide: NotificationRepository, useClass: MockNotificationRepository },
+    { provide: SyncTransport, useClass: PendingSyncTransport },
     { provide: AiProvider, useClass: MockAiProvider },
   ]);
 }

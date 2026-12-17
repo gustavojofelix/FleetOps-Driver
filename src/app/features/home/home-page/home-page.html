@@ -124,6 +124,7 @@
     </section>
 
     <!-- Quick actions -->
+    @if (quickActions().length) {
     <section aria-labelledby="quick-title">
       <h2 id="quick-title" class="section-title">{{ 'home.quick.title' | translate }}</h2>
       <div class="quick">
@@ -135,6 +136,7 @@
         }
       </div>
     </section>
+    }
 
     <app-emergency-contact-card />
   }

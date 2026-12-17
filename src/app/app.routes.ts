@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard, unsavedChangesGuard } from './core/guards/auth.guards';
+import { authGuard, guestGuard, pinChangeGuard, recordingGuard, unsavedChangesGuard } from './core/guards/auth.guards';
 import { ShellLayout, ShellRouteData } from './core/layout/shell-layout/shell-layout';
 
 const page = (data: ShellRouteData) => data;
@@ -13,6 +13,11 @@ export const routes: Routes = [
     path: 'login',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/authentication/login-page/login-page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'change-pin',
+    canActivate: [pinChangeGuard],
+    loadComponent: () => import('./features/authentication/change-pin-page/change-pin-page').then((m) => m.ChangePinPage),
   },
   {
     path: '',
@@ -45,18 +50,21 @@ export const routes: Routes = [
           },
           {
             path: ':tripId/delay',
+            canActivate: [recordingGuard],
             data: page({ titleKey: 'trips.delay.title', back: true, backFallback: '/trips' }),
             canDeactivate: [unsavedChangesGuard],
             loadComponent: () => import('./features/trips/report-delay-page/report-delay-page').then((m) => m.ReportDelayPage),
           },
           {
             path: ':tripId/inspection',
+            canActivate: [recordingGuard],
             data: page({ titleKey: 'inspection.title', back: true, backFallback: '/trips' }),
             canDeactivate: [unsavedChangesGuard],
             loadComponent: () => import('./features/inspections/inspection-page/inspection-page').then((m) => m.InspectionPage),
           },
           {
             path: ':tripId/delivery',
+            canActivate: [recordingGuard],
             data: page({ titleKey: 'delivery.title', back: true, backFallback: '/trips' }),
             canDeactivate: [unsavedChangesGuard],
             loadComponent: () => import('./features/delivery/delivery-page/delivery-page').then((m) => m.DeliveryPage),
@@ -65,6 +73,7 @@ export const routes: Routes = [
       },
       {
         path: 'expenses',
+        canActivate: [recordingGuard],
         children: [
           {
             path: '',
@@ -97,6 +106,7 @@ export const routes: Routes = [
       },
       {
         path: 'incidents',
+        canActivate: [recordingGuard],
         children: [
           {
             path: '',
@@ -118,11 +128,13 @@ export const routes: Routes = [
       },
       {
         path: 'documents',
+        canActivate: [recordingGuard],
         data: page({ titleKey: 'documents.title', back: true, backFallback: '/profile' }),
         loadComponent: () => import('./features/documents/document-list-page/document-list-page').then((m) => m.DocumentListPage),
       },
       {
         path: 'notifications',
+        canActivate: [recordingGuard],
         data: page({ titleKey: 'notifications.title' }),
         loadComponent: () =>
           import('./features/notifications/notification-list-page/notification-list-page').then((m) => m.NotificationListPage),
@@ -139,11 +151,13 @@ export const routes: Routes = [
       },
       {
         path: 'sync',
+        canActivate: [recordingGuard],
         data: page({ titleKey: 'sync.title', back: true, backFallback: '/home' }),
         loadComponent: () => import('./features/sync/sync-center-page/sync-center-page').then((m) => m.SyncCenterPage),
       },
       {
         path: 'location',
+        canActivate: [recordingGuard],
         data: page({ titleKey: 'gps.page.title', back: true, backFallback: '/settings' }),
         loadComponent: () => import('./features/location/location-page/location-page').then((m) => m.LocationPage),
       },

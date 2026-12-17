@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AuthOutcome, AuthRepository } from '../repositories/auth.repository';
+import { AuthOutcome, AuthRepository, PinChangeOutcome } from '../repositories/auth.repository';
 
 interface DemoAccount {
   email: string;
@@ -15,6 +15,7 @@ interface DemoAccount {
  */
 @Injectable()
 export class MockAuthRepository extends AuthRepository {
+  readonly provider = 'mock';
   private accounts: DemoAccount[] | null = null;
 
   async signIn(email: string, password: string): Promise<AuthOutcome> {
@@ -26,11 +27,20 @@ export class MockAuthRepository extends AuthRepository {
     if (!account || !constantTimeEqual(hash, expected)) {
       return { ok: false, error: 'invalidCredentials' };
     }
-    return { ok: true, driverId: account.driverId, organizationId: account.organizationId };
+    return { ok: true, driverId: account.driverId, organizationId: account.organizationId, mustChangePin: false };
   }
 
   async signOut(): Promise<void> {
     // Nothing to revoke for local demo sessions.
+  }
+
+  async hasLogin(): Promise<boolean> {
+    return true;
+  }
+
+  async changePin(): Promise<PinChangeOutcome> {
+    // Demo accounts share one documented password.
+    return { ok: false, error: 'unavailable' };
   }
 
   private async loadAccounts(): Promise<DemoAccount[]> {

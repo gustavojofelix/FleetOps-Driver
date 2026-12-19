@@ -13,6 +13,7 @@ import {
   IncidentType,
 } from '../../core/models/incident';
 import { Inspection } from '../../core/models/inspection';
+import { TripPositionRecord } from '../../core/models/gps-position';
 import { InspectionCategory } from '../../core/models/inspection-item';
 import { CURRENCY_CODES, CurrencyCode } from '../../core/models/money';
 import { AppNotification, NotificationType } from '../../core/models/notification';
@@ -36,6 +37,7 @@ import {
   RemoteInspectionSubmission,
   RemoteLocation,
   RemoteNotification,
+  RemotePosition,
   RemoteProfile,
   RemoteReportKind,
   RemoteTrailer,
@@ -327,8 +329,8 @@ const EXPENSE_STATUS: Record<RemoteExpense['status'], ExpenseStatus> = {
 };
 
 /** The app's ids carry a prefix; what follows is the id of the record on the server. */
-type IdPrefix = 'exp' | 'dlv' | 'inc' | 'insp';
-const LOCAL_ID = /^(exp|dlv|inc|insp)-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+type IdPrefix = 'exp' | 'dlv' | 'inc' | 'insp' | 'pos';
+const LOCAL_ID = /^(exp|dlv|inc|insp|pos)-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 
 function remoteId(id: string, prefix: IdPrefix): string | null {
   const match = LOCAL_ID.exec(id);
@@ -705,6 +707,25 @@ export function toRemoteInspection(inspection: Inspection): RemoteInspectionSubm
     ),
     generalNotes: inspection.generalNotes,
     incidentId: inspection.incidentId && remoteId(inspection.incidentId, 'inc'),
+  };
+}
+
+export function toRemotePosition(record: TripPositionRecord): RemotePosition | null {
+  const id = remoteId(record.id, 'pos');
+  if (!id) {
+    return null;
+  }
+  const { position } = record;
+  return {
+    id,
+    tripId: record.tripId,
+    latitude: position.latitude,
+    longitude: position.longitude,
+    accuracyM: position.accuracyMeters,
+    speedKmh: position.speedMps === null ? null : position.speedMps * 3.6,
+    headingDeg: position.headingDegrees,
+    fixedAt: position.fixedAt,
+    recordedAt: record.recordedAt,
   };
 }
 

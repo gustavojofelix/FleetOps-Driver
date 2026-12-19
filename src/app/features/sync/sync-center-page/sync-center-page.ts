@@ -28,6 +28,10 @@ const STATUS_VIEW: Record<SyncOperationStatus, { icon: AppIconName; tone: string
 /** Records the office takes or refuses as they are; a trip step always is one. */
 const DECIDED_BY_OFFICE: readonly SyncOperation['entityType'][] = ['expense', 'delivery', 'incident', 'inspection'];
 
+function isWaitingPosition(op: SyncOperation): boolean {
+  return op.entityType === 'position' && (op.status !== 'failed' || op.error?.retryable === true);
+}
+
 /** Review of every queued change: what is only on the device, what was sent, what failed. */
 @Component({
   selector: 'app-sync-center-page',
@@ -43,7 +47,14 @@ export class SyncCenterPage {
   protected readonly statusView = STATUS_VIEW;
   private readonly i18n = inject(TranslationService);
 
-  protected readonly open = computed(() => [...this.queue.openOperations()].reverse());
+  /** A day without a signal leaves dozens of them, with nothing to decide: they are only counted. */
+  protected readonly waitingPositions = computed(() => this.queue.openOperations().filter(isWaitingPosition).length);
+  protected readonly open = computed(() =>
+    this.queue
+      .openOperations()
+      .filter((op) => !isWaitingPosition(op))
+      .reverse(),
+  );
   protected readonly recent = computed(() =>
     this.queue
       .operations()

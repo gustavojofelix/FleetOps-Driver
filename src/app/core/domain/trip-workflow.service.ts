@@ -6,7 +6,7 @@ import { DomainRuleError } from '../../shared/utils/errors';
 import { newId } from '../../shared/utils/id';
 import { SessionStore } from '../auth/session-store';
 import { APP_CONFIG } from '../config/app-config';
-import { TripLocationService } from '../gps/trip-location.service';
+import { mayShareLocation, TripLocationService } from '../gps/trip-location.service';
 import { EventLocation } from '../models/event-location';
 import { DeclineReasonCode, Trip } from '../models/trip';
 import { TripEvent, TripEventType } from '../models/trip-event';
@@ -149,7 +149,7 @@ export class TripWorkflowService {
     const location = LOCATED_ACTIONS.has(action) ? await this.location.captureForEvent(input.locationNote ?? null) : ({ source: 'none' } as const);
     const saved = await this.commit(trip, next, EVENT_FOR_ACTION[action], now, input, location, null, action);
 
-    if (action === 'complete' && this.location.trackedTripId() === tripId) {
+    if (this.location.trackedTripId() === tripId && !mayShareLocation(saved)) {
       await this.location.stopTracking();
     }
     return saved;

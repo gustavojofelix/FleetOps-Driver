@@ -13,6 +13,8 @@ import { SyncEngine } from '../../core/sync/sync-engine.service';
 import { SyncQueueService } from '../../core/sync/sync-queue.service';
 import { SessionService } from '../../core/auth/session.service';
 import { SessionStore } from '../../core/auth/session-store';
+import { TripLocationService } from '../../core/gps/trip-location.service';
+import { GpsPosition } from '../../core/models/gps-position';
 import { AppSessionService } from '../../core/services/app-session.service';
 import { ConnectivityService } from '../../core/services/connectivity.service';
 import { DriverContextService } from '../../core/services/driver-context.service';
@@ -24,13 +26,14 @@ import { TranslationService } from '../../core/i18n/translation.service';
 import { ToastService } from '../../core/services/toast.service';
 import { TripStore } from '../../core/services/trip-store.service';
 import { AttachmentStore } from '../../core/storage/attachment-store';
+import { KeyValueStore } from '../../core/storage/key-value-store';
 import { LocalDatabase } from '../../core/storage/local-database';
 import { DocumentListPage } from '../../features/documents/document-list-page/document-list-page';
 import { NotificationListPage } from '../../features/notifications/notification-list-page/notification-list-page';
 import { DeliveryPage } from '../../features/delivery/delivery-page/delivery-page';
 import { ExpenseDetailPage } from '../../features/expenses/expense-detail-page/expense-detail-page';
-import { FakePushPlatform, MemoryAttachmentStore } from '../../../testing/fakes';
-import { fixedClock, provideTestEnvironment, useTranslations } from '../../../testing/test-providers';
+import { FakePushPlatform, gpsFix, MemoryAttachmentStore } from '../../../testing/fakes';
+import { fakeLocation, fixedClock, provideTestEnvironment, useTranslations } from '../../../testing/test-providers';
 import { IncidentDetailPage } from '../../features/incidents/incident-detail-page/incident-detail-page';
 import { SyncCenterPage } from '../../features/sync/sync-center-page/sync-center-page';
 import { TripDetailsPage } from '../../features/trips/trip-details-page/trip-details-page';
@@ -52,6 +55,7 @@ import {
   RemoteNotification,
   RemoteOperation,
   RemoteOperationAnswer,
+  RemotePosition,
   RemoteProfile,
   RemoteRecordAnswer,
   RemoteReportKind,
@@ -363,6 +367,16 @@ class FakeBackend extends DriverBackend {
       .filter((path) => path.includes(`/${kind}/${id}/`))
       .map((path) => path.split('/').pop()!);
     return { result: 'accepted', receivedFiles: report.receivedFiles };
+  }
+
+  readonly positions: RemotePosition[] = [];
+  positionAnswers: (RemoteOperationAnswer | BackendError)[] = [];
+
+  async submitPosition(sent: RemotePosition): Promise<RemoteOperationAnswer> {
+    this.calls.push('position');
+    const result = answer(this.positionAnswers.shift() ?? { result: 'accepted' as const });
+    this.positions.push(sent);
+    return result;
   }
 
   documentsAnswer: RemoteDocument[] = [];
@@ -1800,6 +1814,130 @@ describe('driver app on the backend', () => {
       expect(await db().getAll('incidents')).toEqual([]);
       expect(await db().getAll('inspections')).toEqual([]);
       expect(photos().files.size).toBe(0);
+    });
+  });
+
+  describe('location sharing', () => {
+    const sharing = () => TestBed.inject(TripLocationService);
+    const queue = () => TestBed.inject(SyncQueueService);
+    const online = (value: boolean) => TestBed.inject(ConnectivityService).deviceOnline.set(value);
+    /** Five minutes later on the road. */
+    const drive = async (fix: Partial<GpsPosition> = {}) => {
+      fixedClock().advance(5 * 60_000);
+      const before = sharing().recordedCount();
+      fakeLocation().emit(gpsFix({ fixedAt: fixedClock().nowIso(), ...fix }));
+      await vi.waitFor(() => expect(sharing().recordedCount()).toBe(before + 1));
+    };
+    const positionsHere = async () => [
+      ...queue().operations().filter((op) => op.entityType === 'position'),
+      ...(await TestBed.inject(LocalDatabase).getAll('positions')),
+    ];
+
+    beforeEach(async () => {
+      useTranslations('en');
+      online(true);
+      await signIn();
+    });
+
+    it('sends where the driver is, and does not remember it', async () => {
+      expect(await sharing().startTracking('trip-1')).toBe(true);
+      await drive({ latitude: -19.2, longitude: 33.9, accuracyMeters: 14, speedMps: 20, headingDegrees: 90 });
+      await sync();
+      expect(backend.positions).toHaveLength(1);
+      expect(backend.positions[0]).toMatchObject({ tripId: 'trip-1', latitude: -19.2, longitude: 33.9, accuracyM: 14, speedKmh: 72, headingDeg: 90 });
+      expect(backend.positions[0].id).toMatch(/^[0-9a-f]{8}-/);
+      expect(await positionsHere()).toEqual([]);
+    });
+
+    it('keeps them without a connection, shows how many wait, and sends them in order', async () => {
+      await sharing().startTracking('trip-1');
+      online(false);
+      await drive({ latitude: -19.1 });
+      await drive({ latitude: -19.2 });
+      const center = TestBed.createComponent(SyncCenterPage);
+      center.detectChanges();
+      const text = (center.nativeElement as HTMLElement).textContent;
+      expect(text).toContain('2 GPS position(s) waiting');
+      expect(text).not.toContain('Everything has been sent');
+      expect((center.nativeElement as HTMLElement).querySelectorAll('article')).toHaveLength(0);
+
+      online(true);
+      backend.positionAnswers = [new BackendError('unavailable')];
+      await sync();
+      await sync();
+      expect(backend.positions.map(({ latitude }) => latitude).sort()).toEqual([-19.1, -19.2]);
+      expect(await positionsHere()).toEqual([]);
+    });
+
+    it('waits for the departure: the server keeps no position of a trip that has not left', async () => {
+      backend.tripsAnswer = [remoteTrip({ status: 'preparing', driverStep: 'ready_to_depart', actualDeparture: null })];
+      later();
+      await TestBed.inject(TripStore).load();
+      expect(await sharing().startTracking('trip-1')).toBe(false);
+
+      online(false);
+      await TestBed.inject(TripWorkflowService).perform('trip-1', 'depart');
+      expect(await sharing().startTracking('trip-1')).toBe(true);
+      await drive();
+      backend.calls.length = 0;
+      backend.operationAnswers = [new BackendError('unavailable')];
+      online(true);
+      await sync();
+      expect(backend.calls).not.toContain('position');
+      await sync();
+      expect(backend.calls.slice(-2)).toEqual(['trip:depart', 'position']);
+    });
+
+    it('does not bother the driver with a position the server does not want', async () => {
+      await sharing().startTracking('trip-1');
+      await drive();
+      backend.positionAnswers = [{ result: 'rejected', code: 'invalidOperation' }];
+      await sync();
+      expect(await positionsHere()).toEqual([]);
+      expect(TestBed.inject(NotificationCenter).notifications()).toEqual([]);
+    });
+
+    it('stops by itself on arrival, and when the trip is given to someone else', async () => {
+      await sharing().startTracking('trip-1');
+      await TestBed.inject(TripWorkflowService).perform('trip-1', 'arrive');
+      expect(sharing().isTracking()).toBe(false);
+      expect(await sharing().startTracking('trip-1')).toBe(false);
+      await sync();
+
+      backend.tripsAnswer = [remoteTrip()];
+      later();
+      await TestBed.inject(TripStore).load();
+      expect(await sharing().startTracking('trip-1')).toBe(true);
+      backend.tripsAnswer = [];
+      later();
+      await TestBed.inject(TripStore).load();
+      TestBed.tick();
+      await vi.waitFor(() => expect(fakeLocation().watching()).toBe(false));
+      expect(sharing().isTracking()).toBe(false);
+    });
+
+    it('goes on after the app was closed by the system, but not after signing out', async () => {
+      const store = TestBed.inject(KeyValueStore);
+      const recordedAt = fixedClock().now().getTime() - 60_000;
+      await store.set('location.sharedTrip', { tripId: 'trip-1', lastRecordedAt: recordedAt });
+      await sharing().resume();
+      expect(sharing().isTracking()).toBe(false); // the permission was taken away: no question by itself
+      fakeLocation().permission.set('granted');
+      await sharing().resume();
+      expect(sharing().trackedTripId()).toBe('trip-1');
+      // A minute after the last one: closing and opening the app does not make them more frequent.
+      fakeLocation().emit(gpsFix());
+      expect(queue().operations()).toEqual([]);
+      expect(backend.positions).toEqual([]);
+      await drive();
+      await sync();
+      expect(backend.positions).toHaveLength(1);
+
+      await TestBed.inject(AppSessionService).signOut();
+      expect(fakeLocation().watching()).toBe(false);
+      await signIn();
+      await sharing().resume();
+      expect(sharing().isTracking()).toBe(false);
     });
   });
 

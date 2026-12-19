@@ -244,7 +244,7 @@
 
     <!-- GPS -->
     @if (features.locationSharing) {
-      <app-gps-status-card [tripId]="trip.id" [trackingAllowed]="onRoad()" />
+      <app-gps-status-card [tripId]="trip.id" [trackingAllowed]="mayShareLocation()" />
     }
 
     <!-- Event log: what this phone recorded -->

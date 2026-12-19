@@ -122,6 +122,11 @@ export class SupabaseTripRepository extends MockTripRepository {
   override refresh(force = false): Promise<void> {
     return force ? this.data.reloadTrips() : this.data.refreshTrips();
   }
+
+  /** Where the driver was does not stay on the phone: the position waits in the queue, until sent. */
+  override async addPosition(): Promise<void> {
+    return Promise.resolve();
+  }
 }
 
 @Injectable()

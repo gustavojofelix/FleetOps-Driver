@@ -1098,7 +1098,8 @@
     "deliveryRefusedExplain": "Call the office and tell them who received the goods.",
     "reportRefusedExplain": "Call the office and tell them what you reported.",
     "expenseRefusedExplain": "The expense is back in your drafts. Correct it and submit it again.",
-    "expenseClosedExplain": "The office's version is the one that counts and is already shown. Call the office if it is wrong."
+    "expenseClosedExplain": "The office's version is the one that counts and is already shown. Call the office if it is wrong.",
+    "waitingPositions": "{{count}} GPS position(s) waiting to be sent."
   },
   "gps": {
     "title": "Location",
@@ -1127,9 +1128,9 @@
       "started": "Location sharing started for this trip.",
       "stopped": "Location sharing stopped.",
       "couldNotStart": "Location sharing could not start. Check permissions.",
-      "active": "Sharing while the app is open · {{count}} position(s) saved",
-      "paused": "Paused while the app is in the background · {{count}} position(s) saved",
-      "explain": "Optional. Your position is recorded about every 5 minutes only while the app is open and this trip is on the road.",
+      "active": "Sharing while the app is open · {{count}} position(s) recorded",
+      "paused": "Paused while the app is in the background · {{count}} position(s) recorded",
+      "explain": "Optional. Your company sees your position, recorded about every 5 minutes only while the app is open, from departure to arrival.",
       "headerLabel": "Location sharing is on — open the trip"
     },
     "page": {
@@ -1143,17 +1144,19 @@
       "whatTitle": "What is recorded",
       "what": {
         "events": "Your position when you record trip events (departure, arrival, delay, delivery, incident) — only if you have allowed location.",
-        "tracking": "If you turn on sharing for a trip: one position about every 5 minutes, only while the app is open.",
+        "tracking": "If you turn on sharing for a trip: one position about every 5 minutes, only while the app is open, until you arrive. Without a signal they wait on the phone and are sent later.",
         "manual": "When GPS is not available, the location you describe in words."
       },
       "notTitle": "What is never done",
       "not": {
         "background": "No tracking in the background or when the app is closed. Background permission is not requested.",
-        "offDuty": "No tracking outside an active trip.",
+        "offDuty": "No tracking before departure or after arrival: sharing stops by itself when you arrive.",
         "fake": "No invented positions: if there is no GPS fix, the app says so."
       },
       "controlTitle": "Your control",
-      "control": "You can stop sharing at any time, and remove location permission in the phone settings. Trip events can always be recorded without GPS."
+      "control": "You can stop sharing at any time, and remove location permission in the phone settings. Trip events can always be recorded without GPS.",
+      "whoTitle": "Who sees it and for how long",
+      "who": "Only the people of your company who use FleetOps. Shared positions are deleted after 90 days. What you record with a trip event stays with the trip."
     }
   },
   "locationField": {

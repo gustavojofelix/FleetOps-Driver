@@ -67,7 +67,7 @@ Deliberately **not** requested:
 
 Browser tests and a successful build do **not** prove native behaviour. Check the following on at least one low-end and one mid-range Android device (Android 10 and 14 or later):
 
-- [ ] Location permission flow, including the approximate vs. precise choice; denied and "don't ask again" states; GPS disabled; fix accuracy and timeouts outdoors
+- [ ] Location permission flow, including the approximate vs. precise choice; denied and "don't ask again" states; GPS disabled; fix accuracy and timeouts outdoors; location sharing over a real trip, with the phone locked and unlocked
 - [ ] In-trip sharing pauses in the background and resumes in the foreground; battery use over 2+ hours
 - [ ] Camera capture via `takePhoto`, then the file stored under app data and the thumbnail shown with `convertFileSrc`
 - [ ] Signature pad: touch latency and stylus input; the image is legible in dark theme

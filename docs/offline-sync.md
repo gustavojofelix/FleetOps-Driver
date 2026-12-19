@@ -37,13 +37,13 @@ Viewing trips and details, inspections and odometer readings, expenses with rece
 - **Coalescing.** An unsent `update` replaces the payload of an unsent `create` or `update` for the same record. `transition` operations are never merged, because each one is an audit event.
 - **Recovery.** An operation left `inProgress` by a crash returns to `pending` on load. Resending is safe because operations are idempotent.
 - **Scope.** Only the operations of the signed-in driver are loaded. Unsent operations, unsent deliveries, inspections, incidents and expenses with their files, and drafts, survive sign-out. Operations are sent after that driver signs in again. They are wiped when the company takes the driver's access away.
-- **Pruning.** Synchronised operations older than 7 days are removed.
+- **Pruning.** Synchronised operations older than 7 days are removed; shared positions as soon as the server has answered, whatever it said.
 
 ## Engine ([`sync-engine.service.ts`](../src/app/core/sync/sync-engine.service.ts))
 
 **Triggers:** a new operation, connectivity restored, app resumed (`App` plugin), a 60-second sweep while in the foreground, sign-in, and manual "Send now" or retry.
 
-The engine sends operations one at a time, trip steps first, then incidents, then proof of delivery, then the rest oldest-first, so a receipt photo on a weak signal does not hold up the trip. If one operation fails, later operations for the same record are held so the server never sees changes out of order.
+The engine sends operations one at a time, trip steps first, then incidents, then proof of delivery, then shared positions, then the rest oldest-first, so a receipt photo on a weak signal does not hold up the trip. If one operation fails, later operations for the same record are held so the server never sees changes out of order. Positions also wait for the steps of their trip: the server keeps them only once it knows the trip has departed.
 
 | Transport result | Queue status | Behaviour |
 | --- | --- | --- |

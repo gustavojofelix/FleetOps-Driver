@@ -78,7 +78,7 @@ export const BACKEND_FEATURES: FeatureFlags = {
   incidents: true,
   documents: true,
   notifications: true,
-  locationSharing: false,
+  locationSharing: true,
 };
 
 export interface AppConfig {

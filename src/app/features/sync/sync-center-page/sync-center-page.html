@@ -27,6 +27,9 @@
 
   <section class="stack" aria-labelledby="open-ops">
     <h2 id="open-ops" class="section-title">{{ 'sync.openTitle' | translate }}</h2>
+    @if (waitingPositions(); as count) {
+      <p class="card row text-sm"><app-icon name="locate" [size]="16" /> {{ 'sync.waitingPositions' | translate: { count } }}</p>
+    }
     @for (op of open(); track op.id) {
       <article class="card op">
         <div class="row row--between row--wrap">
@@ -57,7 +60,9 @@
         </div>
       </article>
     } @empty {
-      <app-empty-state icon="cloudCheck" titleKey="sync.allSynced" />
+      @if (!waitingPositions()) {
+        <app-empty-state icon="cloudCheck" titleKey="sync.allSynced" />
+      }
     }
   </section>
 

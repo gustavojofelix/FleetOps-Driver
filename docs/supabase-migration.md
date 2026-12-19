@@ -1,12 +1,14 @@
 # Migrating from mock data to Supabase
 
-> **Status:** the read side, trip steps, proof of delivery, inspections, incidents, expenses, fuel and receipts, documents and notifications are implemented; stop-by-stop progress and positions are not.
+> **Status:** the read side, trip steps, proof of delivery, inspections, incidents, expenses, fuel and receipts, documents, notifications and shared positions are implemented; stop-by-stop progress is not.
 >
 > Done (`src/app/data-access/supabase/`): sign-in with phone number and PIN, forced PIN change, the driver's profile and trips read through `driver_profile()` and `driver_trips()` and kept in IndexedDB for offline use. Trip steps are sent by `SupabaseSyncTransport` to `driver_apply_operation(jsonb)`, which applies each operation once. A trip with unsent steps keeps the phone's version when trips are read; after a refusal the server's version replaces it. Expenses and fuel are read through `driver_expenses()` and sent to `driver_submit_expense(jsonb)`; the receipt is uploaded **after** the record (the storage policy checks the record's owner) and announced with `driver_confirm_receipt()`. Proof of delivery is read through `driver_deliveries()` together with the trips and sent to `driver_submit_delivery(jsonb)`, followed by each file and `driver_confirm_delivery_files()`; the trip step `recordFailedDelivery` is not sent, because the failed delivery itself informs dispatch. Everything else stays closed by `BACKEND_FEATURES` until it has an endpoint.
 >
 > Inspections and incidents work like the proof of delivery: `driver_submit_inspection(jsonb)` and `driver_submit_incident(jsonb)`, each photo after its record, then `driver_confirm_report_files(kind, id)`. They are read together with the trips (`driver_inspections()`, `driver_incidents()`). What holds a trip back arrives as `block` in `driver_trips()` and becomes the statuses `inspectionRequired` and `incidentReported`.
 >
 > Documents (`driver_documents()`) and notifications (`driver_inbox()`) are only read. The file of a document is downloaded when the driver opens it and kept as `localFile`. What the driver reads is marked on the phone first and then with `driver_mark_notifications_read()`; if that fails, the next refresh sends it. Push messages (`PushService`) carry no data of their own: they make the app refresh, or open the notification they name.
+>
+> Shared positions are only sent, one by one, to `driver_submit_position(jsonb)`; they are never read back and leave the phone once sent.
 >
 > The backend that was built differs from sections 3 and 4 of this guide: a driver is linked by `drivers.user_id` (there is no `driver_memberships` table), is **not** an organisation member, and reads nothing straight from the tables — only through those functions. See `docs/BACKEND_INTEGRATION.md` ("Driver app") in the web project. Sections 5 to 9 still describe work to do.
 

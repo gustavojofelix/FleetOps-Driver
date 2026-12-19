@@ -1098,7 +1098,8 @@
     "deliveryRefusedExplain": "Ligue ao escritório e diga quem recebeu a mercadoria.",
     "reportRefusedExplain": "Ligue ao escritório e diga o que comunicou.",
     "expenseRefusedExplain": "A despesa voltou aos seus rascunhos. Corrija-a e submeta novamente.",
-    "expenseClosedExplain": "Vale a versão do escritório, que já está à vista. Ligue ao escritório se estiver errada."
+    "expenseClosedExplain": "Vale a versão do escritório, que já está à vista. Ligue ao escritório se estiver errada.",
+    "waitingPositions": "{{count}} posição(ões) GPS à espera de envio."
   },
   "gps": {
     "title": "Localização",
@@ -1127,9 +1128,9 @@
       "started": "Partilha de localização iniciada para esta viagem.",
       "stopped": "Partilha de localização parada.",
       "couldNotStart": "Não foi possível iniciar a partilha. Verifique as permissões.",
-      "active": "A partilhar com a aplicação aberta · {{count}} posição(ões) guardada(s)",
-      "paused": "Em pausa com a aplicação em segundo plano · {{count}} posição(ões) guardada(s)",
-      "explain": "Opcional. A posição é registada cerca de cada 5 minutos, apenas com a aplicação aberta e esta viagem na estrada.",
+      "active": "A partilhar com a aplicação aberta · {{count}} posição(ões) registada(s)",
+      "paused": "Em pausa com a aplicação em segundo plano · {{count}} posição(ões) registada(s)",
+      "explain": "Opcional. A sua empresa vê a sua posição, registada cerca de cada 5 minutos, apenas com a aplicação aberta, da partida até à chegada.",
       "headerLabel": "Partilha de localização activa — abrir a viagem"
     },
     "page": {
@@ -1143,17 +1144,19 @@
       "whatTitle": "O que é registado",
       "what": {
         "events": "A sua posição quando regista eventos da viagem (partida, chegada, atraso, entrega, incidente) — apenas se permitiu a localização.",
-        "tracking": "Se activar a partilha numa viagem: uma posição cerca de cada 5 minutos, apenas com a aplicação aberta.",
+        "tracking": "Se activar a partilha numa viagem: uma posição cerca de cada 5 minutos, apenas com a aplicação aberta, até chegar. Sem rede, ficam no telemóvel e são enviadas mais tarde.",
         "manual": "Quando o GPS não está disponível, o local que descrever por palavras."
       },
       "notTitle": "O que nunca é feito",
       "not": {
         "background": "Sem localização em segundo plano nem com a aplicação fechada. Não é pedida permissão em segundo plano.",
-        "offDuty": "Sem localização fora de uma viagem activa.",
+        "offDuty": "Sem localização antes da partida nem depois da chegada: a partilha pára sozinha quando chega.",
         "fake": "Sem posições inventadas: se não houver sinal GPS, a aplicação indica-o."
       },
       "controlTitle": "O seu controlo",
-      "control": "Pode parar a partilha a qualquer momento e retirar a permissão de localização nas definições do telemóvel. Os eventos da viagem podem sempre ser registados sem GPS."
+      "control": "Pode parar a partilha a qualquer momento e retirar a permissão de localização nas definições do telemóvel. Os eventos da viagem podem sempre ser registados sem GPS.",
+      "whoTitle": "Quem a vê e durante quanto tempo",
+      "who": "Apenas as pessoas da sua empresa que usam o FleetOps. As posições partilhadas são apagadas ao fim de 90 dias. O que regista com um evento da viagem fica com a viagem."
     }
   },
   "locationField": {

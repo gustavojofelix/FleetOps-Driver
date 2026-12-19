@@ -20,7 +20,8 @@ Angular 21 (standalone, signals, zoneless) + Capacitor 8 for Android (iOS-ready)
 - **Incidents are recorded**, also without coverage, with photos and place. Dispatch is notified when the report arrives, and the driver reads its answer in the app. If the vehicle cannot continue, the trip is stopped until the driver resumes it.
 - **Documents are shown**: the driver's own, those of their truck and trailer, and those of their trips, with the dates and a warning before they expire. A file stays on the phone once it was opened, so it opens again without coverage; it is removed when the office replaces it or the driver signs out.
 - **Alerts come from the office**: a trip assigned, changed, cancelled or taken away, an expense approved or rejected, an answer to an incident, a missing proof of delivery, a document about to expire. They are read while the app is open. To get them with the app closed as well, see [Push messages](#push-messages).
-- **Not recorded yet:** progress stop by stop and GPS sharing. Their screens are closed by the `features` flags (`BACKEND_FEATURES` in [app-config.ts](src/app/core/config/app-config.ts)) until the backend has an endpoint for each (see [docs/supabase-migration.md](docs/supabase-migration.md)).
+- **Location is shared if the driver chooses to**, per trip and from departure to arrival: one position about every 5 minutes while the app is open, kept on the phone without coverage and sent later. The office sees the track on the trip page and the last position on its map; positions are deleted after 90 days. See [docs/gps-and-privacy.md](docs/gps-and-privacy.md).
+- **Not recorded yet:** progress stop by stop. Its screens are closed by the `features` flags (`BACKEND_FEATURES` in [app-config.ts](src/app/core/config/app-config.ts)) until the backend has an endpoint for it (see [docs/supabase-migration.md](docs/supabase-migration.md)).
 
 The backend settings are in [src/environments/backend.ts](src/environments/backend.ts). `driverLoginDomain` must match `DRIVER_LOGIN_DOMAIN` of the `driver-access` edge function. The backend itself (migration `driver_access` and the edge function) lives in the web project and must be deployed before anyone can sign in.
 
@@ -138,7 +139,7 @@ Go to **Profile → Settings → Demo tools → Reset demo data**. A confirmatio
 - Where a trip is along its route is not known to the backend, so stops in between stay pending until the trip arrives.
 - In the demo build, authentication, sync and expense approval are **simulated locally**. The demo has no push messages and no document files.
 - After signing out without a connection, the phone can still show a push message of that driver until it has coverage or someone signs in.
-- Location sharing is foreground only. Background tracking is intentionally not implemented.
+- Location sharing works only while the app is open on the screen. With the phone locked, or another app in front (a navigation app, for example), no position is recorded until the driver comes back. Background tracking is intentionally not implemented; [docs/gps-and-privacy.md](docs/gps-and-privacy.md) says what it would take.
 - Routes are shown as planned stops. There is no map, turn-by-turn navigation, live ETA or traffic data.
 - Fixture attachments (receipts and signatures "on server") are metadata only, with no image bytes.
 - The fuel consumption figure is a rough estimate that assumes full-tank fills.

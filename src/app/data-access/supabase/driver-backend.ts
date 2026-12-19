@@ -281,6 +281,21 @@ export type RemoteInspectionSubmission = Omit<
   'hasSafetyCriticalFailure' | 'receivedFiles' | 'createdAt'
 >;
 
+/** A position shared on the road, as `driver_submit_position()` takes it. */
+export interface RemotePosition {
+  id: string;
+  tripId: string;
+  latitude: number;
+  longitude: number;
+  accuracyM: number;
+  speedKmh: number | null;
+  headingDeg: number | null;
+  /** When the GPS gave it. */
+  fixedAt: string;
+  /** When the app noted it: this decides whether it was on the road. */
+  recordedAt: string;
+}
+
 /** The records with photos besides the delivery; also the folder of those photos. */
 export type RemoteReportKind = 'incidents' | 'inspections';
 
@@ -362,6 +377,7 @@ export abstract class DriverBackend extends RemoteFiles {
   abstract submitInspection(inspection: RemoteInspectionSubmission): Promise<RemoteRecordAnswer>;
   /** Tells the office that photos of an incident or an inspection have arrived. */
   abstract confirmReportFiles(kind: RemoteReportKind, id: string): Promise<RemoteRecordAnswer>;
+  abstract submitPosition(position: RemotePosition): Promise<RemoteOperationAnswer>;
   abstract documents(): Promise<RemoteDocument[]>;
   abstract notifications(): Promise<RemoteNotification[]>;
   abstract markNotificationsRead(ids: readonly string[]): Promise<void>;

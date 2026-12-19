@@ -5,6 +5,7 @@ import { errorMessage } from '../../shared/utils/errors';
 import { SessionStore } from '../auth/session-store';
 import { ExpenseService } from '../domain/expense.service';
 import { APP_CONFIG } from '../config/app-config';
+import { TripPositionRecord } from '../models/gps-position';
 import { SyncOperation } from '../models/sync-operation';
 import { Clock } from '../services/clock';
 import { ConnectivityService } from '../services/connectivity.service';
@@ -22,6 +23,7 @@ export type SyncEngineState = 'idle' | 'syncing';
  * Ordering: operations are sent oldest-first; if one fails for a record, later operations
  * for the same record wait so the server never sees changes out of order. A trip step the server
  * refused is settled: the steps after it are sent too, and the server judges each one.
+ * Shared positions follow the steps of their trip, and are forgotten once the server has answered.
  */
 @Injectable({ providedIn: 'root' })
 export class SyncEngine {
@@ -159,7 +161,10 @@ export class SyncEngine {
 
       for (const op of candidates) {
         const entityKey = `${op.entityType}:${op.entityId}`;
-        if (blockedEntities.has(entityKey)) {
+        // The server keeps a position only of a trip it knows to be on the road.
+        const waitsForTrip =
+          op.entityType === 'position' && blockedEntities.has(`trip:${(op.payload as TripPositionRecord).tripId}`);
+        if (waitsForTrip || blockedEntities.has(entityKey)) {
           continue;
         }
         if (!manual && op.nextAttemptAt && Date.parse(op.nextAttemptAt) > now) {
@@ -210,6 +215,11 @@ export class SyncEngine {
       result = { kind: 'retryable', code: 'NETWORK_ERROR', message: errorMessage(error) };
     }
     const next = this.applyResult(inProgress, result);
+    if (op.entityType === 'position' && (next.status === 'synced' || next.status === 'rejected' || next.status === 'conflict')) {
+      // Nothing for the driver to look at or decide, and the phone need not remember where they were.
+      await this.queue.discard(op.id);
+      return next;
+    }
     const kept = await this.queue.update(next);
 
     if (kept && ((next.status === 'failed' && !next.error?.retryable) || next.status === 'rejected' || next.status === 'conflict')) {
@@ -250,9 +260,9 @@ export class SyncEngine {
   }
 }
 
-const SENT_FIRST = ['trip', 'incident', 'delivery'];
+const SENT_FIRST = ['trip', 'incident', 'delivery', 'position'];
 
-/** Trip steps, incidents, proof of delivery, then the rest; each in the order it was recorded. */
+/** Trip steps, incidents, proof of delivery, positions, then the rest; each in the order it was recorded. */
 function sendingOrder({ entityType }: SyncOperation): number {
   const order = SENT_FIRST.indexOf(entityType);
   return order < 0 ? SENT_FIRST.length : order;

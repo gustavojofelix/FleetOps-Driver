@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "770918995661",
+    "project_id": "fleetops-mz",
+    "storage_bucket": "fleetops-mz.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:770918995661:android:b9a643d014c144fa763b84",
+        "android_client_info": {
+          "package_name": "mz.fleetops.driver"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDI30X5WmDUSaUZZe4ZfJdhRbVDPg-cfJQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

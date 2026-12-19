@@ -159,6 +159,7 @@ export class AppSessionService {
       ]);
       this.loadError.set(false);
       this.refreshedAt = Date.now();
+      void this.location.resume().catch(() => undefined);
       void this.reminders.scheduleDocumentReminders(this.documents.documents()).catch(() => undefined);
       void this.sync.syncNow();
       void this.push

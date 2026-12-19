@@ -14,7 +14,6 @@ import { DeliveryConfirmation } from '../../../core/models/delivery-confirmation
 import { Trailer } from '../../../core/models/trailer';
 import { Trip } from '../../../core/models/trip';
 import { TripEvent, TripEventType } from '../../../core/models/trip-event';
-import { ON_ROAD_TRIP_STATUSES } from '../../../core/models/trip-status';
 import { TripTransitionPayload } from '../../../core/models/trip-transition';
 import { TripStop, TripStopType } from '../../../core/models/trip-stop';
 import { Vehicle } from '../../../core/models/vehicle';
@@ -25,6 +24,7 @@ import { TripRepository } from '../../../data-access/repositories/trip.repositor
 import { VehicleRepository } from '../../../data-access/repositories/vehicle.repository';
 import { DocumentExpiryCard } from '../../../shared/components/document-expiry-card/document-expiry-card';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
+import { mayShareLocation } from '../../../core/gps/trip-location.service';
 import { GpsStatusCard } from '../../../shared/components/gps-status-card/gps-status-card';
 import { Icon } from '../../../shared/components/icon/icon';
 import { LoadingState } from '../../../shared/components/loading-state/loading-state';
@@ -128,9 +128,9 @@ export class TripDetailsPage {
   protected readonly vehicle = signal<Vehicle | null>(null);
   protected readonly trailer = signal<Trailer | null>(null);
 
-  protected readonly onRoad = computed(() => {
+  protected readonly mayShareLocation = computed(() => {
     const trip = this.trip();
-    return trip !== null && ON_ROAD_TRIP_STATUSES.includes(trip.status) && trip.status !== 'delivered';
+    return trip !== null && mayShareLocation(trip);
   });
 
   protected readonly stopItems = computed<TimelineItem[]>(() => {

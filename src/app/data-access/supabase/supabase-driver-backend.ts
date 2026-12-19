@@ -20,6 +20,7 @@ import {
   RemoteNotification,
   RemoteOperation,
   RemoteOperationAnswer,
+  RemotePosition,
   RemoteProfile,
   RemoteRecordAnswer,
   RemoteReportKind,
@@ -135,6 +136,10 @@ export class SupabaseDriverBackend extends DriverBackend {
 
   submitIncident(incident: RemoteIncidentSubmission): Promise<RemoteRecordAnswer> {
     return this.rpc<RemoteRecordAnswer>('driver_submit_incident', { p_incident: incident });
+  }
+
+  submitPosition(position: RemotePosition): Promise<RemoteOperationAnswer> {
+    return this.rpc<RemoteOperationAnswer>('driver_submit_position', { p_position: position });
   }
 
   async inspections(): Promise<RemoteInspection[]> {

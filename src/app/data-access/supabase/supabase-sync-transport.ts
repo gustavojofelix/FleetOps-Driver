@@ -4,6 +4,7 @@ import { AttachmentRef } from '../../core/models/attachment-ref';
 import { DeliveryConfirmation } from '../../core/models/delivery-confirmation';
 import { EventLocation } from '../../core/models/event-location';
 import { Expense } from '../../core/models/expense';
+import { TripPositionRecord } from '../../core/models/gps-position';
 import { Incident } from '../../core/models/incident';
 import { Inspection } from '../../core/models/inspection';
 import { SyncOperation } from '../../core/models/sync-operation';
@@ -31,6 +32,7 @@ import {
   toRemoteExpense,
   toRemoteIncident,
   toRemoteInspection,
+  toRemotePosition,
 } from './remote-mapping';
 
 /** A photo over a weak mobile signal. Afterwards it is tried again from the start. */
@@ -66,8 +68,8 @@ const REASONS: Partial<Record<RemoteTripAction, string>> = {
 };
 
 /**
- * Sends the steps of a trip to `driver_apply_operation()`, and deliveries, incidents, inspections
- * and expenses to the function of each. The server applies each one once and has the last word:
+ * Sends the steps of a trip to `driver_apply_operation()`, and deliveries, incidents, inspections,
+ * expenses and shared positions to the function of each. The server applies each one once and has the last word:
  * a step that no longer fits the trip, or a correction of an approved expense, comes back as a
  * conflict.
  */
@@ -123,6 +125,10 @@ export class SupabaseSyncTransport extends SyncTransport {
     }
     if (operation.entityType === 'inspection') {
       return () => this.sendInspection(operation.payload as Inspection);
+    }
+    if (operation.entityType === 'position') {
+      const position = toRemotePosition(operation.payload as TripPositionRecord);
+      return position && (() => withTimeout(this.backend.submitPosition(position)));
     }
     if (
       (operation.operationType === 'transition' &&
